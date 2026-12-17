@@ -1,0 +1,267 @@
+<svg class="sprites" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="phone" viewBox="0 0 24 24"><path d="m7.1 3 2.3 4.4c.3.6.1 1.4-.4 1.9l-1.4 1.4a15 15 0 0 0 5.8 5.8l1.4-1.4c.5-.5 1.2-.7 1.9-.4l4.3 2.2c.6.3.9 1 .8 1.7l-.4 2.3c-.2.8-.8 1.2-1.6 1.2C10.5 21.2 2.9 13.6 2 4.3c0-.8.4-1.5 1.2-1.7l2.3-.4c.7-.1 1.3.2 1.6.8Z"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="m7 4.7 12 7.2L7 19.3Z" fill="currentColor" stroke-width="1.4"/></symbol>
+<symbol id="prev" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+<symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
+<symbol id="menu" viewBox="0 0 24 24"><path d="M1 8h22M1 16h22"/></symbol>
+<symbol id="tg" viewBox="0 0 24 24"><path d="M2.7 10.8 20.5 4c.9-.3 1.5.1 1.3 1.2L18.9 20c-.2.9-.9 1-1.7.5l-6-4.5-3 2.4.2-4.6L16.6 7.9l-10 5.2-4-1.1c-.9-.3-.9-.9.1-1.2Z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="duplicate" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4q0-1-1-1H4q-1 0-1 1v10q0 1 1 1h1"/></symbol>
+<symbol id="heart" viewBox="0 0 24 24"><path d="M12 21 3.5 13a6.25 6.25 0 0 1 8.5-9 6.25 6.25 0 0 1 8.5 9Z"/></symbol>
+<symbol id="tick" viewBox="0 0 24 24"><path d="m4 13 5 5L20 6" stroke-width="2"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7.5"/><path d="m16 16 6 6"/></symbol>
+<symbol id="doc" viewBox="0 0 24 24"><path d="M5 2h9l5 5v15H5zM14 2v6h5M9 12h6M9 16h6"/></symbol>
+<symbol id="door-closed" viewBox="0 0 24 24"><path d="M4 3h16v18H4zM12 3v18M9 11v2m6-2v2"/></symbol>
+<symbol id="door-open" viewBox="0 0 24 24"><path d="M7 4h10v16H7zM7 4 2 1.8v20.4L7 20m10-16 5-2.2v20.4L17 20M4 11v2m16-2v2"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+</svg>
+<main>
+<section class="hero" id="top" aria-labelledby="main-title">
+  <div class="hero-scene" aria-hidden="true">
+    <img class="scene first current" src="/studio/kitchen.webp" fetchpriority="high" alt="">
+    <img class="scene" src="/studio/bedroom.webp" alt="">
+    <img class="scene walnut" src="/giometrie-wardrobe/walnut.webp" alt="">
+  </div>
+  <header class="wrap">
+    <a href="#top" class="brand"><img src="/studio/logo.png" width="630" height="106" alt="Giometrie"></a>
+    <nav id="nav">
+      <a href="/catalog" data-t="catalogLink">Katalog</a>
+      <a href="#designs" data-t="navDesign">Dizayn</a>
+      <a href="#wardrobe" data-t="closet">Shkaf</a>
+      <a href="#projects" data-t="navWork">Ishlarimiz</a>
+      <a href="#materials" data-t="navMaterial">Materiallar</a>
+      <a href="#contract" data-t="navContract">Shartnoma</a>
+      <a href="#contact" data-t="navContact">Aloqa</a>
+    </nav>
+    <div class="tools">
+      <div class="langs"><button type="button" lang="uz" data-language="uz" aria-label="O‘zbekcha" aria-pressed="true">UZ</button><span></span><button type="button" lang="ru" data-language="ru" aria-label="Русский" aria-pressed="false">RU</button></div>
+      <a class="phone" href="tel:+998920248636" aria-label="+998 92 024 86 36"><svg><use href="#phone"/></svg><span>+998 92 024 86 36</span></a>
+      <a class="bag" href="/cart" data-aria="basket"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 8h16l1 13H3L4 8Zm4 1V6a4 4 0 0 1 8 0v3"/></svg><span hidden></span></a>
+      <button class="hamb" aria-controls="nav" aria-expanded="false" data-aria="menu"><svg><use href="#menu"/></svg></button>
+    </div>
+  </header>
+  <div class="hero-copy wrap">
+    <p class="eyebrow" data-t="kicker">Toshkent · Mebel fabrikasi</p>
+    <h1 id="main-title"><span data-t="line1">Buyurtma</span><br><span data-t="line2">asosida mebel</span></h1>
+    <p class="intro" data-t="intro">Oshxona, shkaf va ofis mebellarini xonangizga moslab tayyorlaymiz va o‘rnatamiz.</p>
+    <div class="hero-actions">
+      <button class="btn light" data-quote data-t="ask">Narxni bilish</button>
+      <button class="watch" data-watch><span class="circle"><svg><use href="#play"/></svg></span><span data-t="watch">Videoni ko‘rish</span></button>
+    </div>
+  </div>
+  <div class="point">
+    <button class="hotspot" aria-expanded="false" aria-controls="info"><svg><use href="#plus"/></svg></button>
+    <div id="info" hidden><strong></strong><span></span><button class="text-link" data-t="see">Batafsil</button></div>
+  </div>
+  <div class="hero-foot wrap">
+    <div class="slider">
+      <button class="circle" data-slide="-1" data-aria="previous"><svg><use href="#prev"/></svg></button>
+      <button class="circle" data-slide="1" data-aria="next"><svg><use href="#next"/></svg></button>
+      <div class="position"><span id="now">01</span><div><i></i></div><span>03</span></div>
+    </div>
+    <div class="thumbs">
+      <button data-scene="0" aria-pressed="true"><img src="/studio/kitchen-sm.webp" alt="Oshxona"></button>
+      <button data-scene="1" aria-pressed="false"><img src="/studio/bedroom-sm.webp" alt="Yotoqxona"></button>
+      <button data-scene="2" aria-pressed="false"><img src="/studio/walnut-sm.webp" alt="Bronza oynali shkaf"></button>
+    </div>
+  </div>
+  <span id="announce" class="sr" aria-live="polite"></span>
+</section>
+<section class="wrap section" id="designs">
+  <div class="section-head">
+    <h2 data-t="ideas">Dizayn namunalari</h2>
+    <div class="filters" role="group" data-aria="filter"></div>
+  </div>
+  <article id="wardrobe" aria-labelledby="wardrobe-title" tabindex="-1">
+    <div class="closet-stage">
+      <button type="button" class="closet-scene" data-door-switch>
+        <img width="1536" height="1024" src="/giometrie-wardrobe/walnut.webp" alt="Bronza oynali shkaf">
+      </button>
+      <button type="button" class="circle closet-expand" data-aria="expand" aria-haspopup="dialog"><svg><use href="#expand"/></svg></button>
+      <button type="button" class="circle like" data-save="walnut"><svg><use href="#heart"/></svg></button>
+    </div>
+    <div class="closet-copy">
+      <p class="eyebrow" data-t="wardrobeKind">Shkaf · Vizualizatsiya</p>
+      <h3 id="wardrobe-title" data-t="wardrobeTitle">Bronza oynali shkaf</h3>
+      <div class="closet-controls">
+        <div class="closet-finishes" role="group" data-aria="tone">
+          <button type="button" data-facade="walnut"><i><svg><use href="#tick"/></svg></i><span data-t="walnut">Yong‘oq</span></button>
+          <button type="button" data-facade="olive"><i><svg><use href="#tick"/></svg></i><span data-t="olive">Zaytun</span></button>
+          <button type="button" data-facade="graphite"><i><svg><use href="#tick"/></svg></i><span data-t="graphite">Grafit</span></button>
+        </div>
+        <button type="button" class="btn door-button" data-door-switch></button>
+        <span class="sr closet-status" role="status"></span>
+      </div>
+      <button type="button" class="btn dark" id="ask-wardrobe" data-t="colorQuote">Shu rangda narxini so‘rash</button>
+    </div>
+  </article>
+  <div class="gallery" id="ideas"></div>
+  <form class="store-search" action="/catalog" role="search">
+    <input type="search" name="search" required data-ph="catalogSearch" data-aria="catalogSearch" maxlength="100" />
+    <button type="submit" data-aria="catalogSearch"><svg aria-hidden="true"><use href="#search"/></svg></button>
+  </form>
+  <div class="all-projects">
+    <button class="btn outline" id="more-ideas"></button>
+    <a class="text-link" href="/catalog" data-t="full">To‘liq katalogni ochish</a>
+  </div>
+</section>
+<section class="wrap section" id="projects">
+  <div class="section-head">
+    <h2 data-t="projects">Tayyor ishlarimiz</h2>
+    <button class="text-link film-link" data-watch><svg><use href="#play"/></svg> <span data-t="watch">Videoni ko‘rish</span></button>
+  </div>
+  <div class="gallery" id="installed"></div>
+</section>
+<section id="materials" class="section">
+  <div class="wrap">
+    <p class="eyebrow">Timber Zone</p>
+    <div class="section-head">
+      <h2 data-t="samples">Material namunalari</h2>
+      <a class="download" href="/studio/Giometrie-Dekor.pdf" download><svg><use href="#doc"/></svg><span data-t="pdf">113 ta dekor · PDF</span></a>
+    </div>
+    <p class="board-text" data-t="boardIntro"></p>
+    <div class="decks">
+      <div id="classes" class="filters" role="group" data-aria="classes"></div>
+      <label class="search"><svg><use href="#search"/></svg><input type="search" id="lookup" autocomplete="off" maxlength="65" data-ph="search" data-aria="search"></label>
+    </div>
+    <div id="swatches"></div>
+    <div class="pager">
+      <button type="button" class="circle" id="before" data-aria="before"><svg><use href="#prev"/></svg></button>
+      <span id="range" role="status"></span>
+      <button type="button" class="circle" id="after" data-aria="after"><svg><use href="#next"/></svg></button>
+    </div>
+    <div class="catalog-foot"><p data-t="confirmColor"></p><a class="text-link" href="/materials" data-t="hardware">Furnitura va materiallar</a></div>
+  </div>
+</section>
+<section id="color-demo">
+  <div class="wrap duo">
+    <div class="demo"><img id="sample" src="/studio/cream.webp" loading="lazy" alt="Oshxona"><span data-t="visual">Vizualizatsiya</span></div>
+    <div class="material-copy">
+      <p class="eyebrow" data-t="front">Materiallar</p>
+      <h2 data-t="choose">Fasad rangini tanlang</h2>
+      <p data-t="chooseText">Bir oshxonaning o‘zida uch xil rangni sinab ko‘ring.</p>
+      <div class="colors" role="group" data-aria="choose"></div>
+      <p class="color-note" aria-live="polite"></p>
+      <button class="btn dark" id="ask-color" data-t="colorQuote">Shu rangda narxini so‘rash</button>
+      <a class="text-link" data-t="allDecor" href="#materials">Barcha dekorlar</a>
+    </div>
+  </div>
+</section>
+<section id="about" class="section wrap duo">
+  <div class="process">
+    <p class="eyebrow" data-t="navUs">Biz haqimizda</p>
+    <h2 data-t="process">O‘lchovdan o‘rnatishgacha</h2>
+    <p data-t="company">GIOMETRIE — Toshkentdagi mebel fabrikasi. Xonangiz o‘lchami va odatlaringizga mos mebelni loyihalashtiramiz, tayyorlaymiz va o‘rnatamiz.</p>
+    <div id="steps"></div>
+    <a class="text-link" href="#contract" data-t="contractTitle">Shartnoma shartlari</a>
+  </div>
+  <button class="film" data-watch><img loading="lazy" src="/studio/office-detail.webp" alt=""><span><span class="circle"><svg><use href="#play"/></svg></span><span data-t="ourfilm">Yoritilgan javonli ofis</span></span></button>
+</section>
+<section id="contract" class="section">
+  <div class="wrap contract-grid">
+    <div class="contract-intro">
+      <p class="eyebrow" data-t="brief">Mijoz uchun eslatma</p>
+      <h2 data-t="contractTitle">Shartnoma shartlari</h2>
+      <p data-t="termsIntro"></p>
+      <a class="btn dark" id="terms-pdf" href="/studio/Giometrie-Shartnoma.pdf" download><svg><use href="#doc"/></svg><span data-t="short"></span></a>
+      <a class="text-link" id="get-agreement" href="https://t.me/giometrie13" target="_blank" rel="noopener noreferrer" data-t="requestCopy"></a>
+    </div>
+    <div><div id="terms"></div><p class="terms-note" data-t="termsNote"></p></div>
+  </div>
+</section>
+</main>
+<footer id="contact">
+  <div class="wrap">
+    <div class="foot-main">
+      <div><p class="eyebrow" data-t="navContact">Aloqa</p><h2 data-t="contact">Loyihangizni muhokama qilamizmi?</h2>
+      <button class="btn light" data-t="ask" data-quote>Narxni bilish</button></div>
+      <div class="address">
+        <a href="tel:+998920248636">+998 92 024 86 36</a>
+        <span data-t="city">Toshkent, Chilonzor tumani</span>
+        <div class="social">
+          <a href="/catalog" data-t="catalogLink">Katalog</a>
+          <a href="/cart" data-t="basket">Savat</a>
+          <a href="/about" data-t="factoryLink">Fabrika haqida</a>
+          <a href="/contact" data-t="visitLink">Manzil</a>
+          <a href="/faq" data-t="faqLink">Savol-javob</a>
+        </div>
+        <div class="social">
+          <a href="#about" data-t="navUs">Biz haqimizda</a>
+          <a href="https://t.me/giometrie13" target="_blank" rel="noopener">Telegram</a>
+          <a href="https://www.instagram.com/giometrieuz/" target="_blank" rel="noopener">Instagram</a>
+          <a href="https://www.facebook.com/people/Giometrieuz/61596258808171/" target="_blank" rel="noopener">Facebook</a>
+        </div>
+      </div>
+    </div>
+    <div class="fine"><a href="#top" class="brand"><img src="/studio/logo.png" width="630" height="106" alt="Giometrie"></a><span>© 2026 GIOMETRIE</span></div>
+  </div>
+</footer>
+<div class="mobile-bar" hidden><a href="tel:+998920248636"><svg><use href="#phone"/></svg><span data-t="call">Qo‘ng‘iroq</span></a><button data-quote data-t="ask">Narxni bilish</button></div>
+<dialog id="film" aria-labelledby="film-title">
+  <h2 id="film-title" class="sr" data-t="ourfilm">Yoritilgan javonli ofis</h2>
+  <video muted controls playsinline preload="none" poster="/studio/office.webp" src="/studio/oak-office.mp4"></video>
+  <button class="circle dismiss" data-close data-aria="close"><svg><use href="#close"/></svg></button>
+</dialog>
+<dialog id="project" aria-labelledby="project-title">
+  <button class="circle dismiss" data-close data-aria="close"><svg><use href="#close"/></svg></button>
+  <div class="detail">
+    <div class="visual"><img alt="" id="photo"><button class="circle enlarge" data-aria="expand"><svg><use href="#expand"/></svg></button><div class="filmstrip"></div></div>
+    <div class="description">
+      <p class="eyebrow" id="kind"></p>
+      <h2 id="project-title"></h2>
+      <p id="project-description"></p>
+      <div class="view-options" hidden></div>
+      <button class="btn dark" id="ask-project" data-t="similar">Shunga o‘xshash mebel narxi</button>
+      <button class="save-text"><svg><use href="#heart"/></svg><span></span></button>
+    </div>
+  </div>
+</dialog>
+<dialog id="closet-viewer" data-aria="wardrobeTitle">
+  <button class="circle dismiss" data-close data-aria="close"><svg><use href="#close"/></svg></button>
+  <div class="closet-stage"></div>
+</dialog>
+<dialog id="zoom" data-aria="expand">
+  <button class="circle dismiss" data-close data-aria="close"><svg><use href="#close"/></svg></button>
+  <img alt="">
+</dialog>
+<dialog id="sample-details" aria-labelledby="finish-name">
+  <button class="circle dismiss" data-close data-aria="close"><svg><use href="#close"/></svg></button>
+  <div class="finish-layout">
+    <img id="sample-close" alt="">
+    <div class="finish-info">
+      <p class="eyebrow" id="finish-class"></p>
+      <h2 id="finish-name"></h2>
+      <p id="finish-original"></p>
+      <p id="finish-size"></p>
+      <p data-t="confirmColor"></p>
+      <button class="btn dark" id="sample-ask" data-t="finishAsk"></button>
+    </div>
+  </div>
+</dialog>
+<dialog id="quote" aria-labelledby="quote-title">
+  <button class="circle dismiss" data-close data-aria="close"><svg><use href="#close"/></svg></button>
+  <div class="form-content">
+    <h2 id="quote-title" data-t="request">Narxini so‘rash</h2>
+    <p id="form-intro" data-t="info">Taxminiy narx uchun mebel turini tanlang. O‘lchamlarini bilsangiz, yozib qo‘ying.</p>
+    <form id="brief">
+      <fieldset><legend data-t="category">Mebel turi</legend><div id="types"></div></fieldset>
+      <div class="chosen" hidden><span></span><button type="button" data-aria="clear"><svg><use href="#close"/></svg></button></div>
+      <label for="material-pick" data-t="optional"></label>
+      <div class="select-material"><img hidden id="picked-swatch" alt=""><select id="material-pick"></select><svg><use href="#next"/></svg></div>
+      <label for="size" data-t="measure">Taxminiy o‘lchamlar</label>
+      <input id="size" maxlength="85" autocomplete="off" data-ph="sizeph">
+      <label for="note" data-t="notes">Qo‘shimcha istaklaringiz</label>
+      <textarea id="note" rows="2" maxlength="300" data-ph="noteph"></textarea>
+      <button type="submit" class="btn dark" data-t="build">Xabarni tayyorlash</button>
+    </form>
+    <div id="review" hidden>
+      <p data-t="sendIntro">Xabarni tekshiring. Telegram ochilgach, xona suratini qo‘shib, xabarni yuboring.</p>
+      <textarea rows="6" id="message" data-aria="message" maxlength="850"></textarea>
+      <a class="btn dark" id="send" target="_blank" rel="noopener noreferrer"><svg><use href="#tg"/></svg><span data-t="send">Telegramni ochish</span></a>
+      <div class="edit"><button id="back" data-t="edit">O‘zgartirish</button><button id="copy"><svg><use href="#duplicate"/></svg><span data-t="copy">Nusxa olish</span></button></div>
+      <p class="sr" id="status" aria-live="polite"></p>
+    </div>
+    <a class="form-phone" href="tel:+998920248636"><svg><use href="#phone"/></svg>+998 92 024 86 36</a>
+  </div>
+</dialog>

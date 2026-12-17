@@ -23,7 +23,7 @@ import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
 import { ScrollToTop } from "@/components/ScrollToTop";
 
 // Eager: home page (LCP critical)
-import Index from "./pages/Index";
+import StudioHome from "./StudioHome";
 
 // Lazy: all other public routes
 const Catalog = lazyWithRetry(() => import("./pages/Catalog"));
@@ -256,8 +256,15 @@ const App = () => (
                           } />
                         </Route>
                       
-                      {/* Public Routes */}
-                      {/* Public Routes */}
+                      {/* The studio has its own navigation. The shop keeps the existing layout. */}
+                      <Route path="/" element={
+                        <TelegramShell>
+                          <>
+                            <StudioHome />
+                            <AdminEditorTools />
+                          </>
+                        </TelegramShell>
+                      } />
                       <Route path="*" element={
                         <TelegramShell>
                         <div className="flex flex-col min-h-screen pb-20 md:pb-0">
@@ -265,7 +272,6 @@ const App = () => (
                           <main className="flex-1">
                             <Suspense fallback={<RouteFallback />}>
                               <Routes>
-                                <Route path="/" element={<Index />} />
                                 <Route path="/catalog" element={<Catalog />} />
                                 <Route path="/materials" element={<Materials />} />
                                 <Route path="/product/:id" element={<ProductDetails />} />

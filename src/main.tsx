@@ -19,7 +19,7 @@ declare const __BUILD_ID__: string;
     const prev = localStorage.getItem(KEY);
     if (prev !== __BUILD_ID__) {
       // Muhim kalitlar saqlanadi: auth sessiyasi, tema, savat, til
-      const KEEP = /^(furniture-active-theme|cart|language|i18nextLng|site-assets-cache-)/;
+      const KEEP = /^(furniture-active-theme|furniture-cart$|furniture-language$|giometrie-favorites$|cart|language|i18nextLng|site-assets-cache-)/;
       const toRemove: string[] = [];
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);

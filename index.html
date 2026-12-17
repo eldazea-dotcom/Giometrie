@@ -59,41 +59,17 @@
 
     <!-- Fonts are self-hosted (@fontsource, bundled with the app) — no request to Google Fonts. -->
 
-    <!-- Preload LCP image: first cached hero/collection image from a previous visit -->
+    <link rel="stylesheet" href="/studio/fonts.css" />
+    <style>html.studio-modal { overflow: hidden; }</style>
     <script>
-      (function () {
-        try {
-          function firstImage(key, fields) {
-            var raw = localStorage.getItem(key);
-            if (!raw) return null;
-            var list = JSON.parse(raw);
-            if (!Array.isArray(list) || list.length === 0) return null;
-            for (var i = 0; i < fields.length; i++) {
-              var v = list[0] && list[0][fields[i]];
-              if (v) return v;
-            }
-            return null;
-          }
-          var desktopUrl =
-            firstImage('hero-slides-active-v1', ['image']) ||
-            firstImage('sets-active-v1', ['image']);
-          var mobileUrl =
-            firstImage('hero-slides-active-v1', ['mobile_image', 'image']) || desktopUrl;
-          if (!desktopUrl) return;
-          function preload(href, media) {
-            var l = document.createElement('link');
-            l.rel = 'preload';
-            l.as = 'image';
-            l.href = href;
-            l.setAttribute('imagesizes', '100vw');
-            l.setAttribute('fetchpriority', 'high');
-            if (media) l.media = media;
-            document.head.appendChild(l);
-          }
-          preload(mobileUrl, '(max-width: 640px)');
-          preload(desktopUrl, '(min-width: 641px)');
-        } catch (e) {}
-      })();
+      if (location.pathname === '/') {
+        const hero = document.createElement('link');
+        hero.rel = 'preload';
+        hero.as = 'image';
+        hero.href = '/studio/kitchen.webp';
+        hero.setAttribute('fetchpriority', 'high');
+        document.head.appendChild(hero);
+      }
     </script>
 
     <script>
@@ -120,15 +96,15 @@
       })();
     </script>
     <!-- Clarity is loaded together with GA inside the deferred analytics block above. -->
-    <title>Giometrie — Toshkentda premium mebel do&#39;koni | Divan, stol, kreslo va to&#39;liq interyer yechimlari</title>
+    <title>GIOMETRIE — Toshkentda buyurtma asosida mebel</title>
     <meta name="description" content="Giometrie — Toshkentdagi premium mebel va interyer yechimlari. Divanlar, stollar, kreslolar va to&#39;liq xona dizayni. Zamonaviy, minimalist, sifatli.">
     <meta name="author" content="Giometrie" />
 
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
 
-  <meta property="og:image" content="https://storage.googleapis.com/gpt-engineer-file-uploads/QQ1VGtThcIQIz0sGvAimaJVOwWU2/social-images/social-1780001972241-Frame_20.webp">
-  <meta name="twitter:image" content="https://storage.googleapis.com/gpt-engineer-file-uploads/QQ1VGtThcIQIz0sGvAimaJVOwWU2/social-images/social-1780001972241-Frame_20.webp">
+  <meta property="og:image" content="https://www.giometrie.uz/studio/kitchen.webp">
+  <meta name="twitter:image" content="https://www.giometrie.uz/studio/kitchen.webp">
   <link rel="canonical" href="https://giometrie.uz/" />
   <meta property="og:url" content="https://giometrie.uz/" />
   <script type="application/ld+json">
@@ -137,10 +113,10 @@
   <script type="application/ld+json">
     {"@context":"https://schema.org","@type":"WebSite","name":"Giometrie","url":"https://giometrie.uz","potentialAction":{"@type":"SearchAction","target":"https://giometrie.uz/catalog?search={search_term_string}","query-input":"required name=search_term_string"}}
   </script>
-  <meta property="og:title" content="Giometrie — Toshkentda premium mebel do&#39;koni | Divan, stol, kreslo va to&#39;liq interyer yechimlari">
-  <meta name="twitter:title" content="Giometrie — Toshkentda premium mebel do&#39;koni | Divan, stol, kreslo va to&#39;liq interyer yechimlari">
-  <meta property="og:description" content="Giometrie — premium mebel va interyer yechimlari. Divanlar, stollar, kreslolar va to&#39;liq xona dizayni. Zamonaviy, minimalist, sifatli.">
-  <meta name="twitter:description" content="Giometrie — premium mebel va interyer yechimlari. Divanlar, stollar, kreslolar va to&#39;liq xona dizayni. Zamonaviy, minimalist, sifatli.">
+  <meta property="og:title" content="GIOMETRIE — Toshkentda buyurtma asosida mebel">
+  <meta name="twitter:title" content="GIOMETRIE — Toshkentda buyurtma asosida mebel">
+  <meta property="og:description" content="Toshkentda o‘lchamingizga mos oshxona, shkaf, yotoqxona va ofis mebellari. Dizayn va materiallarni tanlang, tayyor ishlarni ko‘ring va narxini so‘rang.">
+  <meta name="twitter:description" content="Toshkentda o‘lchamingizga mos oshxona, shkaf, yotoqxona va ofis mebellari. Dizayn va materiallarni tanlang, tayyor ishlarni ko‘ring va narxini so‘rang.">
   <link rel="icon" type="image/x-icon" href="/favicon.ico">
 </head>
 
