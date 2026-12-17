@@ -2,6 +2,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, Search, SlidersHorizontal } from 'lucide-react';
 import { ProductCard } from '@/components/ProductCard';
 import { HeroBento } from '@/components/home/HeroBento';
+import { WardrobePreview } from '@/components/home/WardrobePreview';
 import { FeatureStrip } from '@/components/home/HomeSections';
 import { useActiveSets } from '@/hooks/useSets';
 import { useLanguage } from '@/hooks/useLanguage';
@@ -60,6 +61,7 @@ export default function Index() {
       </div>
 
       <HeroBento sets={sets} loading={loading} language={language} />
+      <WardrobePreview language={language} />
 
       {projects.length > 0 && (
         <section aria-labelledby="home-projects" className="container mx-auto px-4 lg:px-8 mt-12 lg:mt-16">
