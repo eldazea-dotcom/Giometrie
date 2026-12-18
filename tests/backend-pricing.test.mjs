@@ -4,6 +4,7 @@ import test from 'node:test';
 import vm from 'node:vm';
 import ts from 'typescript';
 import { z } from 'zod';
+import * as translate from '../shared/translate.ts';
 import * as pricing from '../shared/pricing.ts';
 
 // Load the backend with explicit in-memory dependencies: no env file, database,
@@ -125,7 +126,7 @@ test('crawler never advertises catalogue samples as ready-stock offers', async (
         }) },
       } },
       '../middleware/errorHandler': { asyncHandler: (handler) => handler },
-      '@shared/faqData': { faqs: [] }, '@shared/pageSeo': { getPageSeo: () => ({}) },
+      '@shared/translate': translate, '@shared/faqData': { faqs: [] }, '@shared/pageSeo': { getPageSeo: () => ({}) },
       '@shared/pricing': pricing,
     });
     let html;
@@ -134,7 +135,7 @@ test('crawler never advertises catalogue samples as ready-stock offers', async (
     });
     const jsonLd = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
     assert.equal('offers' in jsonLd, false);
-    assert.match(html, /Narx hisob-kitobdan so'ng aniqlanadi/);
+    assert.match(html, /Narx hisob-kitobdan söng aniqlanadi/);
     assert.doesNotMatch(html, /Narxi: 0/);
   }
 });
