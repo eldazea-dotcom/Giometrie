@@ -19,9 +19,9 @@ export default function About() {
   ];
 
   const team = [
-    { name: 'Akbar Rahimov', role: language === 'uz' ? 'Asoschisi va direktor' : 'Основатель и директор', image: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=300', nameKey: 'about_team_1_name', roleKey: 'about_team_1_role', imageKey: 'about_team_1_image' },
-    { name: 'Sardor Karimov', role: language === 'uz' ? 'Bosh dizayner' : 'Главный дизайнер', image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300', nameKey: 'about_team_2_name', roleKey: 'about_team_2_role', imageKey: 'about_team_2_image' },
-    { name: 'Nilufar Azimova', role: language === 'uz' ? "Sotish bo'limi boshlig'i" : 'Руководитель отдела продаж', image: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=300', nameKey: 'about_team_3_name', roleKey: 'about_team_3_role', imageKey: 'about_team_3_image' },
+    { name: 'Akbar Rahimov', role: language === 'uz' ? 'Asosçisi va direktor' : 'Основатель и директор', image: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=300', nameKey: 'about_team_1_name', roleKey: 'about_team_1_role', imageKey: 'about_team_1_image' },
+    { name: 'Sardor Karimov', role: language === 'uz' ? 'Boş dizayner' : 'Главный дизайнер', image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300', nameKey: 'about_team_2_name', roleKey: 'about_team_2_role', imageKey: 'about_team_2_image' },
+    { name: 'Nilufar Azimova', role: language === 'uz' ? "Sotiş bölimi boşliği" : 'Руководитель отдела продаж', image: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=300', nameKey: 'about_team_3_name', roleKey: 'about_team_3_role', imageKey: 'about_team_3_image' },
   ];
 
   return (
@@ -54,7 +54,7 @@ export default function About() {
             <EditableText 
               contentKey="about_subtitle" 
               fallback={language === 'uz'
-                ? "Har bir mijoz uchun individual loyiha — mebel na zakaz, sizning o'lchamingiz va didingizga mos"
+                ? "Har bir mijoz uçun individual loyiha — mebel na zakaz, sizning ölçamingiz va didingizga mos"
                 : "Индивидуальный проект для каждого клиента — мебель на заказ, под ваши размеры и вкус"
               }
               as="span"
@@ -128,7 +128,7 @@ export default function About() {
                 <EditableText 
                   contentKey="about_story_text_2" 
                   fallback={language === 'uz'
-                    ? "Bizda tayyor andozalar yo'q. Har bir buyurtma mijozning xonasi o'lchamlari, rangi va uslubidan kelib chiqib alohida loyihalanadi va shu asosda ishlab chiqariladi — natijada aynan sizga mos mebel yaratiladi."
+                    ? "Bizda tayyor andozalar yöq. Har bir buyurtma mijozning xonasi ölçamlari, rangi va uslubidan kelib çiqib alohida loyihalanadi va şu asosda işlab çiqariladi — natijada aynan sizga mos mebel yaratiladi."
                     : "У нас нет типовых шаблонов. Каждый заказ проектируется индивидуально — с учётом размеров комнаты, цвета и стиля клиента, и уже на этой основе изготавливается мебель, подходящая именно вам."
                   }
                   as="span"
@@ -211,7 +211,7 @@ export default function About() {
           <h2 className="font-serif text-3xl font-bold text-center mb-10">
             <EditableText 
               contentKey="about_process_title" 
-              fallback={language === 'uz' ? 'Ishlab chiqarish jarayoni' : 'Процесс производства'}
+              fallback={language === 'uz' ? 'Işlab çiqariş jarayoni' : 'Процесс производства'}
               as="span"
               className="font-serif text-3xl font-bold"
               section="about"
@@ -220,10 +220,10 @@ export default function About() {
           </h2>
           <div className="grid md:grid-cols-4 gap-6">
             {[
-              { step: '01', titleKey: 'about_process_1_title', descKey: 'about_process_1_desc', title: language === 'uz' ? 'Konsultatsiya' : 'Консультация', desc: language === 'uz' ? "Xonangiz o'lchamlari va istaklaringizni o'rganamiz" : 'Изучаем размеры вашей комнаты и пожелания' },
+              { step: '01', titleKey: 'about_process_1_title', descKey: 'about_process_1_desc', title: language === 'uz' ? 'Konsultatsiya' : 'Консультация', desc: language === 'uz' ? "Xonangiz ölçamlari va istaklaringizni örganamiz" : 'Изучаем размеры вашей комнаты и пожелания' },
               { step: '02', titleKey: 'about_process_2_title', descKey: 'about_process_2_desc', title: language === 'uz' ? 'Dizayn' : 'Дизайн', desc: language === 'uz' ? 'Sizga mos individual 3D loyiha tayyorlaymiz' : 'Готовим индивидуальный 3D проект под вас' },
-              { step: '03', titleKey: 'about_process_3_title', descKey: 'about_process_3_desc', title: language === 'uz' ? 'Ishlab chiqarish' : 'Производство', desc: language === 'uz' ? "Loyiha bo'yicha sifatli materiallardan buyurtmangizni tayyorlaymiz" : 'Изготавливаем ваш заказ по проекту из качественных материалов' },
-              { step: '04', titleKey: 'about_process_4_title', descKey: 'about_process_4_desc', title: language === 'uz' ? 'Yetkazib berish' : 'Доставка', desc: language === 'uz' ? "O'rnatib beramiz" : 'Доставляем и устанавливаем' },
+              { step: '03', titleKey: 'about_process_3_title', descKey: 'about_process_3_desc', title: language === 'uz' ? 'Işlab çiqariş' : 'Производство', desc: language === 'uz' ? "Loyiha böyiça sifatli materiallardan buyurtmangizni tayyorlaymiz" : 'Изготавливаем ваш заказ по проекту из качественных материалов' },
+              { step: '04', titleKey: 'about_process_4_title', descKey: 'about_process_4_desc', title: language === 'uz' ? 'Yetkazib beriş' : 'Доставка', desc: language === 'uz' ? "Örnatib beramiz" : 'Доставляем и устанавливаем' },
             ].map((item, i) => (
               <div key={i} className="text-center p-6">
                 <div className="w-16 h-16 mx-auto mb-4 bg-primary text-primary-foreground rounded-full flex items-center justify-center font-serif text-2xl font-bold">

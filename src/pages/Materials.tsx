@@ -8,7 +8,7 @@ import { usePublicFurnitureList } from '@/hooks/useFurniture';
 import { useLanguage } from '@/hooks/useLanguage';
 import { useSEO } from '@/hooks/useSEO';
 import { getPageSeo } from '@/lib/pageSeo';
-import { getTranslated } from '@shared/translate';
+import { getTranslated, uzText } from '@shared/translate';
 import { EditableText } from '@/components/EditableText';
 
 const PAGE_SIZE = 24;
@@ -61,8 +61,8 @@ export default function Materials() {
     furniture.forEach((item) => {
       const key = item.category?.id || '__none__';
       const name = item.category
-        ? (language === 'ru' ? item.category.name_ru : item.category.name_uz)
-        : (language === 'ru' ? 'Другое' : 'Boshqalar');
+        ? (language === 'ru' ? item.category.name_ru : uzText(item.category.name_uz))
+        : (language === 'ru' ? 'Другое' : 'Boşqalar');
       if (!groups.has(key)) groups.set(key, { name, items: [] });
       groups.get(key)!.items.push(item);
     });
@@ -79,13 +79,13 @@ export default function Materials() {
       if (!cat) return;
       const items = products.filter((p) => p.category_id === id);
       if (items.length === 0) return;
-      const name = language === 'ru' ? cat.name_ru : cat.name_uz;
+      const name = language === 'ru' ? cat.name_ru : uzText(cat.name_uz);
       groups.set(id, { name, items });
     });
     const grouped = new Set(categoryIds);
     const leftovers = products.filter((p) => !p.category_id || !grouped.has(p.category_id));
     if (leftovers.length > 0) {
-      groups.set('__none__', { name: language === 'ru' ? 'Другое' : 'Boshqalar', items: leftovers });
+      groups.set('__none__', { name: language === 'ru' ? 'Другое' : 'Boşqalar', items: leftovers });
     }
     return Array.from(groups.values());
   }, [products, categories, categoryIds, language]);
@@ -213,7 +213,7 @@ export default function Materials() {
           </div>
         ) : (
           <p className="text-sm text-muted-foreground py-4">
-            {language === 'ru' ? 'Фурнитура скоро появится здесь' : "Furnitura tez orada shu yerda paydo bo'ladi"}
+            {language === 'ru' ? 'Фурнитура скоро появится здесь' : "Furnitura tez orada şu yerda paydo böladi"}
           </p>
         )}
       </section>
@@ -229,7 +229,7 @@ export default function Materials() {
         {ready && !standaloneSection ? (
           <div className="text-center py-16">
             <p className="text-muted-foreground">
-              {language === 'ru' ? 'Материалы скоро появятся здесь' : "Materiallar tez orada shu yerda paydo bo'ladi"}
+              {language === 'ru' ? 'Материалы скоро появятся здесь' : "Materiallar tez orada şu yerda paydo böladi"}
             </p>
           </div>
         ) : (
@@ -244,7 +244,7 @@ export default function Materials() {
                 <>
                   {language === 'ru'
                     ? `Показано ${products.length} из ${totalCount}`
-                    : `${totalCount} tadan ${products.length} tasi ko'rsatilmoqda`}
+                    : `${totalCount} tadan ${products.length} tasi körsatilmoqda`}
                 </>
               )}
             </p>
