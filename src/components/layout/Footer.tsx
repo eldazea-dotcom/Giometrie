@@ -62,7 +62,7 @@ export function Footer() {
                 </Link>
                 <EditableText
                   contentKey="footer_description"
-                  fallback="Zamonaviy, sifatli va individual buyurtma asosida ishlab chiqariladigan premium mebellar."
+                  fallback="Zamonaviy, sifatli va individual buyurtma asosida işlab çiqariladigan premium mebellar."
                   as="p"
                   className="text-sm leading-relaxed text-muted-foreground max-w-sm"
                   multiline
@@ -116,7 +116,7 @@ export function Footer() {
             <div className="md:col-span-4 flex flex-col">
               <EditableText
                 contentKey="footer_contact_title"
-                fallback="Bog'lanish"
+                fallback="Boğlaniş"
                 as="h3"
                 className="font-serif text-lg font-bold text-foreground mb-6"
                 section="footer"
@@ -128,7 +128,7 @@ export function Footer() {
                   </div>
                   <EditableText
                     contentKey="footer_address"
-                    fallback={address || "Toshkent sh., Chilonzor tumani"}
+                    fallback={address || "Toşkent ş., Çilonzor tumani"}
                     as="span"
                     className="text-sm text-muted-foreground leading-snug"
                     multiline
@@ -153,7 +153,7 @@ export function Footer() {
                   </div>
                   <EditableText
                     contentKey="footer_working_hours"
-                    fallback={workingHours || "Dush–Shan: 09:00–18:00"}
+                    fallback={workingHours || "Duş–Şan: 09:00–18:00"}
                     as="span"
                     className="text-sm text-muted-foreground leading-snug"
                     multiline
@@ -167,7 +167,7 @@ export function Footer() {
           <div className="mt-16 pt-8 border-t border-border flex flex-col md:flex-row justify-between items-center gap-4">
             <p className="text-xs text-muted-foreground">
               © {new Date().getFullYear()}{' '}
-              <EditableText contentKey="footer_copyright" fallback={`${brandName}. Barcha huquqlar himoyalangan.`} as="span" className="text-xs" section="footer" />
+              <EditableText contentKey="footer_copyright" fallback={`${brandName}. Barça huquqlar himoyalangan.`} as="span" className="text-xs" section="footer" />
             </p>
           </div>
         </div>
