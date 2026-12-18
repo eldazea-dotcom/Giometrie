@@ -90,7 +90,7 @@ export function CollectionBanners({
                       : 'Современный дизайн, долговечное качество.'}
                   </p>
                   <span className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-foreground">
-                    {language === 'uz' ? 'Ko‘rish' : 'Смотреть'}
+                    {language === 'uz' ? 'Köriş' : 'Смотреть'}
                     <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
                   </span>
                 </div>
@@ -170,10 +170,10 @@ export function DiscountBanner({
         <div className="grid grid-cols-1 md:grid-cols-2 items-center">
           <div className="order-2 md:order-1 p-8 lg:p-14">
             <span className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground/80">
-              {language === 'uz' ? 'Eng katta chegirma' : 'Самая большая скидка'}
+              {language === 'uz' ? 'Eng katta çegirma' : 'Самая большая скидка'}
             </span>
             <h2 className="mt-4 font-serif text-4xl lg:text-6xl font-bold text-foreground leading-[1.05]">
-              {language === 'uz' ? 'Chegirma' : 'Скидка'}{' '}
+              {language === 'uz' ? 'Çegirma' : 'Скидка'}{' '}
               <span className="text-accent">{best.percent}%</span>
               <span className="block text-2xl lg:text-3xl font-medium mt-2 text-muted-foreground/90">
                 {language === 'uz' ? 'eng sara mahsulotlarda' : 'на бестселлеры'}
@@ -181,7 +181,7 @@ export function DiscountBanner({
             </h2>
             <Button asChild size="lg" className="mt-8 rounded-full px-8 gap-2">
               <Link to="/catalog?discounted=1">
-                {language === 'uz' ? 'Taklifni olish' : 'Получить предложение'}
+                {language === 'uz' ? 'Taklifni oliş' : 'Получить предложение'}
                 <ArrowRight className="w-4 h-4" />
               </Link>
             </Button>
@@ -232,11 +232,11 @@ export function InspirationSection({
     <section className="container mx-auto px-4 lg:px-8 mt-16 lg:mt-24 mb-16 lg:mb-24">
       <div className="mb-8">
         <h2 className="font-serif text-4xl lg:text-5xl font-bold text-foreground tracking-tight">
-          {language === 'uz' ? 'Interyer uchun ilhom' : 'Вдохновение для интерьера'}
+          {language === 'uz' ? 'Interyer uçun ilhom' : 'Вдохновение для интерьера'}
         </h2>
         <p className="mt-3 text-muted-foreground/80">
           {language === 'uz'
-            ? 'Tayyor to‘plamlar — uyingizni bir zumda yangilang.'
+            ? 'Tayyor töplamlar — uyingizni bir zumda yangilang.'
             : 'Готовые комплекты — обновите дом за один шаг.'}
         </p>
       </div>
@@ -260,7 +260,7 @@ export function InspirationSection({
               <div className="p-5">
                 <h3 className="font-sans font-semibold text-base text-foreground">{title}</h3>
                 <span className="mt-2 inline-flex items-center gap-2 text-sm text-muted-foreground/80">
-                  {language === 'uz' ? 'To‘plamni ko‘rish' : 'Смотреть комплект'}
+                  {language === 'uz' ? 'Töplamni köriş' : 'Смотреть комплект'}
                   <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
                 </span>
               </div>
@@ -277,8 +277,8 @@ export function FeatureStrip({ language }: { language: Lang }) {
   const items = [
     {
       Icon: Truck,
-      title: language === 'uz' ? 'Bepul yetkazib berish' : 'Бесплатная доставка',
-      text: language === 'uz' ? 'Toshkent bo‘ylab' : 'По Ташкенту',
+      title: language === 'uz' ? 'Bepul yetkazib beriş' : 'Бесплатная доставка',
+      text: language === 'uz' ? 'Toşkent böylab' : 'По Ташкенту',
     },
     {
       Icon: Clock,
@@ -288,11 +288,11 @@ export function FeatureStrip({ language }: { language: Lang }) {
     {
       Icon: ShieldCheck,
       title: language === 'uz' ? 'Kafolat' : 'Гарантия',
-      text: language === 'uz' ? '24 oygacha kafolat' : 'До 24 месяцев',
+      text: language === 'uz' ? '24 oygaça kafolat' : 'До 24 месяцев',
     },
     {
       Icon: Headphones,
-      title: language === 'uz' ? 'Qo‘llab-quvvatlash' : 'Поддержка',
+      title: language === 'uz' ? 'Qöllab-quvvatlaş' : 'Поддержка',
       text: language === 'uz' ? 'Har kuni 9:00–20:00' : 'Ежедневно 9:00–20:00',
     },
   ];

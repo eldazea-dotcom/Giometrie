@@ -1,3 +1,4 @@
+import { uzText } from '@shared/translate';
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import useEmblaCarousel from 'embla-carousel-react';
@@ -69,7 +70,7 @@ export function PromoCarousel({
             {language === 'uz' ? 'Tanlangan takliflar' : 'Избранные предложения'}
           </span>
           <h2 className="mt-2 font-serif text-2xl lg:text-4xl font-bold text-foreground leading-tight">
-            {language === 'uz' ? 'Siz uchun maxsus' : 'Специально для вас'}
+            {language === 'uz' ? 'Siz uçun maxsus' : 'Специально для вас'}
           </h2>
         </div>
         <div className="hidden sm:flex items-center gap-2">
@@ -98,7 +99,7 @@ export function PromoCarousel({
         <div className="flex gap-3 lg:gap-5 py-1">
           {tiles.map((tile) => {
             const Icon = ICONS[tile.icon] || Sparkles;
-            const title = language === 'uz' ? tile.title_uz : tile.title_ru;
+            const title = language === 'uz' ? uzText(tile.title_uz) : tile.title_ru;
             const hasImage = !!tile.image;
             const textClass = hasImage ? 'text-white' : tile.text_class;
             return (
@@ -143,7 +144,7 @@ export function PromoCarousel({
                     <span
                       className={`mt-1.5 block text-[10px] lg:text-xs uppercase tracking-[0.18em] opacity-60 ${textClass}`}
                     >
-                      {language === 'uz' ? "Ko'rish" : 'Смотреть'}
+                      {language === 'uz' ? "Köriş" : 'Смотреть'}
                     </span>
                   </div>
                 </div>
