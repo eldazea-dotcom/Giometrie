@@ -1,11 +1,11 @@
 # Giometrie
 
-> Giometrie — premium mebel va interyer yechimlari. Divanlar, stollar, kreslolar va to'liq xona dizayni. Zamonaviy, minimalist, sifatli.
+> Giometrie — premium mebel va interyer yeçimlari. Divanlar, stollar, kreslolar va töliq xona dizayni. Zamonaviy, minimalist, sifatli.
 
 ## Pages
 
-- [Bosh sahifa](/): Giometrie brendi va tanlangan mahsulotlar.
-- [Katalog](/catalog): Barcha mebel va interyer mahsulotlari.
+- [Boş sahifa](/): Giometrie brendi va tanlangan mahsulotlar.
+- [Katalog](/catalog): Barça mebel va interyer mahsulotlari.
 - [Biz haqimizda](/about): Kompaniya, qadriyatlar va jamoa.
-- [Aloqa](/contact): Filiallar, manzillar va aloqa ma'lumotlari.
-- [Savol-javob](/faq): Buyurtma, yetkazib berish, kafolat va to'lov bo'yicha savollar.
+- [Aloqa](/contact): Filiallar, manzillar va aloqa maʼlumotlari.
+- [Savol-javob](/faq): Buyurtma, yetkazib beriş, kafolat va tölov böyiça savollar.
