@@ -1,3 +1,4 @@
+import { uzText } from '@shared/translate';
 import { Router } from 'express';
 import { prisma } from '../db';
 import { asyncHandler } from '../middleware/errorHandler';
@@ -66,7 +67,7 @@ prerenderRouter.get(
     const settings = await prisma.systemSettings.findFirst();
     const siteUrl = (settings?.primaryDomain || 'https://giometrie.uz').replace(/\/+$/, '');
     const siteName = settings?.siteName || 'Giometrie';
-    const defaultDesc = settings?.seoDescription || settings?.shortDescriptionUz || '';
+    const defaultDesc = uzText(settings?.seoDescription || settings?.shortDescriptionUz || '');
 
     res.type('html');
 
@@ -93,10 +94,10 @@ prerenderRouter.get(
         return;
       }
 
-      const name = product.nameUz || product.nameRu || '';
-      const description = product.descriptionUz || product.fullDescriptionUz || defaultDesc;
-      const title = product.metaTitleUz || product.targetKeyword || product.keywordUz || name;
-      const metaDescription = product.metaDescriptionUz || description;
+      const name = uzText(product.nameUz || '') || product.nameRu || '';
+      const description = uzText(product.descriptionUz || product.fullDescriptionUz || defaultDesc);
+      const title = uzText(product.metaTitleUz || product.targetKeyword || product.keywordUz || name);
+      const metaDescription = uzText(product.metaDescriptionUz || description);
       const imageUrls = (product.images || []).filter((img) => {
         try {
           const parsed = JSON.parse(img);
@@ -121,8 +122,8 @@ prerenderRouter.get(
 
       const bodyHtml = `
 <h1>${esc(name)}</h1>
-${hasFixedPrice(product.price) ? `<p>Namuna uchun ma'lumot narxi: ${esc(product.price)} so'm</p>` : ''}
-<p>Narx hisob-kitobdan so'ng aniqlanadi</p>
+${hasFixedPrice(product.price) ? `<p>Namuna uçun maʼlumot narxi: ${esc(product.price)} söm</p>` : ''}
+<p>Narx hisob-kitobdan söng aniqlanadi</p>
 <div>${esc(description)}</div>
 ${imageUrls.map((src) => `<img src="${esc(src)}" alt="${esc(name)}" />`).join('\n')}
 `;
@@ -162,9 +163,9 @@ ${imageUrls.map((src) => `<img src="${esc(src)}" alt="${esc(name)}" />`).join('\
       });
 
       const title = category
-        ? category.metaTitleUz || `${category.nameUz} — ${siteName}`
+        ? uzText(category.metaTitleUz || `${category.nameUz} — ${siteName}`)
         : `Katalog — ${siteName}`;
-      const description = category ? category.metaDescriptionUz || defaultDesc : defaultDesc;
+      const description = category ? uzText(category.metaDescriptionUz || defaultDesc) : defaultDesc;
 
       const jsonLd = [
         {
@@ -174,19 +175,19 @@ ${imageUrls.map((src) => `<img src="${esc(src)}" alt="${esc(name)}" />`).join('\
             '@type': 'ListItem',
             position: i + 1,
             url: `${siteUrl}/product/${p.slug || p.id}`,
-            name: p.nameUz,
+            name: uzText(p.nameUz),
           })),
         },
       ];
 
       const bodyHtml = `
-<h1>${esc(category ? category.nameUz : 'Katalog')}</h1>
+<h1>${esc(category ? uzText(category.nameUz) : 'Katalog')}</h1>
 <ul>
 ${products
   .map(
     (p) =>
-      `<li><a href="${siteUrl}/product/${esc(p.slug || p.id)}">${esc(p.nameUz)}</a>${
-        hasFixedPrice(p.price) ? ` — ${esc(p.price)} so'm` : " — Narx hisob-kitobdan so'ng aniqlanadi"
+      `<li><a href="${siteUrl}/product/${esc(p.slug || p.id)}">${esc(uzText(p.nameUz))}</a>${
+        hasFixedPrice(p.price) ? ` — ${esc(p.price)} söm` : " — Narx hisob-kitobdan söng aniqlanadi"
       }</li>`
   )
   .join('\n')}
@@ -208,7 +209,7 @@ ${products
 
     // Home page
     if (subPath === '/' || subPath === '') {
-      const title = settings?.seoTitle || siteName;
+      const title = uzText(settings?.seoTitle || siteName);
       const jsonLd = [
         {
           '@context': 'https://schema.org',
@@ -218,8 +219,8 @@ ${products
           description: defaultDesc,
           address: {
             '@type': 'PostalAddress',
-            streetAddress: settings?.addressUz || "Bunyodkor ko'chasi, 15-uy, Chilonzor tumani",
-            addressLocality: 'Toshkent',
+            streetAddress: uzText(settings?.addressUz || '') || "Bunyodkor köçasi, 15-uy, Çilonzor tumani",
+            addressLocality: 'Toşkent',
             addressCountry: 'UZ',
           },
         },
@@ -319,8 +320,8 @@ ${faqs.map((f) => `<h2>${esc(f.question_uz)}</h2>\n<p>${esc(f.answer_uz)}</p>`).
               url: siteUrl,
               address: {
                 '@type': 'PostalAddress',
-                streetAddress: branches[0].addressUz,
-                addressLocality: 'Toshkent',
+                streetAddress: uzText(branches[0].addressUz),
+                addressLocality: 'Toşkent',
                 addressCountry: 'UZ',
               },
             },
@@ -329,7 +330,7 @@ ${faqs.map((f) => `<h2>${esc(f.question_uz)}</h2>\n<p>${esc(f.answer_uz)}</p>`).
       const bodyHtml = `
 <h1>${esc(seo.title)}</h1>
 <ul>
-${branches.map((b) => `<li>${esc(b.nameUz)}: ${esc(b.addressUz)}${b.phone ? ' — ' + esc(b.phone) : ''}</li>`).join('\n')}
+${branches.map((b) => `<li>${esc(uzText(b.nameUz))}: ${esc(uzText(b.addressUz))}${b.phone ? ' — ' + esc(b.phone) : ''}</li>`).join('\n')}
 </ul>
 `;
       res.send(page({ siteUrl, path: subPath, title: seo.title, description: seo.description, jsonLd, bodyHtml }));
@@ -341,7 +342,7 @@ ${branches.map((b) => `<li>${esc(b.nameUz)}: ${esc(b.addressUz)}${b.phone ? ' �
       page({
         siteUrl,
         path: subPath,
-        title: settings?.seoTitle || siteName,
+        title: uzText(settings?.seoTitle || siteName),
         description: defaultDesc,
         bodyHtml: `<h1>${esc(siteName)}</h1>`,
       })

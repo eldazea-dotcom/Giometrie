@@ -32,14 +32,14 @@ ordersRouter.post(
   optionalAuth,
   asyncHandler(async (req, res) => {
     const parsed = createOrderSchema.safeParse(req.body);
-    if (!parsed.success) throw new ApiError(400, "Ma'lumotlarni to'liq kiriting");
+    if (!parsed.success) throw new ApiError(400, "Maʼlumotlarni töliq kiriting");
     const body = parsed.data;
 
     if (body.customer_name.trim().length < 2) {
-      throw new ApiError(400, "Ism kamida 2 belgidan iborat bo'lishi kerak");
+      throw new ApiError(400, "Ism kamida 2 belgidan iborat bölişi kerak");
     }
     if (!body.customer_phone.startsWith('+998') || body.customer_phone.length < 12) {
-      throw new ApiError(400, "Telefon raqam noto'g'ri formatda");
+      throw new ApiError(400, "Telefon raqam notöğri formatda");
     }
 
     const productIds = body.items.map((i) => i.product_id);

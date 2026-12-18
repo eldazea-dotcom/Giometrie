@@ -18,7 +18,7 @@ contactMessagesRouter.post(
   '/',
   asyncHandler(async (req, res) => {
     const parsed = createSchema.safeParse(req.body);
-    if (!parsed.success) throw new ApiError(400, "Ma'lumotlarni to'liq kiriting");
+    if (!parsed.success) throw new ApiError(400, "Maʼlumotlarni töliq kiriting");
     const row = await prisma.contactMessage.create({ data: parsed.data });
     res.status(201).json({ item: row });
   })
