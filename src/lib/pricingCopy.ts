@@ -8,12 +8,12 @@ export function getPricingCopy(language: string) {
     requestSent: 'Запрос принят. Мы свяжемся с вами, чтобы уточнить детали и рассчитать стоимость.',
     addToSelection: 'Выбрать для расчёта',
   } : {
-    priceOnRequest: 'Hisob-kitob bo‘yicha',
-    explanation: 'Narx o‘lcham, material va loyiha bo‘yicha hisoblanadi.',
-    knownSubtotal: 'Namunalarning ma’lumot uchun ko‘rsatilgan narxlari yig‘indisi',
-    requestQuote: 'Hisob-kitob so‘rash',
-    requestTitle: 'Hisob-kitob uchun so‘rov',
-    requestSent: 'So‘rovingiz qabul qilindi. Tafsilotlarni aniqlash va narxni hisoblash uchun siz bilan bog‘lanamiz.',
-    addToSelection: 'Hisob-kitob uchun tanlash',
+    priceOnRequest: 'Hisob-kitob böyiça',
+    explanation: 'Narx ölçam, material va loyiha böyiça hisoblanadi.',
+    knownSubtotal: 'Namunalarning maʼlumot uçun körsatilgan narxlari yiğindisi',
+    requestQuote: 'Hisob-kitob söraş',
+    requestTitle: 'Hisob-kitob uçun sörov',
+    requestSent: 'Sörovingiz qabul qilindi. Tafsilotlarni aniqlaş va narxni hisoblaş uçun siz bilan boğlanamiz.',
+    addToSelection: 'Hisob-kitob uçun tanlaş',
   };
 }
