@@ -1,3 +1,4 @@
+import { uzText } from '@shared/translate';
 import { useEffect, useState } from 'react';
 import { apiGet, apiPost } from '@/integrations/api/client';
 import { Phone, Mail, MapPin, Clock, Send, ArrowRight, ExternalLink } from 'lucide-react';
@@ -44,9 +45,9 @@ export default function Contact() {
       const { items } = await apiGet<{ items: any[] }>('/api/branches');
       const list: Branch[] = items.map((b) => ({
         id: b.id,
-        name_uz: b.nameUz,
+        name_uz: uzText(b.nameUz),
         name_ru: b.nameRu,
-        address_uz: b.addressUz,
+        address_uz: uzText(b.addressUz),
         address_ru: b.addressRu,
         phone: b.phone,
         latitude: b.latitude,
@@ -80,7 +81,7 @@ export default function Contact() {
 
       toast({
         title: t.contact.form.success,
-        description: "Tez orada siz bilan bog'lanamiz!",
+        description: "Tez orada siz bilan boğlanamiz!",
       });
       
       setForm({ name: '', phone: '', email: '', message: '' });
@@ -88,7 +89,7 @@ export default function Contact() {
       console.error('Contact form error:', error);
       toast({
         title: language === 'uz' ? 'Xatolik' : 'Ошибка',
-        description: language === 'uz' ? "Xabar yuborishda xatolik yuz berdi" : "Ошибка при отправке сообщения",
+        description: language === 'uz' ? "Xabar yuborişda xatolik yuz berdi" : "Ошибка при отправке сообщения",
         variant: 'destructive',
       });
     } finally {
@@ -99,7 +100,7 @@ export default function Contact() {
   const contactInfo = [
     { icon: Phone, labelKey: 'contact_phone_label', valueKey: 'contact_phone_value', label: t.contact.info.phone, value: '', href: '#' },
     { icon: Mail, labelKey: 'contact_email_label', valueKey: 'contact_email_value', label: t.contact.info.email, value: 'info@giometrie.uz', href: 'mailto:info@giometrie.uz' },
-    { icon: Clock, labelKey: 'contact_hours_label', valueKey: 'contact_hours_value', label: t.contact.info.workingHours, value: 'Du-Ju: 9:00-18:00, Sha: 10:00-16:00', href: undefined },
+    { icon: Clock, labelKey: 'contact_hours_label', valueKey: 'contact_hours_value', label: t.contact.info.workingHours, value: 'Du-Ju: 9:00-18:00, Şa: 10:00-16:00', href: undefined },
   ];
 
   return (
@@ -157,7 +158,7 @@ export default function Contact() {
                     />
                   </h2>
                   <p className="text-muted-foreground text-sm">
-                    {language === 'uz' ? "Formani to'ldiring, biz siz bilan bog'lanamiz" : "Заполните форму, мы свяжемся с вами"}
+                    {language === 'uz' ? "Formani töldiring, biz siz bilan boğlanamiz" : "Заполните форму, мы свяжемся с вами"}
                   </p>
                 </div>
                 
@@ -223,7 +224,7 @@ export default function Contact() {
               <h2 className="font-serif text-2xl font-bold text-foreground">
                 <EditableText 
                   contentKey="contact_info_title" 
-                  fallback={language === 'uz' ? "Bog'lanish ma'lumotlari" : "Контактная информация"}
+                  fallback={language === 'uz' ? "Boğlaniş maʼlumotlari" : "Контактная информация"}
                   as="span"
                   className="font-serif text-2xl font-bold"
                   section="contact"
@@ -383,7 +384,7 @@ export default function Contact() {
                     }}
                   >
                     <ExternalLink className="w-4 h-4" />
-                    {language === 'uz' ? "Yandex Mapsda ochish" : 'Открыть в Яндекс.Картах'}
+                    {language === 'uz' ? "Yandex Mapsda oçiş" : 'Открыть в Яндекс.Картах'}
                   </a>
                 </div>
               </div>

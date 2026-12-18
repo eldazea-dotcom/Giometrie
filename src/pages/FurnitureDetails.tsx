@@ -1,3 +1,4 @@
+import { uzText } from '@shared/translate';
 import { useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Loader2, Tag, Boxes } from 'lucide-react';
@@ -18,16 +19,16 @@ export default function FurnitureDetails() {
   const [selectedImage, setSelectedImage] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
 
-  const name = item ? (language === 'ru' ? item.name_ru : item.name_uz) : '';
-  const categoryName = item?.category ? (language === 'ru' ? item.category.name_ru : item.category.name_uz) : null;
-  const shortDescription = item ? (language === 'ru' ? item.description_ru : item.description_uz) : null;
-  const fullDescription = item ? (language === 'ru' ? item.full_description_ru : item.full_description_uz) : null;
-  const metaTitle = item ? (language === 'ru' ? item.meta_title_ru : item.meta_title_uz) : null;
-  const metaDescription = item ? (language === 'ru' ? item.meta_description_ru : item.meta_description_uz) : null;
+  const name = item ? (language === 'ru' ? item.name_ru : uzText(item.name_uz)) : '';
+  const categoryName = item?.category ? (language === 'ru' ? item.category.name_ru : uzText(item.category.name_uz)) : null;
+  const shortDescription = item ? (language === 'ru' ? item.description_ru : uzText(item.description_uz)) : null;
+  const fullDescription = item ? (language === 'ru' ? item.full_description_ru : uzText(item.full_description_uz)) : null;
+  const metaTitle = item ? (language === 'ru' ? item.meta_title_ru : uzText(item.meta_title_uz)) : null;
+  const metaDescription = item ? (language === 'ru' ? item.meta_description_ru : uzText(item.meta_description_uz)) : null;
 
-  const installationType = item ? (language === 'ru' ? item.installation_type_ru : item.installation_type_uz) : null;
-  const usageInstructions = item ? (language === 'ru' ? item.usage_instructions_ru : item.usage_instructions_uz) : null;
-  const installationNotes = item ? (language === 'ru' ? item.installation_notes_ru : item.installation_notes_uz) : null;
+  const installationType = item ? (language === 'ru' ? item.installation_type_ru : uzText(item.installation_type_uz)) : null;
+  const usageInstructions = item ? (language === 'ru' ? item.usage_instructions_ru : uzText(item.usage_instructions_uz)) : null;
+  const installationNotes = item ? (language === 'ru' ? item.installation_notes_ru : uzText(item.installation_notes_uz)) : null;
   const hasInstallationInfo = !!(installationType || usageInstructions || installationNotes);
 
   const gallery = item ? [item.image, ...item.images].filter(Boolean) as string[] : [];
@@ -36,7 +37,7 @@ export default function FurnitureDetails() {
   useSEO({
     title: metaTitle || (name ? `${name} | Giometrie` : undefined),
     description: metaDescription || shortDescription || undefined,
-    keywords: item?.meta_keywords || undefined,
+    keywords: item?.meta_keywords ? uzText(item.meta_keywords, language) : undefined,
     ogImage: item?.image || undefined,
     noindex: !item,
   });
@@ -57,7 +58,7 @@ export default function FurnitureDetails() {
             {language === 'uz' ? 'Furnitura topilmadi' : 'Фурнитура не найдена'}
           </h1>
           <Button asChild>
-            <Link to="/catalog">{language === 'uz' ? 'Katalogga qaytish' : 'Вернуться в каталог'}</Link>
+            <Link to="/catalog">{language === 'uz' ? 'Katalogga qaytiş' : 'Вернуться в каталог'}</Link>
           </Button>
         </div>
       </div>
@@ -174,8 +175,8 @@ export default function FurnitureDetails() {
                           <Icon className="w-4 h-4" />
                         </span>
                         <div className="min-w-0 flex-1">
-                          <p className="text-xs text-muted-foreground truncate">{label}</p>
-                          <p className="text-sm font-medium truncate">{val}</p>
+                          <p className="text-xs text-muted-foreground truncate">{uzText(label, language)}</p>
+                          <p className="text-sm font-medium truncate">{uzText(val, language)}</p>
                         </div>
                       </div>
                     );
@@ -187,7 +188,7 @@ export default function FurnitureDetails() {
             {/* Qo'llanilishi */}
             {item.applicationCategories.length > 0 && (
               <div className="mt-6">
-                <h4 className="font-medium mb-3">{language === 'uz' ? "Qo'llanilishi" : 'Применение'}</h4>
+                <h4 className="font-medium mb-3">{language === 'uz' ? "Qöllanilişi" : 'Применение'}</h4>
                 <div className="flex flex-wrap gap-2">
                   {item.applicationCategories.map((cat) => (
                     <Link
@@ -195,7 +196,7 @@ export default function FurnitureDetails() {
                       to={`/catalog?category=${cat.slug}`}
                       className="px-3 py-1 bg-muted rounded-full text-sm hover:bg-muted/70 transition-colors"
                     >
-                      {language === 'uz' ? cat.name_uz : cat.name_ru}
+                      {language === 'uz' ? uzText(cat.name_uz) : cat.name_ru}
                     </Link>
                   ))}
                 </div>
@@ -205,12 +206,12 @@ export default function FurnitureDetails() {
             {/* O'rnatish va foydalanish */}
             {hasInstallationInfo && (
               <div className="mt-6">
-                <h4 className="font-medium mb-3">{language === 'uz' ? "O'rnatish va foydalanish" : 'Установка и использование'}</h4>
+                <h4 className="font-medium mb-3">{language === 'uz' ? "Örnatiş va foydalaniş" : 'Установка и использование'}</h4>
                 <div className="p-4 bg-muted/50 rounded-xl space-y-3">
                   {installationType && (
                     <div>
                       <p className="text-xs text-muted-foreground mb-1">
-                        {language === 'uz' ? "O'rnatish turi" : 'Тип установки'}
+                        {language === 'uz' ? "Örnatiş turi" : 'Тип установки'}
                       </p>
                       <p className="text-sm">{installationType}</p>
                     </div>
@@ -218,7 +219,7 @@ export default function FurnitureDetails() {
                   {usageInstructions && (
                     <div>
                       <p className="text-xs text-muted-foreground mb-1">
-                        {language === 'uz' ? 'Foydalanish usuli' : 'Способ использования'}
+                        {language === 'uz' ? 'Foydalaniş usuli' : 'Способ использования'}
                       </p>
                       <p className="text-sm whitespace-pre-line">{usageInstructions}</p>
                     </div>
@@ -251,7 +252,7 @@ export default function FurnitureDetails() {
         {item.products.length > 0 && (
           <div className="mt-16">
             <h2 className="font-serif text-2xl font-bold mb-6">
-              {language === 'uz' ? 'Ushbu furnitura ishlatiladigan mahsulotlar' : 'Товары с этой фурнитурой'}
+              {language === 'uz' ? 'Uşbu furnitura işlatiladigan mahsulotlar' : 'Товары с этой фурнитурой'}
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
               {item.products.map((p) => (
@@ -265,7 +266,7 @@ export default function FurnitureDetails() {
         {item.relatedFurniture.length > 0 && (
           <div className="mt-16">
             <h2 className="font-serif text-2xl font-bold mb-6">
-              {language === 'uz' ? "O'xshash furniturlar" : 'Похожая фурнитура'}
+              {language === 'uz' ? "Öxşaş furniturlar" : 'Похожая фурнитура'}
             </h2>
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
               {item.relatedFurniture.map((f) => (

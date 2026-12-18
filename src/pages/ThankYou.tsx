@@ -39,7 +39,7 @@ export default function ThankYou() {
         {orderNumber && (
           <p className="text-sm text-muted-foreground mb-6">
             {requiresQuote
-              ? (language === 'ru' ? 'Номер запроса' : 'So‘rov raqami')
+              ? (language === 'ru' ? 'Номер запроса' : 'Sörov raqami')
               : (language === 'uz' ? 'Buyurtma raqami' : 'Номер заказа')}:
             <span className="font-semibold text-foreground ml-1">{orderNumber}</span>
           </p>
@@ -51,9 +51,9 @@ export default function ThankYou() {
             {requiresQuote
               ? (language === 'ru'
                 ? 'Обсудим размеры, материалы и проект, чтобы подготовить расчёт.'
-                : 'Hisob-kitobni tayyorlash uchun o‘lcham, material va loyihani muhokama qilamiz.')
+                : 'Hisob-kitobni tayyorlaş uçun ölçam, material va loyihani muhokama qilamiz.')
               : language === 'uz'
-              ? 'Bizning mutaxassislarimiz tez orada siz bilan bog\'lanishadi va buyurtmangiz bo\'yicha barcha tafsilotlarni aniqlashtiradi.' 
+              ? 'Bizning mutaxassislarimiz tez orada siz bilan boğlanişadi va buyurtmangiz böyiça barça tafsilotlarni aniqlaştiradi.' 
               : 'Наши специалисты свяжутся с вами в ближайшее время и уточнят все детали вашего заказа.'}
           </p>
         </div>
@@ -61,7 +61,7 @@ export default function ThankYou() {
         {/* Contact Info */}
         <div className="flex items-center justify-center gap-2 text-muted-foreground mb-8">
           <Phone className="w-4 h-4" />
-          <span>{language === 'uz' ? 'Savollar uchun' : 'По вопросам'}:</span>
+          <span>{language === 'uz' ? 'Savollar uçun' : 'По вопросам'}:</span>
           <a href={`tel:${contactPhone.replace(/\s/g, '')}`} className="font-medium text-primary hover:underline">
             {contactPhone}
           </a>
@@ -72,7 +72,7 @@ export default function ThankYou() {
           <Button asChild size="lg" className="flex-1 rounded-full gap-2">
             <Link to="/">
               <Home className="w-4 h-4" />
-              {language === 'uz' ? 'Bosh sahifaga' : 'На главную'}
+              {language === 'uz' ? 'Boş sahifaga' : 'На главную'}
             </Link>
           </Button>
           <Button asChild variant="outline" size="lg" className="flex-1 rounded-full gap-2">

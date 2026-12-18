@@ -101,7 +101,7 @@ export function EditableLink({
           'absolute -top-1 -right-1 p-1 bg-primary text-primary-foreground rounded-full shadow-lg transition-all duration-200 z-10',
           (isHovered || isSelected) ? 'opacity-100 scale-100' : 'opacity-0 scale-90 pointer-events-none'
         )}
-        title="Havolani tahrirlash"
+        title="Havolani tahrirlaş"
       >
         <ExternalLink className="h-2.5 w-2.5" />
       </button>

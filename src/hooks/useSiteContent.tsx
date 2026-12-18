@@ -155,7 +155,8 @@ export function SiteContentProvider({ children }: { children: ReactNode }) {
     const item = content[key];
     if (!item) return fallback;
     const legacyValue = (language === 'ru' ? item.value_ru : item.value_uz) || '';
-    return getTranslated(item.translations, language, 'value', legacyValue) || fallback;
+    const isText = !item.content_type || item.content_type === 'text' || item.content_type === 'textarea';
+    return getTranslated(item.translations, language, 'value', legacyValue, isText) || fallback;
   }, [content]);
 
   const updateContent = useCallback(async (key: string, language: string, value: string): Promise<boolean> => {

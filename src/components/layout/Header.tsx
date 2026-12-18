@@ -1,3 +1,4 @@
+import { uzText } from '@shared/translate';
 import { Link, useLocation } from 'react-router-dom';
 import { X, Menu, ShoppingBag, Phone, ChevronDown, ChevronRight, LayoutGrid, Tag, Sparkles, Search, Info, Shield, Send, Instagram, Package } from 'lucide-react';
 import { lazy, Suspense, useState, useEffect, useRef } from 'react';
@@ -315,7 +316,7 @@ export function Header() {
               <button
                 onClick={() => setIsOpen(false)}
                 className="w-9 h-9 flex items-center justify-center rounded-full hover:bg-muted text-muted-foreground"
-                aria-label={language === 'ru' ? 'Закрыть меню' : 'Menyuni yopish'}
+                aria-label={language === 'ru' ? 'Закрыть меню' : 'Menyuni yopiş'}
               >
                 <X className="w-5 h-5" />
               </button>
@@ -339,7 +340,7 @@ export function Header() {
                   <input
                     name="q"
                     type="text"
-                    placeholder={language === 'ru' ? 'Поиск мебели...' : 'Mebel qidirish...'}
+                    placeholder={language === 'ru' ? 'Поиск мебели...' : 'Mebel qidiriş...'}
                     className="w-full h-11 pl-10 pr-4 rounded-full bg-muted/60 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
                   />
                 </form>
@@ -382,7 +383,7 @@ export function Header() {
                                 onClick={() => { setIsOpen(false); setMobileCatalogOpen(false); }}
                                 className="w-full flex items-center justify-between px-3 py-2.5 text-[13.5px] font-medium text-foreground/90 hover:text-primary hover:bg-muted/60 rounded-lg transition-colors text-left"
                               >
-                                <span>{language === 'ru' ? section.name_ru : section.name_uz}</span>
+                                <span>{language === 'ru' ? section.name_ru : uzText(section.name_uz)}</span>
                               </Link>
                             );
                           }
@@ -393,7 +394,7 @@ export function Header() {
                               onClick={() => setMobileSectionId(section.id)}
                               className="w-full flex items-center justify-between px-3 py-2.5 text-[13.5px] font-medium text-foreground/90 hover:text-primary hover:bg-muted/60 rounded-lg transition-colors text-left"
                             >
-                              <span>{language === 'ru' ? section.name_ru : section.name_uz}</span>
+                              <span>{language === 'ru' ? section.name_ru : uzText(section.name_uz)}</span>
                               <ChevronRight className="w-4 h-4 text-muted-foreground" />
                             </button>
                           );
@@ -418,7 +419,7 @@ export function Header() {
                               onClick={() => { setIsOpen(false); setMobileCatalogOpen(false); setMobileSectionId(null); }}
                               className="px-3 py-2.5 text-[13.5px] font-semibold text-primary hover:bg-muted/60 rounded-lg block transition-colors"
                             >
-                              {language === 'ru' ? `Все в «${section.name_ru}»` : `«${section.name_uz}» — barchasi`}
+                              {language === 'ru' ? `Все в «${section.name_ru}»` : `«${uzText(section.name_uz)}» — barçasi`}
                             </Link>
                           )}
                           {cats.map((cat) => (
@@ -428,7 +429,7 @@ export function Header() {
                               onClick={() => { setIsOpen(false); setMobileCatalogOpen(false); setMobileSectionId(null); }}
                               className="px-3 py-2.5 text-[13.5px] font-medium text-foreground/90 hover:text-primary hover:bg-muted/60 rounded-lg block transition-colors"
                             >
-                              {language === 'ru' ? cat.name_ru : cat.name_uz}
+                              {language === 'ru' ? cat.name_ru : uzText(cat.name_uz)}
                             </Link>
                           ))}
                         </div>
@@ -469,7 +470,7 @@ export function Header() {
               {/* Biz bilan bog'laning */}
               <div className="px-3 pt-5 pb-6">
                 <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">
-                  {language === 'ru' ? 'Свяжитесь с нами' : "Biz bilan bog'laning"}
+                  {language === 'ru' ? 'Свяжитесь с нами' : "Biz bilan boğlaning"}
                 </p>
                 <a
                   href={contactPhone.href}
@@ -522,12 +523,12 @@ export function Header() {
           const displaySections = [
             ...sections.filter((s) => s.show_in_main_nav !== false).map((s) => ({
               id: s.id,
-              name: language === 'ru' ? s.name_ru : s.name_uz,
+              name: language === 'ru' ? s.name_ru : uzText(s.name_uz),
               parents: categories.filter((c) => !c.parent_id && c.section_id === s.id),
             })),
             {
               id: '__none__',
-              name: language === 'ru' ? 'Другое' : 'Boshqa',
+              name: language === 'ru' ? 'Другое' : 'Boşqa',
               parents: categories.filter((c) => !c.parent_id && !c.section_id),
             },
           ].filter((s) => s.parents.length > 0);
@@ -535,7 +536,7 @@ export function Header() {
           const activeSection = displaySections.find((s) => s.id === activeSectionId);
 
           const formatPrice = (v: number | null) =>
-            v == null ? '' : new Intl.NumberFormat('ru-RU').format(v) + " so'm";
+            v == null ? '' : new Intl.NumberFormat('ru-RU').format(v) + " söm";
 
           const ProductMini = ({ p }: { p: Product }) => (
             <Link
@@ -547,7 +548,7 @@ export function Header() {
                 {p.images?.[0] && (
                   <img
                     src={p.images[0]}
-                    alt={p.name_uz}
+                    alt={uzText(p.name_uz)}
                     width={80}
                     height={80}
                     loading="lazy"
@@ -558,7 +559,7 @@ export function Header() {
               </div>
               <div className="min-w-0 flex-1 flex flex-col justify-center">
                 <p className="text-[13px] font-medium text-foreground leading-snug line-clamp-2 group-hover:text-primary transition-colors">
-                  {language === 'ru' ? p.name_ru : p.name_uz}
+                  {language === 'ru' ? p.name_ru : uzText(p.name_uz)}
                 </p>
                 <div className="mt-1 flex items-baseline gap-2">
                   <span className="text-[13px] font-semibold text-foreground">{formatPrice(p.price)}</span>
@@ -603,7 +604,7 @@ export function Header() {
                       }`}
                     >
                       <LayoutGrid className="w-[17px] h-[17px]" strokeWidth={1.75} />
-                      <span>{language === 'ru' ? 'Все товары' : 'Barcha tovarlar'}</span>
+                      <span>{language === 'ru' ? 'Все товары' : 'Barça tovarlar'}</span>
                     </button>
                   </div>
 
@@ -611,7 +612,7 @@ export function Header() {
 
                   <div className="px-4 pb-2">
                     <p className="px-3 mb-2 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-                      {language === 'ru' ? 'Разделы' : "Bo'limlar"}
+                      {language === 'ru' ? 'Разделы' : "Bölimlar"}
                     </p>
                   </div>
 
@@ -696,7 +697,7 @@ export function Header() {
                                     <span className="w-11 h-11 rounded-xl bg-muted shrink-0" />
                                   )}
                                   <span className="text-[14px] font-semibold text-foreground group-hover:text-primary transition-colors line-clamp-2">
-                                    {language === 'ru' ? parent.name_ru : parent.name_uz}
+                                    {language === 'ru' ? parent.name_ru : uzText(parent.name_uz)}
                                   </span>
                                 </Link>
                                 {subs.length > 0 && (
@@ -708,7 +709,7 @@ export function Header() {
                                           onClick={() => setCatalogOpen(false)}
                                           className="block text-[12.5px] py-1 text-muted-foreground hover:text-primary transition-colors"
                                         >
-                                          · {language === 'ru' ? sub.name_ru : sub.name_uz}
+                                          · {language === 'ru' ? sub.name_ru : uzText(sub.name_uz)}
                                         </Link>
                                       </li>
                                     ))}
@@ -738,7 +739,7 @@ export function Header() {
                                   <Tag className="w-4 h-4" />
                                 </span>
                                 <h3 className="text-[12px] font-semibold uppercase tracking-[0.14em] text-foreground">
-                                  {language === 'ru' ? 'Со скидкой' : 'Chegirmada'}
+                                  {language === 'ru' ? 'Со скидкой' : 'Çegirmada'}
                                 </h3>
                               </div>
                               <Link
@@ -746,14 +747,14 @@ export function Header() {
                                 onClick={() => setCatalogOpen(false)}
                                 className="text-[11.5px] font-medium text-muted-foreground hover:text-primary flex items-center gap-0.5"
                               >
-                                {language === 'ru' ? 'Все' : 'Barchasi'}
+                                {language === 'ru' ? 'Все' : 'Barçasi'}
                                 <ChevronRight className="w-3.5 h-3.5" />
                               </Link>
                             </div>
                             <div className="flex flex-col gap-1">
                               {promoProducts.length === 0 ? (
                                 <p className="text-sm text-muted-foreground px-2 py-8 text-center">
-                                  {language === 'ru' ? 'Пока нет товаров' : "Hozircha mahsulot yo'q"}
+                                  {language === 'ru' ? 'Пока нет товаров' : "Hozirça mahsulot yöq"}
                                 </p>
                               ) : (
                                 promoProducts.map((p) => <ProductMini key={p.id} p={p} />)
@@ -775,14 +776,14 @@ export function Header() {
                                 onClick={() => setCatalogOpen(false)}
                                 className="text-[11.5px] font-medium text-muted-foreground hover:text-primary flex items-center gap-0.5"
                               >
-                                {language === 'ru' ? 'Все' : 'Barchasi'}
+                                {language === 'ru' ? 'Все' : 'Barçasi'}
                                 <ChevronRight className="w-3.5 h-3.5" />
                               </Link>
                             </div>
                             <div className="flex flex-col gap-1">
                               {newProducts.length === 0 ? (
                                 <p className="text-sm text-muted-foreground px-2 py-8 text-center">
-                                  {language === 'ru' ? 'Пока нет товаров' : "Hozircha mahsulot yo'q"}
+                                  {language === 'ru' ? 'Пока нет товаров' : "Hozirça mahsulot yöq"}
                                 </p>
                               ) : (
                                 newProducts.map((p) => <ProductMini key={p.id} p={p} />)

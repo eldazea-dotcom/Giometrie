@@ -1,3 +1,4 @@
+import { uzText } from '@shared/translate';
 import { useState, useEffect } from 'react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Slider } from '@/components/ui/slider';
@@ -124,7 +125,7 @@ export function CatalogFilterSidebar({ categories, onApply, initialFilters, dyna
     filters.discounted;
 
   const formatPrice = (val: number) => {
-    return val.toLocaleString('uz-UZ') + " so'm";
+    return val.toLocaleString('uz-UZ') + " söm";
   };
 
   const renderDynamicCheckboxGroup = (
@@ -146,7 +147,7 @@ export function CatalogFilterSidebar({ categories, onApply, initialFilters, dyna
                   onCheckedChange={() => toggleArrayItem(filterKey, item)}
                 />
                 <span className="text-sm text-foreground group-hover:text-primary transition-colors">
-                  {item}
+                  {uzText(item, language)}
                 </span>
               </label>
             ))}
@@ -176,13 +177,13 @@ export function CatalogFilterSidebar({ categories, onApply, initialFilters, dyna
         </Label>
         <Select value={filters.categoryId} onValueChange={v => updateFilter('categoryId', v)}>
           <SelectTrigger className="rounded-xl h-10 bg-background border-border">
-            <SelectValue placeholder={isUz ? 'Barcha toifalar' : 'Все категории'} />
+            <SelectValue placeholder={isUz ? 'Barça toifalar' : 'Все категории'} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">{isUz ? 'Barcha toifalar' : 'Все категории'}</SelectItem>
+            <SelectItem value="all">{isUz ? 'Barça toifalar' : 'Все категории'}</SelectItem>
             {categories.map(cat => (
               <SelectItem key={cat.id} value={cat.id}>
-                {isUz ? cat.name_uz : cat.name_ru}
+                {isUz ? uzText(cat.name_uz) : cat.name_ru}
               </SelectItem>
             ))}
           </SelectContent>
@@ -208,14 +209,14 @@ export function CatalogFilterSidebar({ categories, onApply, initialFilters, dyna
 
       {/* 5. Fur Length - dynamic from DB */}
       {renderDynamicCheckboxGroup(
-        isUz ? 'Mo\'yna uzunligi' : 'Длина меха',
+        isUz ? 'Möyna uzunligi' : 'Длина меха',
         dynamicOptions?.furLengths || [],
         'furLengths'
       )}
 
       {/* 6. Application - dynamic from DB */}
       {renderDynamicCheckboxGroup(
-        isUz ? 'Qo\'llanish sohasi' : 'Область применения',
+        isUz ? 'Qöllaniş sohasi' : 'Область применения',
         dynamicOptions?.applications || [],
         'applications'
       )}
@@ -237,7 +238,7 @@ export function CatalogFilterSidebar({ categories, onApply, initialFilters, dyna
           </div>
           <div className="flex items-center justify-between">
             <span className="text-sm text-foreground">
-              {isUz ? 'Chegirmali' : 'Со скидкой'}
+              {isUz ? 'Çegirmali' : 'Со скидкой'}
             </span>
             <Switch
               checked={filters.discounted}
@@ -258,7 +259,7 @@ export function CatalogFilterSidebar({ categories, onApply, initialFilters, dyna
             className="w-full rounded-xl h-10 gap-2"
           >
             <RotateCcw className="w-4 h-4" />
-            {isUz ? 'Filtrlarni tozalash' : 'Сбросить фильтры'}
+            {isUz ? 'Filtrlarni tozalaş' : 'Сбросить фильтры'}
           </Button>
         )}
       </div>

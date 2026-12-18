@@ -1,3 +1,4 @@
+import { uzText } from '@shared/translate';
 import { useState, useMemo } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { ArrowLeft, ShoppingBag, User, Phone, MessageSquare, Clock, Home, HelpCircle } from 'lucide-react';
@@ -40,17 +41,18 @@ export default function Checkout() {
   const formatPrice = (price: number) => price.toLocaleString('uz-UZ');
 
   const getProductName = (product: any) => {
-    return (language === 'uz' ? product.name_uz : product.name_ru) || product.name_uz || product.name_ru || product.name || '';
+    const name = (language === 'uz' ? product.name_uz : product.name_ru) || product.name_uz || product.name_ru || product.name || '';
+    return uzText(name, language);
   };
 
   const getFieldLabel = (field: CheckoutField): string => {
-    return language === 'uz' ? field.label_uz : field.label_ru;
+    return language === 'uz' ? uzText(field.label_uz) : field.label_ru;
   };
 
   const getOptionLabel = (field: CheckoutField, value: string): string => {
     const option = field.options.find(o => o.value === value);
     if (!option) return value;
-    return language === 'uz' ? option.label_uz : option.label_ru;
+    return language === 'uz' ? uzText(option.label_uz) : option.label_ru;
   };
 
   // Phone formatting for phone fields
@@ -78,9 +80,9 @@ export default function Checkout() {
       
       if (field.is_required && !value) {
         if (field.field_type === 'radio') {
-          newErrors[field.id] = language === 'uz' ? 'Tanlash shart' : 'Выберите вариант';
+          newErrors[field.id] = language === 'uz' ? 'Tanlaş şart' : 'Выберите вариант';
         } else {
-          newErrors[field.id] = language === 'uz' ? 'To\'ldirish shart' : 'Обязательное поле';
+          newErrors[field.id] = language === 'uz' ? 'Töldiriş şart' : 'Обязательное поле';
         }
       }
 
@@ -88,7 +90,7 @@ export default function Checkout() {
       if (field.field_type === 'phone' && value) {
         const cleanedPhone = value.replace(/\s/g, '');
         if (!/^\+998\d{9}$/.test(cleanedPhone)) {
-          newErrors[field.id] = language === 'uz' ? 'Noto\'g\'ri telefon formati' : 'Неверный формат телефона';
+          newErrors[field.id] = language === 'uz' ? 'Notöğri telefon formati' : 'Неверный формат телефона';
         }
       }
     });
@@ -159,7 +161,7 @@ export default function Checkout() {
       if (!customerPhone || customerPhone.length < 13) {
         toast({
           title: language === 'uz' ? 'Xatolik' : 'Ошибка',
-          description: language === 'uz' ? 'Telefon raqamni to\'liq kiriting' : 'Введите полный номер телефона',
+          description: language === 'uz' ? 'Telefon raqamni töliq kiriting' : 'Введите полный номер телефона',
           variant: 'destructive',
         });
         setIsSubmitting(false);
@@ -269,7 +271,7 @@ export default function Checkout() {
                 <div key={option.id} className="flex items-center space-x-3">
                   <RadioGroupItem value={option.value} id={option.id} />
                   <Label htmlFor={option.id} className="font-normal cursor-pointer">
-                    {language === 'uz' ? option.label_uz : option.label_ru}
+                    {language === 'uz' ? uzText(option.label_uz) : option.label_ru}
                   </Label>
                 </div>
               ))}
@@ -293,7 +295,7 @@ export default function Checkout() {
           </h1>
           <Button asChild>
             <Link to="/catalog">
-              {language === 'uz' ? 'Katalogga o\'tish' : 'Перейти в каталог'}
+              {language === 'uz' ? 'Katalogga ötiş' : 'Перейти в каталог'}
             </Link>
           </Button>
         </div>
@@ -310,7 +312,7 @@ export default function Checkout() {
         </Button>
 
         <h1 className="font-serif text-3xl font-bold mb-8">
-          {requiresQuote ? pricingCopy.requestTitle : (language === 'uz' ? 'Buyurtmani rasmiylashtirish' : 'Оформление заказа')}
+          {requiresQuote ? pricingCopy.requestTitle : (language === 'uz' ? 'Buyurtmani rasmiylaştiriş' : 'Оформление заказа')}
         </h1>
 
         <div className="grid lg:grid-cols-5 gap-8">
@@ -336,7 +338,7 @@ export default function Checkout() {
                 >
                   {isSubmitting 
                     ? (language === 'uz' ? 'Yuborilmoqda...' : 'Отправка...') 
-                    : (requiresQuote ? pricingCopy.requestQuote : (language === 'uz' ? 'Buyurtma berish' : 'Оформить заказ'))}
+                    : (requiresQuote ? pricingCopy.requestQuote : (language === 'uz' ? 'Buyurtma beriş' : 'Оформить заказ'))}
                 </Button>
               </div>
             </form>
@@ -374,7 +376,7 @@ export default function Checkout() {
                           </p>
                         ) : (
                           <p className="text-xs text-muted-foreground">
-                            {item.quantity} x {language === 'uz' ? 'Kelishiladi' : 'Договорная'}
+                            {item.quantity} x {language === 'uz' ? 'Kelişiladi' : 'Договорная'}
                           </p>
                         )}
                       </div>
@@ -411,7 +413,7 @@ export default function Checkout() {
                 >
                   {isSubmitting 
                     ? (language === 'uz' ? 'Yuborilmoqda...' : 'Отправка...') 
-                    : (requiresQuote ? pricingCopy.requestQuote : (language === 'uz' ? 'Buyurtma berish' : 'Оформить заказ'))}
+                    : (requiresQuote ? pricingCopy.requestQuote : (language === 'uz' ? 'Buyurtma beriş' : 'Оформить заказ'))}
                 </Button>
               </div>
             </div>

@@ -14,7 +14,7 @@ import { useProductById, useProducts, useCategories, useSections, Product } from
 import { useAuth } from '@/hooks/useAuth';
 import { useSystemSettings } from '@/hooks/useSystemSettings';
 import { getAttributeIcon } from '@/lib/attributeIcons';
-import { getTranslated } from '@shared/translate';
+import { getTranslated, uzText } from '@shared/translate';
 import { hasFixedPrice } from '@shared/pricing';
 import { getPricingCopy } from '@/lib/pricingCopy';
 
@@ -52,7 +52,7 @@ export default function ProductDetails() {
   const metaDesc = product ? getTranslated(product.translations, language, 'metaDescription', (language === 'ru' ? product.meta_description_ru : product.meta_description_uz) || '') || null : null;
   const targetKeyword = (product as any)
     ? (language === 'uz'
-        ? ((product as any).keyword_uz || (product as any).target_keyword || '')
+        ? uzText((product as any).keyword_uz || (product as any).target_keyword || '')
         : ((product as any).keyword_ru || (product as any).target_keyword || ''))
     : '';
   
@@ -166,7 +166,7 @@ export default function ProductDetails() {
           )}
           <Button asChild>
             <Link to="/catalog">
-              {language === 'uz' ? 'Katalogga qaytish' : 'Вернуться в каталог'}
+              {language === 'uz' ? 'Katalogga qaytiş' : 'Вернуться в каталог'}
             </Link>
           </Button>
         </div>
@@ -175,7 +175,7 @@ export default function ProductDetails() {
   }
 
   // Get localized content with fallback
-  const name = productName || product.name_uz || product.name_ru;
+  const name = productName || uzText(product.name_uz) || product.name_ru;
   const description = productDesc;
   const fullDescription = getTranslated(product.translations, language, 'fullDescription',
     (language === 'ru' ? product.full_description_ru : product.full_description_uz)
@@ -189,7 +189,7 @@ export default function ProductDetails() {
   const getImageAlt = (index: number) => {
     if (keywordVariations.length > 0) {
       const variation = keywordVariations[index % keywordVariations.length];
-      return variation || name;
+      return uzText(variation, language) || name;
     }
     return targetKeyword || name;
   };
@@ -227,7 +227,7 @@ export default function ProductDetails() {
   })();
 
   const whatsappMessage = encodeURIComponent(
-    `Assalomu alaykum! Men "${name}" mahsulotiga qiziqyapman.\n\nNarxi: ${hasFixedPrice(product.price) ? `${formatPrice(price)} so'm` : pricingCopy.priceOnRequest}\n\nBatafsil ma'lumot berishingizni so'rayman.`
+    `Assalomu alaykum! Men "${name}" mahsulotiga qiziqyapman.\n\nNarxi: ${hasFixedPrice(product.price) ? `${formatPrice(price)} söm` : pricingCopy.priceOnRequest}\n\nBatafsil maʼlumot berişingizni sörayman.`
   );
 
   return (
@@ -307,7 +307,7 @@ export default function ProductDetails() {
                   }}
                 >
                   <Play className="w-3.5 h-3.5" />
-                  {language === 'uz' ? 'Videoni ko\'rish' : 'Смотреть видео'}
+                  {language === 'uz' ? 'Videoni köriş' : 'Смотреть видео'}
                   {videoItems.length > 1 && ` (${videoItems.length})`}
                 </Button>
               </div>
@@ -363,7 +363,7 @@ export default function ProductDetails() {
                         selectedSize === size ? 'border-primary bg-primary text-primary-foreground' : 'border-border hover:border-primary'
                       }`}
                     >
-                      {size}
+                      {uzText(size, language)}
                     </button>
                   ))}
                 </div>
@@ -383,7 +383,7 @@ export default function ProductDetails() {
                         selectedColor === color ? 'border-primary bg-primary text-primary-foreground' : 'border-border hover:border-primary'
                       }`}
                     >
-                      {color}
+                      {uzText(color, language)}
                     </button>
                   ))}
                 </div>
@@ -408,8 +408,8 @@ export default function ProductDetails() {
                           <Icon className="w-4 h-4" />
                         </span>
                         <div className="min-w-0 flex-1">
-                          <p className="text-xs text-muted-foreground truncate">{label}</p>
-                          <p className="text-sm font-medium truncate">{val}</p>
+                          <p className="text-xs text-muted-foreground truncate">{uzText(label, language)}</p>
+                          <p className="text-sm font-medium truncate">{uzText(val, language)}</p>
                         </div>
                       </div>
                     );

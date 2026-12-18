@@ -1,3 +1,4 @@
+import { uzSearchKey } from '@shared/translate';
 import { Router } from 'express';
 import { Prisma } from '@prisma/client';
 import { prisma } from '../db';
@@ -236,11 +237,25 @@ productsRouter.get(
     if (showInDiscountBanner !== undefined) where.showInDiscountBanner = showInDiscountBanner;
     if (typeof q.promoTileId === 'string') where.promoTileIds = { has: q.promoTileId };
     if (search) {
+      // Fold old and new Uzbek spelling before pagination. Include CMS translations
+      // without changing stored copy, category slugs, or the other product filters.
+      const key = uzSearchKey(search);
+      const matches = key ? await prisma.$queryRaw<{ id: string }[]>`
+        SELECT id FROM products
+        WHERE EXISTS (
+          SELECT 1 FROM unnest(ARRAY[
+            name_uz, description_uz, translations->'uz'->>'name', translations->'uz'->>'description'
+          ]) AS fields(val)
+          WHERE strpos(
+            replace(replace(lower(translate(normalize(val, NFC),
+              ${"ÖöĞğŞÇ'‘’ʻʼ`´ʹ"}, 'ooggşç')), 'ş', 'sh'), 'ç', 'ch'), ${key}
+          ) > 0
+        )
+      ` : [];
       and.push({
         OR: [
-          { nameUz: { contains: search, mode: 'insensitive' } },
+          { id: { in: matches.map(row => row.id) } },
           { nameRu: { contains: search, mode: 'insensitive' } },
-          { descriptionUz: { contains: search, mode: 'insensitive' } },
           { descriptionRu: { contains: search, mode: 'insensitive' } },
         ],
       });

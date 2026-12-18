@@ -2,15 +2,15 @@
 const names = ['walnut', 'olive', 'graphite'];
 const translations = {
   uz: {
-    category: 'Shkaf · Vizualizatsiya', title: 'Bronza oynali shkaf',
-    finish: 'Fasad rangi', walnut: 'Yong‘oq', olive: 'Zaytun', graphite: 'Grafit',
-    open: 'Eshiklarni ochish', close: 'Eshiklarni yopish', exit: 'Yopish', expand: 'Rasmni kattalashtirish',
-    openAlt: 'Shisha eshiklar ochiq. Ichkarida tokcha, kiyim ilgich va tortmalar bor.',
-    shutAlt: 'O‘rtadagi shisha eshiklar yopiq.',
-    ask: 'Shu rangda narxini so‘rash', intro: 'Assalomu alaykum, GIOMETRIE! Bronza oynali shkaf narxini bilmoqchiman.',
-    dimensions: 'Taxminiy o‘lchamlar', hint: 'Masalan, eni 3 m, balandligi 2,7 m', optional: 'Ixtiyoriy',
-    confirm: 'Telegramda davom etish', note: 'Telegramda xabar matnini tekshirib, xona suratini qo‘shishingiz mumkin.',
-    problem: 'Rasm yuklanmadi. Rangni yana bir marta tanlang.', phone: 'Qo‘ng‘iroq qilish'
+    category: 'Şkaf · Vizualizatsiya', title: 'Bronza oynali şkaf',
+    finish: 'Fasad rangi', walnut: 'Yonğoq', olive: 'Zaytun', graphite: 'Grafit',
+    open: 'Eşiklarni oçiş', close: 'Eşiklarni yopiş', exit: 'Yopiş', expand: 'Rasmni kattalaştiriş',
+    openAlt: 'Şişa eşiklar oçiq. Içkarida tokça, kiyim ilgiç va tortmalar bor.',
+    shutAlt: 'Örtadagi şişa eşiklar yopiq.',
+    ask: 'Şu rangda narxini söraş', intro: 'Assalomu alaykum, GIOMETRIE! Bronza oynali şkaf narxini bilmoqçiman.',
+    dimensions: 'Taxminiy ölçamlar', hint: 'Masalan, eni 3 m, balandligi 2,7 m', optional: 'Ixtiyoriy',
+    confirm: 'Telegramda davom etiş', note: 'Telegramda xabar matnini tekşirib, xona suratini qöşişingiz mumkin.',
+    problem: 'Rasm yuklanmadi. Rangni yana bir marta tanlang.', phone: 'Qönğiroq qiliş'
   },
   ru: {
     category: 'Шкаф · Визуализация', title: 'Шкаф с бронзовым стеклом',

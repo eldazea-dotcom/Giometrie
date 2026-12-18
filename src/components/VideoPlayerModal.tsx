@@ -67,7 +67,7 @@ export function VideoPlayerModal({ isOpen, onClose, videoUrl, platform }: VideoP
       <button
         onClick={onClose}
         className="absolute top-4 right-4 z-50 p-3 rounded-full bg-media-foreground/10 hover:bg-media-foreground/20 text-media-foreground transition-colors"
-        aria-label="Yopish"
+        aria-label="Yopiş"
       >
         <X className="w-6 h-6" />
       </button>
@@ -122,7 +122,7 @@ export function VideoPlayerModal({ isOpen, onClose, videoUrl, platform }: VideoP
 
       {/* Mobile swipe hint */}
       <div className="absolute bottom-8 left-1/2 -translate-x-1/2 md:hidden">
-        <p className="text-media-foreground/40 text-xs">Yopish uchun tepaga bosing</p>
+        <p className="text-media-foreground/40 text-xs">Yopiş uçun tepaga bosing</p>
       </div>
     </div>
   );

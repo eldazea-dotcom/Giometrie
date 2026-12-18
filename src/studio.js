@@ -10,94 +10,94 @@ const $$ = (selector, root=scope) => Array.from(root.querySelectorAll(selector))
 const icon = key => '<svg aria-hidden="true"><use href="#'+key+'"/></svg>';
 const copy = {
   catalogLink:['Katalog','Каталог'], basket:['Savat','Корзина'],
-  catalogSearch:['Katalogdan qidirish','Поиск по каталогу'],
+  catalogSearch:['Katalogdan qidiriş','Поиск по каталогу'],
   factoryLink:['Fabrika haqida','О фабрике'],visitLink:['Manzil','Как нас найти'],faqLink:['Savol-javob','Вопросы и ответы'],
   navWork:['Loyihalar','Проекты'],navMaterial:['Materiallar','Материалы'],navUs:['Biz haqimizda','О нас'],navContact:['Aloqa','Контакты'],
-  kicker:['Toshkent · Mebel fabrikasi','Ташкент · Мебельная фабрика'],
+  kicker:['Toşkent · Mebel fabrikasi','Ташкент · Мебельная фабрика'],
   line1:['Buyurtma','Мебель'],line2:['asosida mebel','на заказ'],
-  intro:['Oshxona, shkaf va ofis mebellarini xonangizga moslab tayyorlaymiz va o‘rnatamiz.','Изготавливаем и устанавливаем кухни, шкафы и офисную мебель по вашим размерам.'],
-  ask:['Narxni bilish','Узнать стоимость'],watch:['Videoni ko‘rish','Смотреть видео'],ourfilm:['Yoritilgan javonli ofis','Кабинет с подсветкой'],
-  menu:['Menyu','Меню'],close:['Yopish','Закрыть'],next:['Keyingi loyiha','Следующий проект'],previous:['Oldingi loyiha','Предыдущий проект'],
-  projects:['Tanlangan loyihalar','Наши проекты'],filter:['Mebel turi bo‘yicha saralash','Фильтр по типу мебели'],
-  all:['Barchasi','Все'],kitchen:['Oshxona','Кухня'],closet:['Shkaf','Шкаф'],sleep:['Yotoqxona','Спальня'],office:['Ofis','Офис'],other:['Boshqa','Другое'],
-  saved:['Saqlangan','Сохранённые'],save:['Saqlash','Сохранить'],remove:['Saqlanganlardan olib tashlash','Убрать из сохранённых'],
-  empty:['Yoqtirgan loyihangizni saqlash uchun yurak belgisini bosing.','Нажмите на сердечко у понравившегося проекта, чтобы сохранить его здесь.'],
-  full:['To‘liq katalogni ochish','Открыть полный каталог'],see:['Batafsil','Подробнее'],real:['Tayyor ish','Готовая работа'],visual:['Vizualizatsiya','Визуализация'],
+  intro:['Oşxona, şkaf va ofis mebellarini xonangizga moslab tayyorlaymiz va örnatamiz.','Изготавливаем и устанавливаем кухни, шкафы и офисную мебель по вашим размерам.'],
+  ask:['Narxni biliş','Узнать стоимость'],watch:['Videoni köriş','Смотреть видео'],ourfilm:['Yoritilgan javonli ofis','Кабинет с подсветкой'],
+  menu:['Menyu','Меню'],close:['Yopiş','Закрыть'],next:['Keyingi loyiha','Следующий проект'],previous:['Oldingi loyiha','Предыдущий проект'],
+  projects:['Tanlangan loyihalar','Наши проекты'],filter:['Mebel turi böyiça saralaş','Фильтр по типу мебели'],
+  all:['Barçasi','Все'],kitchen:['Oşxona','Кухня'],closet:['Şkaf','Шкаф'],sleep:['Yotoqxona','Спальня'],office:['Ofis','Офис'],other:['Boşqa','Другое'],
+  saved:['Saqlangan','Сохранённые'],save:['Saqlaş','Сохранить'],remove:['Saqlanganlardan olib taşlaş','Убрать из сохранённых'],
+  empty:['Yoqtirgan loyihangizni saqlaş uçun yurak belgisini bosing.','Нажмите на сердечко у понравившегося проекта, чтобы сохранить его здесь.'],
+  full:['Töliq katalogni oçiş','Открыть полный каталог'],see:['Batafsil','Подробнее'],real:['Tayyor iş','Готовая работа'],visual:['Vizualizatsiya','Визуализация'],
   front:['Materiallar','Материалы'],choose:['Fasad rangini tanlang','Выберите цвет фасадов'],
-  chooseText:['Bir oshxonada uch xil rang qanday ko‘rinishini solishtiring.','Сравните три оттенка фасадов в одной и той же кухне.'],
-  colorQuote:['Shu rangda narxini so‘rash','Узнать цену в этом цвете'],pdf:['113 ta rang katalogi','Каталог из 113 оттенков'],
-  process:['O‘lchovdan o‘rnatishgacha','От замера до установки'],
-  company:['GIOMETRIE — Toshkentdagi mebel fabrikasi. Shkaf ichidagi tokchalar balandligidan oshxonadagi texnika joyigacha har bir detalni siz bilan kelishamiz.','GIOMETRIE — мебельная фабрика в Ташкенте. Вместе с вами продумываем детали, от высоты полок в шкафу до расположения техники на кухне.'],
+  chooseText:['Bir oşxonada uç xil rang qanday körinişini soliştiring.','Сравните три оттенка фасадов в одной и той же кухне.'],
+  colorQuote:['Şu rangda narxini söraş','Узнать цену в этом цвете'],pdf:['113 ta rang katalogi','Каталог из 113 оттенков'],
+  process:['Ölçovdan örnatişgaça','От замера до установки'],
+  company:['GIOMETRIE — Toşkentdagi mebel fabrikasi. Şkaf içidagi tokçalar balandligidan oşxonadagi texnika joyigaça har bir detalni siz bilan kelişamiz.','GIOMETRIE — мебельная фабрика в Ташкенте. Вместе с вами продумываем детали, от высоты полок в шкафу до расположения техники на кухне.'],
   hardware:['Furnitura va materiallar','Фурнитура и материалы'],contact:['Loyihangizni muhokama qilamizmi?','Обсудим ваш проект?'],
-  city:['Toshkent, Chilonzor tumani','Ташкент, Чиланзарский район'],call:['Qo‘ng‘iroq','Позвонить'],similar:['Shunday mebel narxini so‘rash','Рассчитать похожий проект'],
-  request:['Narxini so‘rash','Запросить расчёт'],info:['Mebel turini tanlang. Taxminiy o‘lchamlarini bilsangiz, yozib qo‘ying.','Выберите вид мебели. Если знаете примерные размеры, укажите их ниже.'],
-  category:['Mebel turi','Вид мебели'],clear:['Tanlovni bekor qilish','Убрать выбор'],measure:['Taxminiy o‘lchamlar','Примерные размеры'],
-  sizeph:['Masalan, eni 3 m, balandligi 2,7 m','Например, ширина 3 м, высота 2,7 м'],notes:['Qo‘shimcha istaklar','Пожелания'],
-  noteph:['Rangi, materiali yoki boshqa tafsilotlar','Цвет, материалы или другие детали'],build:['Xabarni tayyorlash','Подготовить сообщение'],
-  sendIntro:['Xabarni tekshiring. Telegram ochilgach, xona suratini qo‘shib, xabarni yuborishingiz mumkin.','Проверьте текст. В Telegram можно приложить фото комнаты перед отправкой.'],
-  message:['Xabar matni','Текст сообщения'],send:['Telegramni ochish','Открыть Telegram'],edit:['O‘zgartirish','Изменить'],copy:['Nusxa olish','Скопировать'],
+  city:['Toşkent, Çilonzor tumani','Ташкент, Чиланзарский район'],call:['Qönğiroq','Позвонить'],similar:['Şunday mebel narxini söraş','Рассчитать похожий проект'],
+  request:['Narxini söraş','Запросить расчёт'],info:['Mebel turini tanlang. Taxminiy ölçamlarini bilsangiz, yozib qöying.','Выберите вид мебели. Если знаете примерные размеры, укажите их ниже.'],
+  category:['Mebel turi','Вид мебели'],clear:['Tanlovni bekor qiliş','Убрать выбор'],measure:['Taxminiy ölçamlar','Примерные размеры'],
+  sizeph:['Masalan, eni 3 m, balandligi 2,7 m','Например, ширина 3 м, высота 2,7 м'],notes:['Qöşimça istaklar','Пожелания'],
+  noteph:['Rangi, materiali yoki boşqa tafsilotlar','Цвет, материалы или другие детали'],build:['Xabarni tayyorlaş','Подготовить сообщение'],
+  sendIntro:['Xabarni tekşiring. Telegram oçilgaç, xona suratini qöşib, xabarni yuborişingiz mumkin.','Проверьте текст. В Telegram можно приложить фото комнаты перед отправкой.'],
+  message:['Xabar matni','Текст сообщения'],send:['Telegramni oçiş','Открыть Telegram'],edit:['Özgartiriş','Изменить'],copy:['Nusxa oliş','Скопировать'],
   copied:['Nusxa olindi','Скопировано'],select:['Matnni nusxalang','Скопируйте текст'],project:['Namuna','Пример'],tone:['Fasad rangi','Цвет фасадов'],
-  hello:['Assalomu alaykum, GIOMETRIE! Mebelning taxminiy narxini bilmoqchiman.','Здравствуйте, GIOMETRIE! Хочу узнать примерную стоимость мебели.'],
-  title:['GIOMETRIE — Toshkentda buyurtma asosida mebel','GIOMETRIE — мебель на заказ в Ташкенте']
+  hello:['Assalomu alaykum, GIOMETRIE! Mebelning taxminiy narxini bilmoqçiman.','Здравствуйте, GIOMETRIE! Хочу узнать примерную стоимость мебели.'],
+  title:['GIOMETRIE — Toşkentda buyurtma asosida mebel','GIOMETRIE — мебель на заказ в Ташкенте']
 };
 Object.assign(copy,{
- navWork:['Ishlarimiz','Работы'],projects:['Tayyor ishlarimiz','Готовые работы'],
- navDesign:['Dizayn','Дизайн'],navContract:['Shartnoma','Договор'],ideas:['Dizayn namunalari','Примеры дизайна'],
- moreIdeas:['Yana ko‘rsatish','Показать ещё'],fewerIdeas:['Yig‘ish','Свернуть'],expand:['Rasmni kattalashtirish','Увеличить изображение'],
+ navWork:['Işlarimiz','Работы'],projects:['Tayyor işlarimiz','Готовые работы'],
+ navDesign:['Dizayn','Дизайн'],navContract:['Şartnoma','Договор'],ideas:['Dizayn namunalari','Примеры дизайна'],
+ moreIdeas:['Yana körsatiş','Показать ещё'],fewerIdeas:['Yiğiş','Свернуть'],expand:['Rasmni kattalaştiriş','Увеличить изображение'],
  child:['Bolalar xonasi','Детская'],samples:['Material namunalari','Образцы материалов'],
- pdf:['113 ta dekor · PDF','113 декоров · PDF'],classes:['Dekor toifasi','Категория декора'],search:['Dekor nomi bo‘yicha qidirish','Поиск по названию декора'],
- boardIntro:['Korpus va fasadlar uchun laminatlangan DSP (LDSP) va MDF (LMDF) variantlarini taklif qilamiz. Dekorni tanlang, biz uning qaysi materialda mavjudligini aniqlaymiz.','Для корпуса и фасадов предлагаем ламинированные ДСП и МДФ. Выберите декор, и мы уточним, на каком материале он доступен.'],
- confirmColor:['Ekranda rang farq qilishi mumkin. Yakuniy tanlovni asl namuna bilan solishtiring.','Цвет на экране может отличаться. Перед заказом сверьте оттенок с образцом материала.'],
- allDecor:['Barcha dekorlarni ko‘rish','Все декоры'],before:['Oldingi namunalar','Предыдущие образцы'],after:['Keyingi namunalar','Следующие образцы'],
- noResults:['Bu nomdagi dekor topilmadi.','Декор с таким названием не найден.'],reset:['Barcha namunalarni ko‘rsatish','Показать все образцы'],
- sheet:['List o‘lchami','Формат листа'],finishAsk:['Shu dekor bilan narxini so‘rash','Рассчитать с этим декором'],
+ pdf:['113 ta dekor · PDF','113 декоров · PDF'],classes:['Dekor toifasi','Категория декора'],search:['Dekor nomi böyiça qidiriş','Поиск по названию декора'],
+ boardIntro:['Korpus va fasadlar uçun laminatlangan DSP (LDSP) va MDF (LMDF) variantlarini taklif qilamiz. Dekorni tanlang, biz uning qaysi materialda mavjudligini aniqlaymiz.','Для корпуса и фасадов предлагаем ламинированные ДСП и МДФ. Выберите декор, и мы уточним, на каком материале он доступен.'],
+ confirmColor:['Ekranda rang farq qilişi mumkin. Yakuniy tanlovni asl namuna bilan soliştiring.','Цвет на экране может отличаться. Перед заказом сверьте оттенок с образцом материала.'],
+ allDecor:['Barça dekorlarni köriş','Все декоры'],before:['Oldingi namunalar','Предыдущие образцы'],after:['Keyingi namunalar','Следующие образцы'],
+ noResults:['Bu nomdagi dekor topilmadi.','Декор с таким названием не найден.'],reset:['Barça namunalarni körsatiş','Показать все образцы'],
+ sheet:['List ölçami','Формат листа'],finishAsk:['Şu dekor bilan narxini söraş','Рассчитать с этим декором'],
  optional:['Dekor (ixtiyoriy)','Декор (по желанию)'],later:['Keyinroq tanlayman','Выберу позже'],finish:['Dekor','Декор'],
- brief:['Mijoz uchun eslatma','Памятка заказчика'],contractTitle:['Shartnoma shartlari','Условия договора'],
- termsIntro:['Har bir buyurtma uchun yozma shartnoma tuzamiz. Unda narx, muddat va ish hajmini loyihangizga moslab belgilaymiz.','На каждый заказ оформляем письменный договор. Согласуем с вами цену, сроки и объём работ по проекту.'],
- short:['Eslatmani yuklab olish · PDF','Скачать памятку · PDF'],requestCopy:['Shartnoma namunasini so‘rash','Запросить образец договора'],
- agreementText:['Assalomu alaykum, GIOMETRIE! Buyurtma asosida mebel tayyorlash bo‘yicha shartnoma namunasini yubora olasizmi?','Здравствуйте, GIOMETRIE! Пришлите, пожалуйста, образец договора на изготовление мебели на заказ.'],
- termsNote:['Buyurtmangizning to‘liq shartlari imzolangan shartnomada va uning ilovalarida ko‘rsatiladi.','Полные условия вашего заказа указаны в подписанном договоре и приложениях к нему.'],
- annexes:['Shartnomaga ilovalar','Приложения к договору'],
- annexList:['Spetsifikatsiya va narx, texnik kelishuv varag‘i, topshirish-qabul qilish dalolatnomasi, kafolat taloni va foydalanish qoidalari.','Спецификация и цена, лист технического согласования, акт приёма-передачи, гарантийный талон и правила эксплуатации.']
+ brief:['Mijoz uçun eslatma','Памятка заказчика'],contractTitle:['Şartnoma şartlari','Условия договора'],
+ termsIntro:['Har bir buyurtma uçun yozma şartnoma tuzamiz. Unda narx, muddat va iş hajmini loyihangizga moslab belgilaymiz.','На каждый заказ оформляем письменный договор. Согласуем с вами цену, сроки и объём работ по проекту.'],
+ short:['Eslatmani yuklab oliş · PDF','Скачать памятку · PDF'],requestCopy:['Şartnoma namunasini söraş','Запросить образец договора'],
+ agreementText:['Assalomu alaykum, GIOMETRIE! Buyurtma asosida mebel tayyorlaş böyiça şartnoma namunasini yubora olasizmi?','Здравствуйте, GIOMETRIE! Пришлите, пожалуйста, образец договора на изготовление мебели на заказ.'],
+ termsNote:['Buyurtmangizning töliq şartlari imzolangan şartnomada va uning ilovalarida körsatiladi.','Полные условия вашего заказа указаны в подписанном договоре и приложениях к нему.'],
+ annexes:['Şartnomaga ilovalar','Приложения к договору'],
+ annexList:['Spetsifikatsiya va narx, texnik kelişuv varaği, topşiriş-qabul qiliş dalolatnomasi, kafolat taloni va foydalaniş qoidalari.','Спецификация и цена, лист технического согласования, акт приёма-передачи, гарантийный талон и правила эксплуатации.']
 });
 const projects = [
-  {key:'island',type:'kitchen',title:['Orolli oshxona','Кухня с островом'],detail:['Orolcha bir tomondan ish yuzasi, ikkinchi tomondan nonushta uchun stol vazifasini bajaradi. Deraza yonidagi ochiq joy oshxonaga tabiiy yorug‘lik kiritadi.','Остров служит рабочей поверхностью со стороны кухни и столом для завтраков со стороны комнаты. Верхние шкафы оставляют окно открытым для дневного света.']},
-  {key:'walnut',type:'closet',wide:true,title:['Bronza oynali shkaf','Шкаф с бронзовым стеклом'],detail:['Yong‘oq tusli fasadlar orasida bronza rangli shisha eshiklar bor. Ichki yoritish kiyimlarni tanlashni osonlashtiradi. Pastda tortmalar, yuqorida esa qutilar uchun tokcha joylashgan.','Между фасадами под орех расположены дверцы из тонированного стекла. Тёплая подсветка освещает одежду и выдвижные ящики. На верхней полке есть место для коробок.']},
-  {key:'vanity',type:'closet',wide:true,images:['vanity','vanity-inside'],views:[['Fasad','Фасад'],['Ichki ko‘rinish','Внутри']],title:['Pardoz stolli shkaf','Шкаф с туалетным столиком'],detail:['Ko‘zgu va yoritilgan tokchalar uchun shkafning chap tomonida joy ajratilgan. Eshiklar ortida ikki qator ilgich, tortmalar va ochiq javonlar bor.','Слева от шкафа встроен столик с зеркалом и подсветкой. За дверцами расположены штанги для одежды, ящики и открытые полки.']},
-  {key:'bedroom',type:'sleep',title:['Ko‘zguli yotoqxona','Спальня с туалетным столиком'],detail:['Dumaloq ko‘zgu va yoritilgan tokchalar shkafdagi ochiq qismga joylangan. Pastki tortmalar pardoz buyumlarini qo‘l ostida saqlashga yordam beradi.','Круглое зеркало и полки с подсветкой встроены в нишу между шкафами. Под столешницей остаётся место для косметики и мелочей.']},
-  {key:'office',type:'office',real:true,images:['office','office-detail'],title:['Yoritilgan javonli ofis','Кабинет с подсветкой'],detail:['Ochiq javonlar ish stolining orqasidagi devorni to‘liq egallaydi. Tokchalarga o‘rnatilgan chiroqlar kitoblar va buyumlarni yoritadi.','За рабочим столом разместили стеллаж во всю стену. Свет под полками выделяет книги и предметы на фоне древесного рисунка.']},
-  {key:'wall',type:'kitchen',title:['Bir qatorli oshxona','Линейная кухня'],detail:['Yuqori va pastki shkaflar orasidagi yog‘och tusli bo‘shliq ish yuzasini ajratib turadi. Baland shkaflar texnika bilan bir qatorda joylashgan.','Древесная ниша выделяет столешницу между светлыми фасадами. Высокие секции для техники завершают линию шкафов.']},
-  {key:'niche',type:'closet',real:true,title:['Ochiq tokchali shkaf','Шкаф с открытой нишей'],detail:['Burchakdagi ochiq tokchaga tez-tez ishlatiladigan buyumlarni qo‘yish qulay. Uning ostida uchta tortma bor.','В углу оставили открытую полку для вещей, которыми часто пользуются. Под ней расположили три выдвижных ящика.']},
-  {key:'kitchen',type:'kitchen',title:['Yog‘och tusli oshxona','Кухня в тёплых тонах'],tag:['Oshxona orolchasi','Кухонный остров'],tip:['Och rangli stol usti va yog‘och tusli bo‘rtma fasad.','Светлая столешница и рельефный фасад под дерево.'],detail:['Orolchaning bo‘rtma chiziqlari silliq fasadlardan ajralib turadi. Duxovka baland shkafga, idish yuvish joyi esa asosiy ish yuzasiga o‘rnatilgan.','У острова рельефная отделка под дерево, а у верхних шкафов гладкие светлые фасады. Духовой шкаф встроен в высокую секцию рядом с рабочей зоной.']},
-  {key:'hallway',type:'closet',title:['Dahliz uchun shkaf','Шкаф в прихожую'],detail:['Yumshoq o‘rindiq yonidagi ochiq joy ustki kiyimlarni osish uchun mo‘ljallangan. Oyoq kiyimlar uchun pastda joy ajratilgan.','Открытая секция возле сиденья подходит для верхней одежды. Под скамьёй оставлено место для обуви.']}
+  {key:'island',type:'kitchen',title:['Orolli oşxona','Кухня с островом'],detail:['Orolça bir tomondan iş yuzasi, ikkinçi tomondan nonuşta uçun stol vazifasini bajaradi. Deraza yonidagi oçiq joy oşxonaga tabiiy yoruğlik kiritadi.','Остров служит рабочей поверхностью со стороны кухни и столом для завтраков со стороны комнаты. Верхние шкафы оставляют окно открытым для дневного света.']},
+  {key:'walnut',type:'closet',wide:true,title:['Bronza oynali şkaf','Шкаф с бронзовым стеклом'],detail:['Yonğoq tusli fasadlar orasida bronza rangli şişa eşiklar bor. Içki yoritiş kiyimlarni tanlaşni osonlaştiradi. Pastda tortmalar, yuqorida esa qutilar uçun tokça joylaşgan.','Между фасадами под орех расположены дверцы из тонированного стекла. Тёплая подсветка освещает одежду и выдвижные ящики. На верхней полке есть место для коробок.']},
+  {key:'vanity',type:'closet',wide:true,images:['vanity','vanity-inside'],views:[['Fasad','Фасад'],['Içki köriniş','Внутри']],title:['Pardoz stolli şkaf','Шкаф с туалетным столиком'],detail:['Közgu va yoritilgan tokçalar uçun şkafning çap tomonida joy ajratilgan. Eşiklar ortida ikki qator ilgiç, tortmalar va oçiq javonlar bor.','Слева от шкафа встроен столик с зеркалом и подсветкой. За дверцами расположены штанги для одежды, ящики и открытые полки.']},
+  {key:'bedroom',type:'sleep',title:['Közguli yotoqxona','Спальня с туалетным столиком'],detail:['Dumaloq közgu va yoritilgan tokçalar şkafdagi oçiq qismga joylangan. Pastki tortmalar pardoz buyumlarini qöl ostida saqlaşga yordam beradi.','Круглое зеркало и полки с подсветкой встроены в нишу между шкафами. Под столешницей остаётся место для косметики и мелочей.']},
+  {key:'office',type:'office',real:true,images:['office','office-detail'],title:['Yoritilgan javonli ofis','Кабинет с подсветкой'],detail:['Oçiq javonlar iş stolining orqasidagi devorni töliq egallaydi. Tokçalarga örnatilgan çiroqlar kitoblar va buyumlarni yoritadi.','За рабочим столом разместили стеллаж во всю стену. Свет под полками выделяет книги и предметы на фоне древесного рисунка.']},
+  {key:'wall',type:'kitchen',title:['Bir qatorli oşxona','Линейная кухня'],detail:['Yuqori va pastki şkaflar orasidagi yoğoç tusli böşliq iş yuzasini ajratib turadi. Baland şkaflar texnika bilan bir qatorda joylaşgan.','Древесная ниша выделяет столешницу между светлыми фасадами. Высокие секции для техники завершают линию шкафов.']},
+  {key:'niche',type:'closet',real:true,title:['Oçiq tokçali şkaf','Шкаф с открытой нишей'],detail:['Burçakdagi oçiq tokçaga tez-tez işlatiladigan buyumlarni qöyiş qulay. Uning ostida uçta tortma bor.','В углу оставили открытую полку для вещей, которыми часто пользуются. Под ней расположили три выдвижных ящика.']},
+  {key:'kitchen',type:'kitchen',title:['Yoğoç tusli oşxona','Кухня в тёплых тонах'],tag:['Oşxona orolçasi','Кухонный остров'],tip:['Oç rangli stol usti va yoğoç tusli börtma fasad.','Светлая столешница и рельефный фасад под дерево.'],detail:['Orolçaning börtma çiziqlari silliq fasadlardan ajralib turadi. Duxovka baland şkafga, idiş yuviş joyi esa asosiy iş yuzasiga örnatilgan.','У острова рельефная отделка под дерево, а у верхних шкафов гладкие светлые фасады. Духовой шкаф встроен в высокую секцию рядом с рабочей зоной.']},
+  {key:'hallway',type:'closet',title:['Dahliz uçun şkaf','Шкаф в прихожую'],detail:['Yumşoq örindiq yonidagi oçiq joy ustki kiyimlarni osiş uçun möljallangan. Oyoq kiyimlar uçun pastda joy ajratilgan.','Открытая секция возле сиденья подходит для верхней одежды. Под скамьёй оставлено место для обуви.']}
 ];
 projects.push(...designs.map(([key,type,title,detail])=>({key,type,title,detail})));
 const byKey=key=>projects.find(p=>p.key===key);
 Object.assign(copy,{
- wardrobeKind:['Shkaf · Vizualizatsiya','Шкаф · Визуализация'],
+ wardrobeKind:['Şkaf · Vizualizatsiya','Шкаф · Визуализация'],
  wardrobeTitle:byKey('walnut').title,
- walnut:['Yong‘oq','Орех'],olive:['Zaytun','Оливковый'],graphite:['Grafit','Графит'],
- openDoors:['Eshiklarni ochish','Открыть дверцы'],closeDoors:['Eshiklarni yopish','Закрыть дверцы'],
- doorsClosed:['O‘rtadagi shisha eshiklar yopiq','Стеклянные дверцы в центре закрыты'],
- doorsOpen:['Shisha eshiklar ochiq. Ichkarida kiyim ilgich, tokcha va tortmalar bor.','Стеклянные дверцы открыты. Внутри видны штанга для одежды, полка и ящики.'],
- wardrobeLoadError:['Rasm yuklanmadi. Qayta urinib ko‘ring.','Не удалось загрузить изображение. Попробуйте ещё раз.']
+ walnut:['Yonğoq','Орех'],olive:['Zaytun','Оливковый'],graphite:['Grafit','Графит'],
+ openDoors:['Eşiklarni oçiş','Открыть дверцы'],closeDoors:['Eşiklarni yopiş','Закрыть дверцы'],
+ doorsClosed:['Örtadagi şişa eşiklar yopiq','Стеклянные дверцы в центре закрыты'],
+ doorsOpen:['Şişa eşiklar oçiq. Içkarida kiyim ilgiç, tokça va tortmalar bor.','Стеклянные дверцы открыты. Внутри видны штанга для одежды, полка и ящики.'],
+ wardrobeLoadError:['Rasm yuklanmadi. Qayta urinib köring.','Не удалось загрузить изображение. Попробуйте ещё раз.']
 });
 const featured=['walnut','beige','vanity','concept-office','kids','walkin'];
 const galleryItems=[...featured.map(byKey),...projects.filter(p=>!p.real&&!featured.includes(p.key))];
 const scenes=[
   {key:'kitchen',x:78,y:73},
-  {key:'bedroom',x:67,y:51,tag:['Pardoz stoli','Туалетный столик'],tip:['Shkaf orasidagi ko‘zgu va yoritilgan tokchalar.','Зеркало и полки с подсветкой в нише шкафа.']},
-  {key:'walnut',x:70,y:47,tag:['Bronza oynali shkaf','Шкаф с бронзовым стеклом'],tip:['Yong‘oq tusli fasad, bronza rangli shisha va iliq ichki yoritish.','Фасады под орех, тонированное стекло и тёплая подсветка.']}
+  {key:'bedroom',x:67,y:51,tag:['Pardoz stoli','Туалетный столик'],tip:['Şkaf orasidagi közgu va yoritilgan tokçalar.','Зеркало и полки с подсветкой в нише шкафа.']},
+  {key:'walnut',x:70,y:47,tag:['Bronza oynali şkaf','Шкаф с бронзовым стеклом'],tip:['Yonğoq tusli fasad, bronza rangli şişa va iliq içki yoritiş.','Фасады под орех, тонированное стекло и тёплая подсветка.']}
 ];
 const shades=[
-  {key:'cream',color:'#dfd2bd',name:['Qaymoqrang','Сливочный'],note:['Och fasadlar yorug‘likni qaytarib, oshxonani kengroq ko‘rsatadi.','Светлые фасады отражают дневной свет и зрительно расширяют кухню.']},
-  {key:'olive',color:'#858568',name:['Zaytun','Оливковый'],note:['Zaytun rangi yog‘ochning iliq tuslari bilan uyg‘unlashadi.','Мягкий оливковый оттенок сочетается с тёплым рисунком дерева.']},
-  {key:'graphite',color:'#484947',name:['Grafit','Графитовый'],note:['To‘q fasadlar och rangli stol usti va yog‘och bezakni ajratib ko‘rsatadi.','Тёмные фасады подчёркивают светлую столешницу и текстуру дерева.']}
+  {key:'cream',color:'#dfd2bd',name:['Qaymoqrang','Сливочный'],note:['Oç fasadlar yoruğlikni qaytarib, oşxonani kengroq körsatadi.','Светлые фасады отражают дневной свет и зрительно расширяют кухню.']},
+  {key:'olive',color:'#858568',name:['Zaytun','Оливковый'],note:['Zaytun rangi yoğoçning iliq tuslari bilan uyğunlaşadi.','Мягкий оливковый оттенок сочетается с тёплым рисунком дерева.']},
+  {key:'graphite',color:'#484947',name:['Grafit','Графитовый'],note:['Töq fasadlar oç rangli stol usti va yoğoç bezakni ajratib körsatadi.','Тёмные фасады подчёркивают светлую столешницу и текстуру дерева.']}
 ];
 const steps=[
- [['Narxini qanday bilsam bo‘ladi?','Как узнать стоимость?'],['Telegram orqali xona surati, taxminiy o‘lchamlar va sizga yoqqan namunani yuboring. Shu ma’lumotlar asosida dastlabki narxni hisoblaymiz.','Пришлите в Telegram фото комнаты, примерные размеры и понравившийся образец. По ним подготовим предварительный расчёт.']],
- [['O‘lchov va loyiha qanday tayyorlanadi?','Как проходят замер и проектирование?'],['O‘lchov vaqtini kelishamiz. Xonani o‘lchab, eshiklar, rozetkalar va texnika joyini hisobga olamiz. Materiallar, furnitura va ichki bo‘limlarni birga tanlaymiz.','Договоримся о времени замера. Учтём дверные проёмы, розетки и технику. Вместе подберём материалы, фурнитуру и внутреннее наполнение.']],
- [['Mebel qachon tayyor bo‘ladi?','Когда мебель будет готова?'],['Muddat loyiha hajmi va tanlangan materiallarga bog‘liq. Ishni boshlashdan oldin narx va muddatni tasdiqlaymiz. Tayyor mebelni yetkazib, o‘rnatamiz.','Срок зависит от объёма работ и выбранных материалов. До запуска в производство согласуем итоговую стоимость и сроки. Готовую мебель доставим и установим.']]
+ [['Narxini qanday bilsam böladi?','Как узнать стоимость?'],['Telegram orqali xona surati, taxminiy ölçamlar va sizga yoqqan namunani yuboring. Şu maʼlumotlar asosida dastlabki narxni hisoblaymiz.','Пришлите в Telegram фото комнаты, примерные размеры и понравившийся образец. По ним подготовим предварительный расчёт.']],
+ [['Ölçov va loyiha qanday tayyorlanadi?','Как проходят замер и проектирование?'],['Ölçov vaqtini kelişamiz. Xonani ölçab, eşiklar, rozetkalar va texnika joyini hisobga olamiz. Materiallar, furnitura va içki bölimlarni birga tanlaymiz.','Договоримся о времени замера. Учтём дверные проёмы, розетки и технику. Вместе подберём материалы, фурнитуру и внутреннее наполнение.']],
+ [['Mebel qaçon tayyor böladi?','Когда мебель будет готова?'],['Muddat loyiha hajmi va tanlangan materiallarga boğliq. Işni boşlaşdan oldin narx va muddatni tasdiqlaymiz. Tayyor mebelni yetkazib, örnatamiz.','Срок зависит от объёма работ и выбранных материалов. До запуска в производство согласуем итоговую стоимость и сроки. Готовую мебель доставим и установим.']]
 ];
 const stored=(key,fallback)=>{try{return localStorage.getItem(key)||fallback}catch{return fallback}};
 const remember=(key,value)=>{try{localStorage.setItem(key,value)}catch{}};
@@ -356,7 +356,10 @@ const surfaceByFile=new Map(finishes.map(s=>[s.file,s]));
 const countPerPage=12;
 let tier='all',offset=0,activeFinish=null;
 function normal(value){
- return value.toLowerCase().normalize('NFKC').replace(/ё/g,'е').replace(/[\s\u2018\u2019\u02BB\u02BC'\-’`]+/g,'');
+ // Match both Uzbek alphabets and searches typed without apostrophes.
+ return value.normalize('NFKC').toLowerCase()
+  .replace(/ö/g,'o').replace(/ğ/g,'g').replace(/ş/g,'sh').replace(/ç/g,'ch')
+  .replace(/ё/g,'е').replace(/[\s‘’ʻʼ'`-]+/g,'');
 }
 function selectDecor(){
  const s=surfaceByFile.get(pick.value),preview=$('#picked-swatch');

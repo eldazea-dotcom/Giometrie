@@ -24,10 +24,10 @@ export default function Index() {
     <div className="min-h-screen bg-background">
       <div className="container mx-auto px-4 lg:px-8 pt-5 lg:pt-8">
         <h1 className="font-serif text-2xl lg:text-3xl font-bold text-foreground leading-tight">
-          {language === 'ru' ? 'Мебель на заказ в Ташкенте' : 'Toshkentda buyurtma asosida mebel'}
+          {language === 'ru' ? 'Мебель на заказ в Ташкенте' : 'Toşkentda buyurtma asosida mebel'}
         </h1>
         <p className="mt-2 text-sm lg:text-base text-muted-foreground">
-          {language === 'ru' ? 'Шкафы, кухни, мебель для офиса и спальни по вашим размерам.' : 'Shkaf, oshxona, ofis va yotoqxona mebellari — sizning o‘lchamlaringiz bo‘yicha.'}
+          {language === 'ru' ? 'Шкафы, кухни, мебель для офиса и спальни по вашим размерам.' : 'Şkaf, oşxona, ofis va yotoqxona mebellari — sizning ölçamlaringiz böyiça.'}
         </p>
       </div>
 
@@ -45,8 +45,8 @@ export default function Index() {
             <input
               name="q"
               type="search"
-              aria-label={language === 'ru' ? 'Поиск по каталогу' : 'Katalog bo‘yicha qidirish'}
-              placeholder={language === 'ru' ? 'Поиск...' : 'Qidirish...'}
+              aria-label={language === 'ru' ? 'Поиск по каталогу' : 'Katalog böyiça qidiriş'}
+              placeholder={language === 'ru' ? 'Поиск...' : 'Qidiriş...'}
               className="w-full h-11 pl-11 pr-4 rounded-full border border-border bg-card text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring/40"
             />
           </div>
@@ -70,7 +70,7 @@ export default function Index() {
               {language === 'ru' ? 'Примеры мебели' : 'Mebel namunalari'}
             </h2>
             <Link to="/catalog" className="inline-flex items-center gap-2 text-sm font-medium text-foreground hover:text-primary">
-              {language === 'ru' ? 'Весь каталог' : 'Barcha namunalar'}
+              {language === 'ru' ? 'Весь каталог' : 'Barça namunalar'}
               <ArrowRight className="w-4 h-4 shrink-0" />
             </Link>
           </div>

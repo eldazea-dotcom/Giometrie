@@ -1,3 +1,4 @@
+import { uzText } from '@shared/translate';
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { X, Plus, Minus, Trash2, ShoppingBag } from 'lucide-react';
@@ -57,7 +58,8 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
   const formatPrice = (price: number) => price.toLocaleString('uz-UZ');
 
   const getProductName = (product: any) => {
-    return (language === 'uz' ? product.name_uz : product.name_ru) || product.name_uz || product.name_ru || product.name || '';
+    const name = (language === 'uz' ? product.name_uz : product.name_ru) || product.name_uz || product.name_ru || product.name || '';
+    return uzText(name, language);
   };
 
   // Build Telegram message for order
@@ -121,7 +123,7 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
           <button
             onClick={onClose}
             className="w-10 h-10 rounded-full flex items-center justify-center bg-muted hover:bg-muted/80 transition-colors"
-            aria-label={language === 'ru' ? 'Закрыть выбранные образцы' : 'Tanlangan namunalarni yopish'}
+            aria-label={language === 'ru' ? 'Закрыть выбранные образцы' : 'Tanlangan namunalarni yopiş'}
           >
             <X className="w-5 h-5" />
           </button>
@@ -142,7 +144,7 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
               </p>
               <Button asChild className="rounded-full px-6" onClick={onClose}>
                 <Link to="/catalog">
-                  {language === 'uz' ? 'Katalogga o\'tish' : 'Перейти в каталог'}
+                  {language === 'uz' ? 'Katalogga ötiş' : 'Перейти в каталог'}
                 </Link>
               </Button>
             </div>
@@ -187,9 +189,9 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                       
                       {(item.selectedSize || item.selectedColor) && (
                         <p className="text-xs text-muted-foreground">
-                          {item.selectedSize && <span>{item.selectedSize}</span>}
+                          {item.selectedSize && <span>{uzText(item.selectedSize, language)}</span>}
                           {item.selectedSize && item.selectedColor && ' • '}
-                          {item.selectedColor && <span>{item.selectedColor}</span>}
+                          {item.selectedColor && <span>{uzText(item.selectedColor, language)}</span>}
                         </p>
                       )}
 
@@ -202,7 +204,7 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                           </span>
                         ) : (
                           <span className="text-xs text-muted-foreground">
-                            {language === 'uz' ? 'Kelishiladi' : 'Договорная'}
+                            {language === 'uz' ? 'Kelişiladi' : 'Договорная'}
                           </span>
                         )}
 
@@ -263,7 +265,7 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                 onClick={onClose}
               >
                 <Link to="/checkout">
-                  {requiresQuote ? pricingCopy.requestQuote : (language === 'uz' ? 'Buyurtma berish' : 'Оформить заказ')}
+                  {requiresQuote ? pricingCopy.requestQuote : (language === 'uz' ? 'Buyurtma beriş' : 'Оформить заказ')}
                 </Link>
               </Button>
               
@@ -275,7 +277,7 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                 onClick={onClose}
               >
                 <Link to="/cart">
-                  {language === 'ru' ? 'Смотреть выбранные образцы' : 'Tanlangan namunalarni ko‘rish'}
+                  {language === 'ru' ? 'Смотреть выбранные образцы' : 'Tanlangan namunalarni köriş'}
                 </Link>
               </Button>
             </div>

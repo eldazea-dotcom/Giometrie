@@ -14,7 +14,7 @@ import { useSystemSettings } from '@/hooks/useSystemSettings';
 import { useAuth } from '@/hooks/useAuth';
 import { CatalogFilterSidebar, SidebarFilters } from '@/components/CatalogFilterSidebar';
 import { ApiError, apiGet } from '@/integrations/api/client';
-import { getTranslated } from '@shared/translate';
+import { getTranslated, uzText } from '@shared/translate';
 
 const PAGE_SIZE = 24;
 
@@ -297,7 +297,7 @@ export default function Catalog() {
     description: seoDescription,
     ogTitle: seoTitle,
     ogDescription: seoDescription,
-    keywords: selectedCategory?.meta_keywords || undefined,
+    keywords: selectedCategory?.meta_keywords ? uzText(selectedCategory.meta_keywords, language) : undefined,
     // Match the sitemap's /catalog?category=<slug> URLs exactly (instead of the
     // useSEO fallback, which derives canonical from window.location.pathname and
     // silently drops the ?category= query string). Pagination isn't a distinct
@@ -404,7 +404,7 @@ export default function Catalog() {
             <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-black/10" />
             <div className="absolute inset-0 flex flex-col justify-end p-6 md:p-12">
               <p className="text-media-foreground/80 text-sm md:text-base mb-2">
-                {language === 'uz' ? 'Setlar to\'plami' : 'Набор сетов'}
+                {language === 'uz' ? 'Setlar töplami' : 'Набор сетов'}
               </p>
               <h1 className="font-serif text-3xl md:text-5xl font-bold text-media-foreground">
                 {getTranslated(setTitle.translations, language, 'title', language === 'ru' ? setTitle.ru : setTitle.uz)}
@@ -442,7 +442,7 @@ export default function Catalog() {
                         return p;
                       })}
                     >
-                      {language === 'uz' ? 'Barchasi' : 'Все'}
+                      {language === 'uz' ? 'Barçasi' : 'Все'}
                     </Button>
                   )}
                   {chips.map(sub => (
@@ -521,14 +521,14 @@ export default function Catalog() {
                       >
                         <LayoutGrid className="w-[18px] h-[18px]" strokeWidth={1.75} />
                         <span className="text-sm font-medium">
-                          {language === 'uz' ? 'Barcha tovarlar' : 'Все товары'}
+                          {language === 'uz' ? 'Barça tovarlar' : 'Все товары'}
                         </span>
                       </button>
 
                       <div className="my-3 border-t border-border" />
 
                       <p className="px-3 mb-1.5 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-                        {language === 'uz' ? "Bo'limlar" : 'Разделы'}
+                        {language === 'uz' ? "Bölimlar" : 'Разделы'}
                       </p>
                       <ul className="space-y-0.5">
                         {[
@@ -539,7 +539,7 @@ export default function Catalog() {
                           })),
                           {
                             id: '__none__',
-                            name: language === 'uz' ? 'Boshqa' : 'Другое',
+                            name: language === 'uz' ? 'Boşqa' : 'Другое',
                             parents: categories.filter(c => !c.parent_id && !c.section_id),
                           },
                         ]
@@ -708,27 +708,27 @@ export default function Catalog() {
                 ) : catalogError ? (
                   <div className="text-center py-16 space-y-4" role="alert">
                     <h2 className="text-lg font-semibold">
-                      {language === 'uz' ? 'Katalogni yuklab bo‘lmadi' : 'Не удалось загрузить каталог'}
+                      {language === 'uz' ? 'Katalogni yuklab bölmadi' : 'Не удалось загрузить каталог'}
                     </h2>
                     <p className="text-muted-foreground">
-                      {language === 'uz' ? 'Ulanishni tekshirib, qayta urinib ko‘ring.' : 'Проверьте соединение и попробуйте ещё раз.'}
+                      {language === 'uz' ? 'Ulanişni tekşirib, qayta urinib köring.' : 'Проверьте соединение и попробуйте ещё раз.'}
                     </p>
                     <Button variant="outline" onClick={handleRetry}>
-                      {language === 'uz' ? 'Qayta urinish' : 'Попробовать снова'}
+                      {language === 'uz' ? 'Qayta uriniş' : 'Попробовать снова'}
                     </Button>
                   </div>
                 ) : catalogNotFound ? (
                   <div className="text-center py-16 space-y-4" role="status">
                     <h2 className="text-lg font-semibold">
                       {setNotFound
-                        ? (language === 'uz' ? 'To‘plam topilmadi' : 'Подборка не найдена')
+                        ? (language === 'uz' ? 'Töplam topilmadi' : 'Подборка не найдена')
                         : (language === 'uz' ? 'Kategoriya topilmadi' : 'Категория не найдена')}
                     </h2>
                     <p className="text-muted-foreground">
-                      {language === 'uz' ? 'Katalogdan boshqa kategoriya yoki mahsulotni tanlang.' : 'Выберите другую категорию или товар в каталоге.'}
+                      {language === 'uz' ? 'Katalogdan boşqa kategoriya yoki mahsulotni tanlang.' : 'Выберите другую категорию или товар в каталоге.'}
                     </p>
                     <Button variant="outline" onClick={handleClearFilters}>
-                      {language === 'uz' ? 'Katalogga qaytish' : 'Вернуться в каталог'}
+                      {language === 'uz' ? 'Katalogga qaytiş' : 'Вернуться в каталог'}
                     </Button>
                   </div>
                 ) : products.length > 0 ? (

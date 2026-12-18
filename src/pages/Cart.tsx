@@ -1,3 +1,4 @@
+import { uzText } from '@shared/translate';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Trash2, Plus, Minus, ShoppingBag, Send } from 'lucide-react';
@@ -45,7 +46,7 @@ export default function Cart() {
           {/* Cart Items */}
           <div className="lg:col-span-2 space-y-3 md:space-y-4">
             {items.map((item) => {
-              const name = language === 'uz' ? item.product.name_uz : item.product.name_ru;
+              const name = language === 'uz' ? uzText(item.product.name_uz) : item.product.name_ru;
               return (
                 <div key={item.product.id} className="flex gap-3 md:gap-4 p-3 md:p-4 bg-card rounded-xl md:rounded-2xl shadow-warm">
                   <Link to={`/product/${item.product.id}`} className="w-20 h-20 md:w-24 md:h-24 flex-shrink-0 rounded-lg overflow-hidden">
@@ -57,9 +58,9 @@ export default function Cart() {
                     </Link>
                     {(item.selectedSize || item.selectedColor) && (
                       <p className="text-xs md:text-sm text-muted-foreground mt-1">
-                        {item.selectedSize && <span>{item.selectedSize}</span>}
+                        {item.selectedSize && <span>{uzText(item.selectedSize, language)}</span>}
                         {item.selectedSize && item.selectedColor && ' / '}
-                        {item.selectedColor && <span>{item.selectedColor}</span>}
+                        {item.selectedColor && <span>{uzText(item.selectedColor, language)}</span>}
                       </p>
                     )}
                     <div className="flex items-center justify-between mt-2 md:mt-3">
@@ -89,7 +90,7 @@ export default function Cart() {
                           </div>
                         ) : (
                           <span className="text-xs text-muted-foreground">
-                            {language === 'uz' ? 'Kelishiladi' : 'Договорная'}
+                            {language === 'uz' ? 'Kelişiladi' : 'Договорная'}
                           </span>
                         )}
                       </div>
@@ -131,7 +132,7 @@ export default function Cart() {
                   className="w-full gap-2 rounded-lg md:rounded-full h-11 md:h-12"
                   onClick={() => setOrderFormOpen(true)}
                 >
-                  <Send className="w-4 h-4 md:w-5 md:h-5" /> {requiresQuote ? pricingCopy.requestQuote : (language === 'uz' ? 'Buyurtma berish' : 'Оформить заказ')}
+                  <Send className="w-4 h-4 md:w-5 md:h-5" /> {requiresQuote ? pricingCopy.requestQuote : (language === 'uz' ? 'Buyurtma beriş' : 'Оформить заказ')}
                 </Button>
 
 

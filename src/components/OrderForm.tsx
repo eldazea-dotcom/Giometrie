@@ -1,3 +1,4 @@
+import { uzText } from '@shared/translate';
 import { useState } from 'react';
 import { Send, Loader2, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -23,8 +24,8 @@ import { getPricingCopy } from '@/lib/pricingCopy';
 import { hasFixedPrice } from '@shared/pricing';
 
 const orderSchema = z.object({
-  name: z.string().trim().min(2, 'Ism kamida 2 ta belgidan iborat bo\'lishi kerak').max(100),
-  phone: z.string().trim().min(9, 'Telefon raqamini to\'liq kiriting').max(20),
+  name: z.string().trim().min(2, 'Ism kamida 2 ta belgidan iborat bölişi kerak').max(100),
+  phone: z.string().trim().min(9, 'Telefon raqamini töliq kiriting').max(20),
   message: z.string().max(500).optional(),
 });
 
@@ -49,20 +50,20 @@ export function OrderForm({ open, onOpenChange }: OrderFormProps) {
 
   const t = {
     uz: {
-      title: 'Buyurtma berish',
-      description: 'Ma\'lumotlaringizni kiriting, biz siz bilan bog\'lanamiz',
+      title: 'Buyurtma beriş',
+      description: 'Maʼlumotlaringizni kiriting, biz siz bilan boğlanamiz',
       name: 'Ismingiz',
-      namePlaceholder: 'To\'liq ismingiz',
+      namePlaceholder: 'Töliq ismingiz',
       phone: 'Telefon raqamingiz',
       phonePlaceholder: '+998 90 123 45 67',
-      message: 'Qo\'shimcha xabar',
+      message: 'Qöşimça xabar',
       messagePlaceholder: 'Sizning xabaringiz (ixtiyoriy)',
-      submit: 'Buyurtma yuborish',
-      success: 'Buyurtmangiz qabul qilindi! Tez orada siz bilan bog\'lanamiz.',
-      error: 'Xatolik yuz berdi. Iltimos, qaytadan urinib ko\'ring.',
+      submit: 'Buyurtma yuboriş',
+      success: 'Buyurtmangiz qabul qilindi! Tez orada siz bilan boğlanamiz.',
+      error: 'Xatolik yuz berdi. Iltimos, qaytadan urinib köring.',
       total: 'Jami',
       more: 'ta mahsulot',
-      safe: 'Ma\'lumotlaringiz xavfsiz saqlanadi',
+      safe: 'Maʼlumotlaringiz xavfsiz saqlanadi',
     },
     ru: {
       title: 'Оформить заказ',
@@ -104,7 +105,7 @@ export function OrderForm({ open, onOpenChange }: OrderFormProps) {
     if (items.length === 0) {
       toast({
         title: language === 'ru' ? 'Образцы пока не выбраны' : 'Hali namuna tanlanmagan',
-        description: 'Iltimos, mahsulot qo\'shing',
+        description: 'Iltimos, mahsulot qöşing',
         variant: 'destructive',
       });
       return;
@@ -152,7 +153,7 @@ export function OrderForm({ open, onOpenChange }: OrderFormProps) {
 
   const formatPrice = (price: number) => {
     return new Intl.NumberFormat(language === 'ru' ? 'ru-RU' : 'uz-UZ').format(price)
-      + (language === 'ru' ? ' сум' : ' so‘m');
+      + (language === 'ru' ? ' сум' : ' söm');
   };
 
   const summary = (
@@ -160,7 +161,7 @@ export function OrderForm({ open, onOpenChange }: OrderFormProps) {
       {items.slice(0, 3).map(item => (
         <div key={item.product.id} className="flex justify-between gap-3 text-sm">
           <span className="text-muted-foreground line-clamp-1">
-            {language === 'uz' ? item.product.name_uz : item.product.name_ru} × {item.quantity}
+            {language === 'uz' ? uzText(item.product.name_uz) : item.product.name_ru} × {item.quantity}
           </span>
           <span className="text-right tabular-nums">{hasFixedPrice(item.product.price) ? formatPrice(item.product.price * item.quantity) : pricingCopy.priceOnRequest}</span>
         </div>
@@ -172,7 +173,7 @@ export function OrderForm({ open, onOpenChange }: OrderFormProps) {
         <span className="text-sm font-medium">{text.total}</span>
         <span className="font-serif text-lg font-bold tabular-nums text-right">{requiresQuote ? pricingCopy.priceOnRequest : formatPrice(totalPrice)}</span>
       </div>
-      <OrderPricingNote requiresQuote={requiresQuote} totalPrice={totalPrice} language={language} currency={language === 'ru' ? 'сум' : 'so‘m'} />
+      <OrderPricingNote requiresQuote={requiresQuote} totalPrice={totalPrice} language={language} currency={language === 'ru' ? 'сум' : 'söm'} />
     </div>
   );
 

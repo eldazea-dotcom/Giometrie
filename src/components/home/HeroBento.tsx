@@ -98,13 +98,13 @@ export function HeroBento({
           </h2>
           <p className="mt-3 text-sm lg:text-base text-background/70 max-w-[30ch]">
             {language !== 'ru'
-              ? 'Xonangiz o‘lchami va tanlagan materiallaringizga moslab tayyorlaymiz.'
+              ? 'Xonangiz ölçami va tanlagan materiallaringizga moslab tayyorlaymiz.'
               : 'Изготовим по размерам вашего помещения из выбранных материалов.'}
           </p>
         </div>
         <div className="inline-flex items-center gap-8 self-start bg-background/95 rounded-full pl-6 pr-2 py-2">
           <span className="text-xs lg:text-sm font-medium text-foreground whitespace-nowrap">
-            {language !== 'ru' ? 'Namunalarni ko‘rish' : 'Смотреть образцы'}
+            {language !== 'ru' ? 'Namunalarni köriş' : 'Смотреть образцы'}
           </span>
           <span className="w-9 h-9 shrink-0 rounded-full bg-primary flex items-center justify-center">
             <ArrowRight className="w-4 h-4 text-primary-foreground" />
