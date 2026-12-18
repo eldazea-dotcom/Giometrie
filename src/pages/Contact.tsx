@@ -280,7 +280,7 @@ export default function Contact() {
               <div className="pt-2">
                 <EditableLink
                   contentKey="contact_telegram_link"
-                  fallback="https://t.me/mebelusta"
+                  fallback="https://t.me/giometrieuz"
                   className="block"
                 >
                   <Button size="lg" variant="outline" className="w-full gap-2 rounded-xl h-14 border-primary/20 hover:bg-primary/10 hover:border-primary/40 hover:text-primary transition-all text-primary">

@@ -430,7 +430,7 @@ function renderAgreement(){
  const sections=[...contractInfo,[copy.annexes,copy.annexList]];
  $('#terms').innerHTML=sections.map(([head,body],i)=>'<details '+(!i?'open':'')+'><summary>'+local(head)+icon('plus')+'</summary><p>'+local(body)+'</p></details>').join('');
  $('#terms-pdf').href='/studio/Giometrie-'+(language==='uz'?'Shartnoma':'Dogovor')+'.pdf';
- $('#get-agreement').href='https://t.me/giometrie13?text='+encodeURIComponent(t('agreementText'));
+ $('#get-agreement').href='https://t.me/giometrieuz?text='+encodeURIComponent(t('agreementText'));
 }
 function showDialog(d){
  unpop();menu(false);
@@ -521,7 +521,7 @@ $('#ask-color').onclick=()=>ask('kitchen',{key:'sample-'+shades[shade].key,label
 const msg=$('#message');
 function updateLink(){
  const value=msg.value.trim();
- $('#send').href='https://t.me/giometrie13'+(value?'?text='+encodeURIComponent(value):'');
+ $('#send').href='https://t.me/giometrieuz'+(value?'?text='+encodeURIComponent(value):'');
  htmlText('#copy span',t('copy'))
 }
 form.onsubmit=e=>{
