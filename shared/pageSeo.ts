@@ -16,9 +16,9 @@ const SEO: Record<PageKey, Record<Lang, PageSeo>> = {
   home: {
     uz: {
       title:
-        "Giometrie — Toshkentda premium mebel do'koni | Divan, stol, kreslo va to'liq interyer yechimlari",
+        "Giometrie — Toşkentda premium mebel dökoni | Divan, stol, kreslo va töliq interyer yeçimlari",
       description:
-        "Giometrie — Toshkentdagi zamonaviy va minimalist premium mebel do'koni: divanlar, stollar, kreslolar va to'liq xona dizayni. Toshkent va butun O'zbekiston bo'ylab yetkazib berish.",
+        "Giometrie — Toşkentdagi zamonaviy va minimalist premium mebel dökoni: divanlar, stollar, kreslolar va töliq xona dizayni. Toşkent va butun Özbekiston böylab yetkazib beriş.",
     },
     ru: {
       title:
@@ -31,7 +31,7 @@ const SEO: Record<PageKey, Record<Lang, PageSeo>> = {
     uz: {
       title: 'Katalog — Giometrie mebel va interyer',
       description:
-        "Giometrie katalogi: divanlar, kreslolar, stollar, shkaflar va boshqa premium mebel mahsulotlari. Narxlar, o'lchamlar va foto bilan tanlang.",
+        "Giometrie katalogi: divanlar, kreslolar, stollar, şkaflar va boşqa premium mebel mahsulotlari. Narxlar, ölçamlar va foto bilan tanlang.",
     },
     ru: {
       title: 'Каталог — мебель и интерьер Giometrie',
@@ -43,7 +43,7 @@ const SEO: Record<PageKey, Record<Lang, PageSeo>> = {
     uz: {
       title: 'Furnitura va materiallar — Giometrie',
       description:
-        "Giometrie furniturasi va qoplama materiallari: tortma mexanizmlari, teleskopik relslar, mebel ruchkalari, laminat, parket va boshqa interyer materiallari.",
+        "Giometrie furniturasi va qoplama materiallari: tortma mexanizmlari, teleskopik relslar, mebel ruçkalari, laminat, parket va boşqa interyer materiallari.",
     },
     ru: {
       title: 'Фурнитура и материалы — Giometrie',
@@ -55,7 +55,7 @@ const SEO: Record<PageKey, Record<Lang, PageSeo>> = {
     uz: {
       title: 'Biz haqimizda — Giometrie',
       description:
-        "Giometrie haqida: 10+ yillik tajriba, 5000+ mahsulot va 3000+ mamnun mijoz. Bizning qadriyatlarimiz, jamoamiz va O'zbekistondagi filiallarimiz.",
+        "Giometrie haqida: 10+ yillik tajriba, 5000+ mahsulot va 3000+ mamnun mijoz. Bizning qadriyatlarimiz, jamoamiz va Özbekistondagi filiallarimiz.",
     },
     ru: {
       title: 'О нас — Giometrie',
@@ -67,7 +67,7 @@ const SEO: Record<PageKey, Record<Lang, PageSeo>> = {
     uz: {
       title: 'Aloqa — Giometrie filiallari va manzillari',
       description:
-        "Giometrie filiallari, manzillari va telefon raqamlari. Xaritada joylashuvni ko'ring, savolingizni yozing yoki bevosita bog'laning.",
+        "Giometrie filiallari, manzillari va telefon raqamlari. Xaritada joylaşuvni köring, savolingizni yozing yoki bevosita boğlaning.",
     },
     ru: {
       title: 'Контакты — филиалы и адреса Giometrie',
@@ -79,7 +79,7 @@ const SEO: Record<PageKey, Record<Lang, PageSeo>> = {
     uz: {
       title: 'Savol-javob — Giometrie',
       description:
-        "Giometrie bo'yicha eng ko'p beriladigan savollar: buyurtma, yetkazib berish, to'lov, kafolat va individual buyurtmalar haqida javoblar.",
+        "Giometrie böyiça eng köp beriladigan savollar: buyurtma, yetkazib beriş, tölov, kafolat va individual buyurtmalar haqida javoblar.",
     },
     ru: {
       title: 'Вопросы и ответы — Giometrie',
