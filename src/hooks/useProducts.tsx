@@ -584,7 +584,7 @@ export function useProductFilterOptions() {
 
 // Materials list for filtering (legacy)
 export const MATERIALS = [
-  { id: 'yog\'och', name_uz: "Yog'och", name_ru: "Дерево" },
+  { id: 'yog\'och', name_uz: "Yoğoç", name_ru: "Дерево" },
   { id: 'mdf', name_uz: "MDF", name_ru: "МДФ" },
   { id: 'metall', name_uz: "Metall", name_ru: "Металл" },
   { id: 'mato', name_uz: "Mato", name_ru: "Ткань" },

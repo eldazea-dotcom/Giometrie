@@ -1,3 +1,4 @@
+import { uzText } from '@shared/translate';
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { apiGet } from '@/integrations/api/client';
 
@@ -132,16 +133,16 @@ export function SystemSettingsProvider({ children }: { children: React.ReactNode
           favicon_url: item.faviconUrl,
           contact_phone: item.contactPhone,
           whatsapp_number: item.whatsappNumber,
-          working_hours_uz: item.workingHoursUz,
+          working_hours_uz: uzText(item.workingHoursUz),
           working_hours_ru: item.workingHoursRu,
-          address_uz: item.addressUz,
+          address_uz: uzText(item.addressUz),
           address_ru: item.addressRu,
-          seo_title: item.seoTitle,
-          seo_description: item.seoDescription,
+          seo_title: uzText(item.seoTitle),
+          seo_description: uzText(item.seoDescription),
           default_language: item.defaultLanguage || 'uz',
           languages_enabled: item.languagesEnabled || ['uz', 'ru'],
           primary_domain: item.primaryDomain,
-          short_description_uz: item.shortDescriptionUz,
+          short_description_uz: uzText(item.shortDescriptionUz),
           short_description_ru: item.shortDescriptionRu,
           social_facebook: item.socialFacebook,
           social_instagram: item.socialInstagram,

@@ -1,3 +1,4 @@
+import { uzText } from '@shared/translate';
 import { useEffect, useState } from 'react';
 import { apiGet } from '@/integrations/api/client';
 
@@ -30,7 +31,7 @@ export function useActiveLanguages() {
     (async () => {
       try {
         const { items } = await apiGet<{ items: any[] }>('/api/languages');
-        setLanguages(items.map(mapLanguage));
+        setLanguages(items.map(mapLanguage).map(l => ({ ...l, name: uzText(l.name, l.code) })));
       } catch (e) {
         console.error('useActiveLanguages:', e);
       } finally {
@@ -51,7 +52,7 @@ export function useAllLanguages() {
     setLoading(true);
     try {
       const { items } = await apiGet<{ items: any[] }>('/api/languages/admin');
-      setLanguages(items.map(mapLanguage));
+      setLanguages(items.map(mapLanguage).map(l => ({ ...l, name: uzText(l.name, l.code) })));
     } catch (e) {
       console.error('useAllLanguages:', e);
     } finally {
