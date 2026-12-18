@@ -187,7 +187,7 @@ if (typeof window !== 'undefined' && window.customElements && !customElements.ge
       const t=this.t, size=this.one('#size').value.trim();
       const lines=[t.intro,t.finish+' — '+t[this.color]];
       if(size)lines.push(t.dimensions+' — '+size);
-      this.one('.quote a.cta').href='https://t.me/giometrie13?text='+encodeURIComponent(lines.join('\n'));
+      this.one('.quote a.cta').href='https://t.me/giometrieuz?text='+encodeURIComponent(lines.join('\n'));
     }
   });
 }
