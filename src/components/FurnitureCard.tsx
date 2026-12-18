@@ -1,3 +1,4 @@
+import { uzText } from '@shared/translate';
 import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 
@@ -25,8 +26,8 @@ interface FurnitureCardProps {
 }
 
 export function FurnitureCard({ item, language, quantity, variant = 'grid' }: FurnitureCardProps) {
-  const name = language === 'uz' ? item.name_uz : item.name_ru;
-  const categoryName = item.category ? (language === 'uz' ? item.category.name_uz : item.category.name_ru) : null;
+  const name = language === 'uz' ? uzText(item.name_uz) : item.name_ru;
+  const categoryName = item.category ? (language === 'uz' ? uzText(item.category.name_uz) : item.category.name_ru) : null;
   const CardTag = item.slug ? Link : 'div';
   const cardProps = item.slug ? { to: `/furniture/${item.slug}` } : {};
 

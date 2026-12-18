@@ -1,3 +1,4 @@
+import { uzText } from '@shared/translate';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
@@ -143,9 +144,9 @@ function SlideView({
   isFirst: boolean;
   fallbackImage: string;
 }) {
-  const title = language === 'uz' ? slide.title_uz : slide.title_ru;
-  const subtitle = language === 'uz' ? slide.subtitle_uz : slide.subtitle_ru;
-  const ctaText = language === 'uz' ? slide.cta_text_uz : slide.cta_text_ru;
+  const title = language === 'uz' ? uzText(slide.title_uz) : slide.title_ru;
+  const subtitle = language === 'uz' ? uzText(slide.subtitle_uz) : slide.subtitle_ru;
+  const ctaText = language === 'uz' ? uzText(slide.cta_text_uz) : slide.cta_text_ru;
   const desktopSrc = slide.image || fallbackImage;
   const mobileSrc = slide.mobile_image || desktopSrc;
 

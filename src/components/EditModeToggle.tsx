@@ -23,7 +23,7 @@ export function EditModeToggle() {
 
   const handleExitEditMode = () => {
     if (hasUnsavedChanges) {
-      const confirm = window.confirm('Saqlanmagan o\'zgarishlar bor. Chiqishni xohlaysizmi?');
+      const confirm = window.confirm('Saqlanmagan özgarişlar bor. Çiqişni xohlaysizmi?');
       if (!confirm) return;
     }
     disableEditMode();
@@ -40,11 +40,11 @@ export function EditModeToggle() {
 
           >
             <Pencil className="h-4 w-4" />
-            <span className="text-sm font-medium">Tahrirlash</span>
+            <span className="text-sm font-medium">Tahrirlaş</span>
           </button>
         </TooltipTrigger>
         <TooltipContent side="left">
-          <p>Sayt kontentini tahrirlash</p>
+          <p>Sayt kontentini tahrirlaş</p>
         </TooltipContent>
       </Tooltip>
     );
@@ -58,7 +58,7 @@ export function EditModeToggle() {
           {/* Edit Mode Indicator */}
           <div className="flex items-center gap-1.5 px-2.5 py-1.5 bg-amber-500/10 text-amber-600 rounded-lg">
             <Pencil className="h-3.5 w-3.5" />
-            <span className="text-xs font-medium hidden sm:inline">Tahrirlash</span>
+            <span className="text-xs font-medium hidden sm:inline">Tahrirlaş</span>
           </div>
 
           <div className="w-px h-6 bg-border" />
@@ -109,7 +109,7 @@ export function EditModeToggle() {
               </button>
             </TooltipTrigger>
             <TooltipContent>
-              <p>Yangilash</p>
+              <p>Yangilaş</p>
             </TooltipContent>
           </Tooltip>
 
@@ -124,7 +124,7 @@ export function EditModeToggle() {
               </button>
             </TooltipTrigger>
             <TooltipContent>
-              <p>Ko'rish rejimi</p>
+              <p>Köriş rejimi</p>
             </TooltipContent>
           </Tooltip>
 
@@ -144,7 +144,7 @@ export function EditModeToggle() {
               </button>
             </TooltipTrigger>
             <TooltipContent>
-              <p>Tahrirlash paneli</p>
+              <p>Tahrirlaş paneli</p>
             </TooltipContent>
           </Tooltip>
 
@@ -159,7 +159,7 @@ export function EditModeToggle() {
               </button>
             </TooltipTrigger>
             <TooltipContent>
-              <p>Chiqish</p>
+              <p>Çiqiş</p>
             </TooltipContent>
           </Tooltip>
         </div>

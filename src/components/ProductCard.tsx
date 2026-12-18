@@ -7,7 +7,7 @@ import { useCart } from '@/hooks/useCart';
 import { LazyImage } from '@/components/LazyImage';
 import { getAttributeIcon } from '@/lib/attributeIcons';
 import type { Product } from '@/hooks/useProducts';
-import { getTranslated } from '@shared/translate';
+import { getTranslated, uzText, uzSearchKey } from '@shared/translate';
 import { getPricingCopy } from '@/lib/pricingCopy';
 import { hasFixedPrice } from '@shared/pricing';
 
@@ -86,18 +86,18 @@ export function ProductCard({ product, eager = false, imageAspect = 'aspect-squa
         .filter((b) => b.value)
     : showRich
       ? [
-          anyProduct.sizes?.[0] ? { icon: 'ruler', label: language === 'uz' ? "O'lcham" : 'Размер', value: anyProduct.sizes[0] } : null,
+          anyProduct.sizes?.[0] ? { icon: 'ruler', label: language === 'uz' ? "Ölçam" : 'Размер', value: anyProduct.sizes[0] } : null,
           anyProduct.materials?.[0] ? { icon: 'layers', label: language === 'uz' ? 'Material' : 'Материал', value: anyProduct.materials[0] } : null,
         ].filter(Boolean) as { icon: string; label: string; value: string }[]
       : [];
 
   // Repeated placeholders do not help compare designs. Keep the first generic
   // value and every concrete specification, even when it appears later.
-  const normalizeSpecValue = (value: unknown) => String(value ?? '').trim().toLowerCase().replace(/[‘’`ʻʼ]/g, "'").replace(/\s+/g, ' ');
+  const normalizeSpecValue = (value: unknown) => uzSearchKey(String(value ?? '').trim().replace(/\s+/g, ' '));
   const genericSpecValues = new Set([
-    "loyiha bo'yicha", 'buyurtma asosida', 'kelishiladi',
+    "loyiha böyiça", 'buyurtma asosida', 'kelişiladi',
     'по проекту', 'под заказ', 'договорная', 'по договоренности', 'по договорённости',
-  ]);
+  ].map(normalizeSpecValue));
   const specBoxes = rawSpecBoxes.filter((box, index, boxes) => {
     const value = normalizeSpecValue(box.value);
     return !genericSpecValues.has(value)
@@ -184,8 +184,8 @@ export function ProductCard({ product, eager = false, imageAspect = 'aspect-squa
                         <Icon className="w-3.5 h-3.5" />
                       </span>
                       <div className="min-w-0 flex-1">
-                        <p className="text-[10px] text-muted-foreground truncate leading-tight">{box.label}</p>
-                        <p className="text-xs font-semibold truncate leading-tight">{box.value}</p>
+                        <p className="text-[10px] text-muted-foreground truncate leading-tight">{uzText(box.label, language)}</p>
+                        <p className="text-xs font-semibold truncate leading-tight">{uzText(box.value, language)}</p>
                       </div>
                     </div>
                   );
@@ -227,7 +227,7 @@ export function ProductCard({ product, eager = false, imageAspect = 'aspect-squa
                 to={productUrl}
                 className="mt-3 flex items-center justify-between gap-2 border-t border-border/60 pt-3 text-sm text-muted-foreground hover:text-foreground transition-colors"
               >
-                <span>{language === 'uz' ? "Batafsil ko'rish" : 'Подробнее'}</span>
+                <span>{language === 'uz' ? "Batafsil köriş" : 'Подробнее'}</span>
                 <ChevronRight className="w-5 h-5 shrink-0" />
               </Link>
             ) : (
