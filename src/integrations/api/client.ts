@@ -13,7 +13,7 @@ async function parseBody<T>(res: Response): Promise<T> {
   const isJson = res.headers.get('content-type')?.includes('application/json');
   const body = isJson ? await res.json().catch(() => null) : null;
   if (!res.ok) {
-    throw new ApiError(res.status, body?.error || `So'rov xato bilan tugadi (${res.status})`);
+    throw new ApiError(res.status, body?.error || `Sörov xato bilan tugadi (${res.status})`);
   }
   return body as T;
 }
