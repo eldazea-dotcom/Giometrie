@@ -192,7 +192,10 @@ window.addEventListener('scroll',showBar,{passive:true,signal});window.addEventL
 render();
 if(language!==initialLanguage)syncLanguage(language);
 if(location.hash)requestAnimationFrame(()=>requestAnimationFrame(()=>{
- if(!signal.aborted)goToSection(location.hash,false);
+ if(signal.aborted)return;
+ // Campaign links land directly on the requested flat. The general link shows the whole directory.
+ const direct=location.hash==='#apartments'&&new URLSearchParams(location.search).has('flat')&&!$('#nrg-projects').hidden;
+ goToSection(direct?'#nrg-plan':location.hash,false);
 }));
 $$('[data-quote]').forEach(b=>b.onclick=()=>apartments.request());
 showBar();

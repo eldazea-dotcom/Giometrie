@@ -48,13 +48,14 @@ const heroRooms={zamon:3,four:0,family:1,sohil:3,regnum:0,ramazon:1,boulevard:3}
 
 export function createApartments({$, $$, local, t, showDialog, goToSection, signal, selectedDecor}) {
  const params = new URLSearchParams(location.search);
+ if(location.hash==='#nrg-projects')params.delete('flat');
  let flat=homes.find(a=>a.id===params.get('flat'))||flats[0];
  let room=/^[0-4]$/.test(params.get('zone'))?Number(params.get('zone')):0;
  const unit=()=>local(['m²','м²']);
  const label=f=>f.rooms+local([' xonali','-комн.'])+' · '+f.area+' '+unit();
- const title=f=>f.area?f.project+' · '+label(f):f.project;
+ const title=f=>f.area?f.project+' · '+label(f):f.project+(f.city?' · '+local(f.city):'');
  const name=i=>local(roomNames[i]);
- const refreshNrg=bindNrg({$,local,choose:changeFlat,ask,homes,label,total:planCount});
+ const refreshNrg=bindNrg({$,local,choose:changeFlat,ask,homes,label,total:planCount,goToSection});
  const quote=$('#ap-quote'), viewer=$('#ap-zoom'), form=$('#ap-form');
  const diagram=$('.ap-drawing'), home=$('#ap-home'), what=$('#ap-what');
  const setText=(sel,str)=>{$(sel).textContent=str};
@@ -78,7 +79,7 @@ export function createApartments({$, $$, local, t, showDialog, goToSection, sign
  };
  function syncURL() {
    const url=address();
-   url.hash=location.hash==='#apartments'?'apartments':location.hash;
+   url.hash=['#apartments','#nrg-projects','#nrg-plan'].includes(location.hash)?'apartments':location.hash;
    history.replaceState(history.state,'',url);
  }
  function revealRoom(){
@@ -110,11 +111,13 @@ export function createApartments({$, $$, local, t, showDialog, goToSection, sign
    refreshNrg(f);
    showCover();
    pressed('[data-builder]',builders.indexOf(f.developer));
-   const choices=flats.filter(p=>p.developer===flat.developer);
+   const isBi=f.developer==='NRG-BI';
+   const brand=isBi?f.developer+' / '+f.project:f.developer;
+   const choices=homes.filter(p=>p.developer===f.developer&&(!isBi||p.project===f.project));
    const opts=$('.ap-options');
-   if(opts.dataset.brand!==flat.developer||opts.dataset.lang!==t('apNav')){
-     buttons('.ap-options',choices.map(p=>'<strong>'+p.project+'</strong><span>'+label(p)+'</span>'),'data-flat',i=>changeFlat(choices[i]));
-     opts.dataset.brand=flat.developer;
+   if(opts.dataset.brand!==brand||opts.dataset.lang!==t('apNav')){
+     buttons('.ap-options',(isBi&&choices.length<2?[]:choices).map(p=>'<strong>'+p.project+'</strong><span>'+label(p)+'</span>'),'data-flat',i=>changeFlat(choices[i]));
+     opts.dataset.brand=brand;
      opts.dataset.lang=t('apNav');
    }
    pressed('[data-flat]',choices.indexOf(flat));
@@ -137,7 +140,7 @@ export function createApartments({$, $$, local, t, showDialog, goToSection, sign
    selectRoom(room,false,update);
  }
  function render(){
-   buttons('.ap-devs',builders,'data-builder',i=>changeFlat(flats.find(p=>p.developer===builders[i])));
+   buttons('.ap-devs',builders.map(d=>d==='NRG-BI'?'NRG-BI · BI Group':d),'data-builder',i=>changeFlat(flats.find(p=>p.developer===builders[i])));
    buttons('.ap-tabs',roomNames.map((r,i)=>icons[i]+'<span>'+local(r)+'</span>'),'data-zone',i=>selectRoom(i));
    home.replaceChildren(...homes.map(f=>new Option(f.developer+' · '+title(f),f.id)));
    what.replaceChildren(new Option(t('apAll'),'all'),...roomNames.map((r,i)=>new Option(local(r),i)));
@@ -208,7 +211,7 @@ export function createApartments({$, $$, local, t, showDialog, goToSection, sign
      if(flat.extra)changeFlat(f,false);
      selectRoom(zone,false,false);
      history.pushState(history.state,'',address());
-     goToSection('#apartments',true);
+     goToSection(f.developer==='NRG-BI'?'#nrg-plan':'#apartments',true);
    };
  }
  function advance(delta){
@@ -218,6 +221,7 @@ export function createApartments({$, $$, local, t, showDialog, goToSection, sign
  }
  window.addEventListener('popstate',()=>{
    const query=new URLSearchParams(location.search);
+   if(location.hash==='#nrg-projects')query.delete('flat');
    room=/^[0-4]$/.test(query.get('zone'))?Number(query.get('zone')):0;
    changeFlat(homes.find(f=>f.id===query.get('flat'))||flats[0],false)
  },{signal});

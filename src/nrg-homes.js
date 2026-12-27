@@ -232,5 +232,18 @@ export const additional = [
     "project": "U-Tower",
     "page": "https://nrg-bi.uz/uz-ru/company",
     "unit": "https://bi.group/ru/filter/placement/fc826cfe-8a34-11eb-a824-001dd8b726aa"
+  },
+  {
+    "developer": "NRG-BI",
+    "extra": true,
+    "id": "highland",
+    "project": "Highland"
+  },
+  {
+    "developer": "NRG-BI",
+    "extra": true,
+    "id": "nigorxonim",
+    "project": "Nigorxonim",
+    "city": ["Andijon", "Андижан"]
   }
 ];
