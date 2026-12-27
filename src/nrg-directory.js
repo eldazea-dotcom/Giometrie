@@ -1,6 +1,28 @@
 import {projects} from './home-catalog.js';
 import {offer,elevation} from './furniture.js';
-const sorted=(a,b)=>Number(!!a.external)-Number(!!b.external)||(a.rooms||0)-(b.rooms||0)||parseFloat(a.area.replace(',','.'))-parseFloat(b.area.replace(',','.'));
+const packs={
+  golden:()=>import('./plans-golden.js'),
+  sagbon:()=>import('./plans-sagbon.js'),
+  xon:()=>import('./plans-xon.js'),
+  estate:()=>import('./plans-estate.js'),
+  dynasty:()=>import('./plans-dynasty.js'),
+  sebzor:()=>import('./plans-sebzor.js'),
+  murad:()=>import('./plans-murad.js')
+};
+const captions={
+ checkAddress:['Bir xil nomli uylar bor. Manzilni va xonadon maydonini tasdiqlaş kerak.','Есть дома с похожими названиями. Адрес и площадь квартиры требуют подтверждения.'],
+ listing:['E’londagi çizma. Qayta rejalaştirilgan bölişi mumkin.','План из объявления. Возможна перепланировка.'],
+ vamos:['VAMOS, 2018. E’londa 123 m², dizayner çizmasida 121,55 m².','Вариант дизайнера VAMOS, 2018 г. В объявлении 123 м², на плане 121,55 м².'],
+ roof:['E’londagi 70,53 m² ga terasa ham kiradi. Mebel xona içiga möljallangan.','По объявлению в 70,53 м² входит терраса. Мебель подобрана для внутренней части квартиры.'],
+ rooms:['Çizmada alohida yotoqxona bor. Xonalar sonini aniqlaştiriş kerak.','На плане выделена спальня. Количество комнат требует уточнения.'],
+ dormon:['Quruvçi arxivida bu reja 112,11 va 112,21 m² deb berilgan. Maydonni tekşiriş kerak.','В архиве застройщика для этого плана указаны 112,11 и 112,21 м². Площадь нужно уточнить.'],
+ maxtum:['Arxivda bir xil xona ölçamlari uçun 64,87 va 65,85 m² berilgan. Maydonni tekşiriş kerak.','При одинаковых размерах комнат в архиве указаны 64,87 и 65,85 м². Площадь нужно уточнить.'],
+ double:['Ikki qavatli xonadon','Двухуровневая квартира'],
+ mansard:['Mansardali xonadon','Квартира с мансардой'],
+ summer:['Yozgi ayvon alohida','Отдельно летняя терраса'],
+ balcony:['Balkon alohida','Отдельно балкон']
+};
+const sorted=(a,b)=>Number(!!a.external)-Number(!!b.external)||(a.rooms||99)-(b.rooms||99)||parseFloat(a.area.replace(',','.'))-parseFloat(b.area.replace(',','.'));
 const quantity=f=>Number(String(f.area).replace(',','.'));
 const matchKey=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f’‘'`\s.\-]/g,'').replace(/sh/g,'s').replace(/ch/g,'c');
 export function catalogue(existing){
@@ -85,6 +107,8 @@ const css=`
 .pr-credit{font-size:.875rem;margin-top:.6rem;text-align:center}
 .pr-credit:empty{display:none}
 .pr-slot{padding:1.35rem;background:#fff;width:100%;color:#504538;line-height:1.6;border-radius:5px}
+.pr-slot .pr-my-plan,.pr-replace button{display:inline-flex;min-height:44px;margin-top:.65rem;border:1px solid #cfc2b1;border-radius:4px;padding:.45rem .8rem;font-size:.92rem;color:#604733;background:#fffcf7}
+.pr-replace{display:flex;justify-content:center;gap:.6rem;align-items:center;flex-wrap:wrap}
 .pr-slot h3{font-size:2rem;margin-bottom:.5rem}
 .pr-slot p{margin:.65rem 0}
 .pr-slot a{display:inline-block;margin-top:.55rem}
@@ -260,7 +284,9 @@ export function bindNrg({$,local:L,choose,ask,label,goToSection,showDialog,icons
    help.textContent=L(f.notes);return;
   }
   source.textContent=L(['Manba','Источник']);
-  const foot=[];
+  const foot=[],info=captions[f.credit||f.conflict];
+  if(info)foot.push(L(info)+(f.terrace?' · '+String(f.terrace).replace('.',',')+L([' m²',' м²']):''));
+  if(f.pack&&!info)foot.push(f.pack==='xon'?L(['Xon Saroy · arxiv','Архив Xon Saroy']):['sebzor','estate'].includes(f.pack)?'Invest in Uzbekistan · '+L(['arxiv','архив']):'Golden House · '+L(['arxiv','архив']));
   if(f.diff)foot.push(L(['Çizmada 23 m², saytdagi kartada 28,1 m². Maydonni aniqlashtiramiz.','На плане 23 м², в карточке 28,1 м². Площадь требует уточнения.']));
   if(f.project==='Mufarrah')foot.push(L(['Nilufar Pulatova · 2019 yilgi interyer loyihasi.','Интерьерный проект Нилуфар Пулатовой, 2019 г.']));
   if(f.project==='Highland')foot.push(L(['Qavat rejasi','План этажа']));
@@ -278,7 +304,11 @@ export function bindNrg({$,local:L,choose,ask,label,goToSection,showDialog,icons
    if(dl.childNodes.length)slot.append(dl);
    slot.append(link(L(['Manbani oçiş','Смотреть источник']),f.source));canvas.replaceChildren(slot);
   }
-  if(f.external){instead();return}
+  if(f.external){
+    instead();
+    const slot=canvas.querySelector('.pr-slot');
+    slot.append(make('div','', ''),action(L(['Öz çizmamni yuboriş','Отправить свой план']),()=>ask(f,'all'),'pr-my-plan'));return;
+  }
   const frame=make('div','pr-frame'),img=make('img'),open=action('',()=>{zoomed(false);big.src=img.src;big.alt=caption.textContent=text;dialog.setAttribute('aria-label',text);showDialog(dialog)},'pr-enlarge');
   open.setAttribute('aria-label',L(['Çizmani kattalaştiriş','Увеличить план'])+' · '+text);img.alt=text;img.referrerPolicy='no-referrer';img.decoding='async';open.append(img);frame.append(open);canvas.append(frame);
   let retried=false;
@@ -287,7 +317,7 @@ export function bindNrg({$,local:L,choose,ask,label,goToSection,showDialog,icons
    if(current!==f)return;
    frame.style.width='min(100%, '+(img.naturalWidth/img.naturalHeight*510)+'px)';
    img.style.width='100%';img.style.height='auto';img.style.maxHeight='none';
-   for(const [idx,pt] of (f.pins||[]).entries()){
+   for(const [idx,pt] of (frame.dataset.model==='true'?[]:f.pins||[]).entries()){
      if(!pt)continue;
      if(f.pins.slice(0,idx).some(q=>q&&Math.hypot((q[0]-pt[0])*frame.clientWidth/100,(q[1]-pt[1])*frame.clientHeight/100)<34))continue;
      const b=action('',()=>selectRoom(idx,true),'ap-pin');b.dataset.pin=idx;b.innerHTML=icons[idx];b.style.left=pt[0]+'%';b.style.top=pt[1]+'%';
@@ -295,7 +325,25 @@ export function bindNrg({$,local:L,choose,ask,label,goToSection,showDialog,icons
    }
    help.textContent=L(['Çizmani kattalaştiriş uçun rasmni bosing.','Нажмите на план, чтобы увеличить.']);
   };
-  if(f.draw)import('./gh-drawings.js').then(m=>{if(current===f&&m.default[f.draw])img.src=m.default[f.draw];else instead()}).catch(instead);
+  if(f.pack){
+    const saved=()=>{if(current===f&&frame.isConnected){if(f.image)img.src=f.image;else instead()}};
+    packs[f.pack]().then(m=>{
+      if(current!==f||!frame.isConnected)return;
+      if(!m.default[f.id]){saved();return}
+      img.src=m.default[f.id];
+      if(f.otherView&&m.default[f.id+'-3d']){
+        const controls=make('div','pr-replace');
+        const swap=action('3D',()=>{
+          const show3D=swap.textContent==='3D';
+          swap.textContent=show3D?'2D':'3D';source.href=show3D?f.otherView:f.source;
+          frame.querySelectorAll('.ap-pin').forEach(el=>el.remove());
+          frame.dataset.model=String(show3D);
+          img.src=m.default[f.id+(show3D?'-3d':'')];
+        });controls.append(swap);credit.append(controls);
+      }
+    }).catch(saved);
+  }
+  else if(f.draw)import('./gh-drawings.js').then(m=>{if(current===f&&m.default[f.draw])img.src=m.default[f.draw];else instead()}).catch(instead);
   else img.src=f.image;
  }
  kit.id='pr-kit';

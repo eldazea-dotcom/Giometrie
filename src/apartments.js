@@ -52,7 +52,8 @@ const heroRooms={zamon:3,four:0,family:1,sohil:3,regnum:0,ramazon:1,boulevard:3}
 export function createApartments({$, $$, local, t, showDialog, goToSection, signal, selectedDecor}) {
  const params = new URLSearchParams(location.search);
  if(location.hash==='#nrg-projects')params.delete('flat');
- let flat=homes.find(a=>a.id===params.get('flat'))||flats[0];
+ const resolve=id=>homes.find(a=>a.id===id)||homes.find(a=>'project-'+a.group.code===id)?.group.selected||flats[0];
+ let flat=resolve(params.get('flat'));
  let room=/^[0-4]$/.test(params.get('zone'))?Number(params.get('zone')):0;
  const unit=()=>local(['m²','м²']);
  const label=f=>(f.studio&&f.rooms===1?local(['Studiya · ','Студия · ']):f.rooms?f.rooms+local([' xonali','-комн.'])+' · ':'')+f.area+' '+unit()+(f.variant||'');
@@ -241,7 +242,7 @@ export function createApartments({$, $$, local, t, showDialog, goToSection, sign
    const query=new URLSearchParams(location.search);
    if(location.hash==='#nrg-projects')query.delete('flat');
    room=/^[0-4]$/.test(query.get('zone'))?Number(query.get('zone')):0;
-   changeFlat(homes.find(f=>f.id===query.get('flat'))||flats[0],false)
+   changeFlat(resolve(query.get('flat')),false)
  },{signal});
  return {render,advance,request:()=>ask(flat)};
 }
