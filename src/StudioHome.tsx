@@ -1,5 +1,6 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { useLanguage } from '@/hooks/useLanguage';
+import { useSystemSettings } from '@/hooks/useSystemSettings';
 import { useSEO } from '@/hooks/useSEO';
 import { mountStudio } from './studio.js';
 import template from './studio.html?raw';
@@ -16,6 +17,15 @@ export default function StudioHome() {
   };
   useSEO({ title: head.title, description: head.description, ogTitle: head.title,
     ogDescription: head.description, ogImage: new URL('/giometrie-zamon.webp', window.location.origin).href });
+
+  // The settings provider sets a generic title when it finishes loading.
+  // Keep the localized project title after the provider's effects run.
+  const { settings, loading } = useSystemSettings();
+  useEffect(() => {
+    if (loading) return;
+    const frame = requestAnimationFrame(() => { document.title = head.title; });
+    return () => cancelAnimationFrame(frame);
+  }, [settings, loading, head.title]);
 
   const host = useRef<HTMLDivElement>(null);
   const initial = useRef({ language, setLanguage });

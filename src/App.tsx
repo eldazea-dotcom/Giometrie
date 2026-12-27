@@ -78,6 +78,13 @@ function StudioRedirect() {
   return <Navigate replace to={{ pathname: "/", search, hash: anchor }} />;
 }
 
+// Studio anchors live inside its shadow root. The document-level scroll
+// handler cannot see them and would reset a redirect to the top of the page.
+function RouteScroll() {
+  const { pathname, hash } = useLocation();
+  return pathname === "/" && hash ? null : <ScrollToTop />;
+}
+
 const AdminEditorTools = () => {
   const { canEdit } = useEditMode();
   if (!canEdit) return null;
@@ -106,7 +113,7 @@ const App = () => (
                     <Sonner />
                     <BrowserRouter>
                       <TelegramProvider>
-                      <ScrollToTop />
+                      <RouteScroll />
                       <Suspense fallback={<RouteFallback />}>
                       <Routes>
                         {/* Admin Auth */}
