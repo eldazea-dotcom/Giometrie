@@ -1,225 +1,312 @@
-// NRG-BI: the full interiors keep their original gallery. New concepts have
-// their own view so they never inherit photos or room sizes from another home.
-const styles = `
-.bi-link{display:inline-flex;gap:.6rem;min-height:44px;font-size:1rem;font-weight:700;color:#fff;margin-top:.8rem;text-shadow:0 1px 6px #241608}
-.bi-link span{border-bottom:1px solid #ffffff98}
-.bi-link:hover span{border-color:white}
-.bi-link svg{width:1.05rem;height:1.05rem;stroke-width:1.8}
-#nrg-projects{scroll-margin-top:1rem;margin:1.35rem 0 0}
-.nrg-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.52rem}
-.nrg-grid button{display:flex;justify-content:center;align-items:center;flex-direction:column;gap:.15rem;background:#fffefa;color:#332e29;border:1px solid #d8d4cd;min-width:0;line-height:1.27;text-align:center;padding:.68rem .3rem;min-height:66px;border-radius:4px;overflow-wrap:anywhere}
-.nrg-grid strong{font-weight:700;font-size:1rem}
-.nrg-grid span{font-size:.875rem;color:#696157}
-.nrg-grid button:hover{border-color:#86603b;background:#f3ece2}
-.nrg-grid button[aria-pressed=true]{color:#fffdf9;background:#332d27;border-color:#332d27}
-.nrg-grid button[aria-pressed=true] span{color:#f3dfc5}
-.nrg-grid button:focus-visible,.nrg-back:focus-visible{outline:2px solid #a8723d;outline-offset:2px}
-#nrg-plan{scroll-margin-top:1rem}
-#nrg-plan.bi-mode{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin:1.05rem 0 1rem}
-#nrg-plan .nrg-back,#nrg-plan.bi-mode .ap-copy{align-self:center;display:inline-flex;min-height:44px;font-size:.94rem;gap:.45rem;line-height:1.3}
-#nrg-plan .nrg-back{color:#79512f;font-weight:700}
-.nrg-back svg{width:1.05rem;height:1.05rem}
-#nrg-plan .nrg-back:hover{text-decoration:underline}
-#nrg-plan.bi-mode .ap-options{display:flex;flex-wrap:wrap}
-#nrg-plan.bi-mode .ap-options button{align-items:center;flex-direction:row;min-height:44px}
-#nrg-plan.bi-mode .ap-options strong{display:none}
-#nrg-plan.bi-mode .ap-options button span{max-width:none;font-size:.95rem}
-#nrg-plan.bi-mode .ap-options:empty{display:none}
-@media(max-width:1279px){.nrg-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
-@media(max-width:980px){.nrg-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(max-width:800px){
- .nrg-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem}
- #nrg-projects{margin-top:.95rem;scroll-margin-top:.6rem}
- #nrg-plan.bi-mode{flex-direction:row;gap:.35rem .6rem;margin:.62rem 0 .82rem}
- #nrg-plan.bi-mode .ap-options{order:3;flex:0 0 100%;flex-wrap:nowrap}
- #nrg-plan.bi-mode .ap-options button{flex:1;min-width:0}
- #nrg-plan.bi-mode .ap-options button span{font-size:.88rem}
- .nrg-grid button{padding:.48rem .25rem;min-height:58px}
- .nrg-grid strong{font-size:.94rem}
- .nrg-grid span{font-size:.86rem}
- #nrg-plan .nrg-back,#nrg-plan.bi-mode .ap-copy{font-size:.875rem}
- .bi-link{margin-top:.6rem;font-size:.95rem}
- .hero-copy:has(.bi-link){padding-top:clamp(6.6rem,18svh,12rem);padding-bottom:1.25rem}
-}
-@media(max-width:540px){
- .nrg-grid strong{font-size:.88rem}
- .nrg-grid button{min-height:49px}
- .nrg-grid span{display:none}
- .nrg-grid{gap:.34rem}
- #nrg-plan .nrg-back,#nrg-plan.bi-mode .ap-copy{font-size:.85rem}
- #apartments .ap-devs{column-gap:.95rem}
-}
-@media(max-width:359px){
- .nrg-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
- #nrg-plan.bi-mode .ap-copy svg{display:none}
- #nrg-plan.bi-mode .ap-copy,#nrg-plan.bi-mode .nrg-back{font-size:.82rem}
-}
-#nrg-detail{display:grid;grid-template-columns:minmax(0,1.14fr) minmax(0,1fr);align-items:center;gap:clamp(1.3rem,4.3vw,5.3rem);padding-top:.4rem}
-#nrg-detail .nrg-map{padding:clamp(.7rem,2vw,2rem);background:#fff;border:1px solid #e8e3db;display:grid;align-items:center;gap:1.2rem}
-#nrg-detail .nrg-map svg{width:100%;max-height:440px;height:auto;display:block;stroke:none;stroke-width:1}
-.nrg-legend{display:grid;grid-template-columns:1fr 1fr;gap:.6rem 1rem;justify-items:start}
-.nrg-legend button{gap:.6rem;font-size:1rem;text-align:left;min-height:40px}
-.nrg-legend button:hover{color:var(--caramel)}
-.nrg-hint{grid-column:1/-1;font-size:.88rem;color:var(--muted)}
-.nrg-legend b{font-size:.87rem;display:inline-grid;place-items:center;background:#334d60;min-width:26px;height:26px;border-radius:99px;color:white}
-.nrg-copy h3{font-size:clamp(2.3rem,3.3vw,4.1rem);margin:.55rem 0}
-.nrg-copy p{max-width:50ch;margin:.9rem 0}
-.nrg-copy .nrg-caution{font-size:.91rem;color:var(--muted);padding-top:.8rem;border-top:1px solid var(--line)}
-.nrg-copy a{margin:0 1.25rem .8rem 0;font-weight:400}
-.nrg-copy .btn{margin-top:.65rem;display:flex;width:fit-content}
-#nrg-detail.no-plan{display:block;padding:clamp(1.3rem,4vw,3rem);background:#efece5}
-#nrg-detail.no-plan p{max-width:64ch}
-@media(max-width:800px){
- #nrg-detail{grid-template-columns:1fr}
- .nrg-legend{gap:.15rem .5rem}
- .nrg-legend button{font-size:.9rem;gap:.4rem}
- .nrg-copy .btn{width:100%}
-}
-`;
-export function bindNrg({$,local,choose,ask,homes,label,total,goToSection}){
- const selector=document.createElement('div');
- selector.id='nrg-projects';
- selector.className='nrg-grid';
- selector.setAttribute('role','group');
- const line=$('.ap-line');
- line.id='nrg-plan';
- line.before(selector);
- const gridIcon='<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="6" height="6" rx="1"/><rect x="12" y="2" width="6" height="6" rx="1"/><rect x="2" y="12" width="6" height="6" rx="1"/><rect x="12" y="12" width="6" height="6" rx="1"/></svg>';
- const back=document.createElement('button');back.type='button';back.onclick=()=>goToSection('#nrg-projects',true);
- back.className='nrg-back';
- back.innerHTML=gridIcon+'<span></span>';
- line.prepend(back);
- const shortcut=document.createElement('button');
- shortcut.type='button';
- $('.hero-copy').append(shortcut);
- shortcut.onclick=()=>{
-   if(selector.hidden)choose(projects[0],false);
-   const url=new URL(location.href);
-   url.searchParams.delete('flat');url.searchParams.delete('zone');
-   url.hash='nrg-projects';
-   if(url.href!==location.href)history.pushState(history.state,'',url);
-   goToSection('#nrg-projects',true);
- };
- shortcut.className='bi-link';
- shortcut.innerHTML=gridIcon+'<span></span>';
- const detail=document.createElement('div');
- detail.id='nrg-detail';
- detail.setAttribute('aria-live','polite');
- $('.ap-below').after(detail);
- const style=document.createElement('style');
- style.textContent=styles;
- detail.before(style);
- const projects=homes.filter(f=>f.developer==='NRG-BI');
- const count=new Set(projects.map(f=>f.project)).size;
- const element=(parent,tag,cls,text)=>{
-   const node=document.createElement(tag);
-   if(cls)node.className=cls;
-   if(text)node.textContent=text;
-   parent.append(node);
-   return node;
- };
- function action(parent,text,fn){
-   const b=element(parent,'button','',text);
-   b.type='button';b.onclick=fn;
-   return b;
- }
- function link(parent,text,url){
-   const a=element(parent,'a','text-link',text);
-   a.href=url;a.target='_blank';a.rel='noopener noreferrer';
- }
- const groups=new Map();
+import {projects} from './home-catalog.js';
+import {offer,elevation} from './furniture.js';
+const sorted=(a,b)=>Number(!!a.external)-Number(!!b.external)||(a.rooms||0)-(b.rooms||0)||parseFloat(a.area.replace(',','.'))-parseFloat(b.area.replace(',','.'));
+const quantity=f=>Number(String(f.area).replace(',','.'));
+const matchKey=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f’‘'`\s.\-]/g,'').replace(/sh/g,'s').replace(/ch/g,'c');
+export function catalogue(existing){
+ const homes=[...existing];
  for(const p of projects){
-   if(!groups.has(p.project))groups.set(p.project,[]);
-   groups.get(p.project).push(p);
+  const orig=existing.filter(x=>x.project===p.name),group=[...orig];
+  for(const f of orig){
+   if(f.extra){
+    f.sketch=true;f.extra=false;
+    f.source=f.url||f.page;
+    f.dims=({'botanika-saroyi':{k:10.71},'flagman-tashkent':{k:7.9,l:19.17},meros:{k:9.75},park:{k:16},sanat:{k:11.48},yunusobod:{k:17.96,l:24.81}})[f.id]||{};
+    Object.assign(f,offer(f));
+   }
+  }
+  const added=[];
+  for(const row of p.units){
+   const f={...row,developer:p.developer,project:p.name,area:String(row.area).replace('.',','),catalog:true};
+   const same=orig.find(x=>quantity(x)===row.area&&x.rooms===row.rooms);
+   if(same){if(row.image)same.original=row.image;continue}
+   Object.assign(f,offer(f));
+   added.push(f);
+  }
+  added.sort(sorted);
+  const featured=added.find(f=>f.pins)||added.find(f=>!f.external);
+  if(!orig.length&&featured)added.unshift(...added.splice(added.indexOf(featured),1));
+  if(!orig.length&&!added.length)added.push({developer:p.developer,project:p.name,id:'project-'+p.code,empty:true,source:p.url,extra:true});
+  homes.push(...added);group.push(...added);
+  p.list=group;p.selected=group[0];
+  for(const f of group){
+   f.group=p;
+   const same=group.filter(m=>quantity(f)===quantity(m)&&m.rooms===f.rooms);
+   if(same.length>1) f.variant=' · '+String.fromCharCode(65+same.indexOf(f));
+  }
  }
- const projectButtons=new Map();
- for(const [name,variants] of groups){
-   const btn=action(selector,'',()=>{
-     const chosen=variants.find(p=>p.id===btn.dataset.activePlan)||variants[0];
-     choose(chosen);
-     goToSection('#nrg-plan',true);
-   });
-   element(btn,'strong','',name);
-   element(btn,'span','');
-   btn.setAttribute('aria-controls','nrg-plan');
-   projectButtons.set(name,btn);
+ return homes;
+}
+const css=`
+#nrg-projects,#nrg-plan{scroll-margin-top:12px}#nrg-projects:focus,#nrg-plan:focus,#pr-kit:focus{outline:none}
+#nrg-projects{margin:1.35rem 0 0}
+#nrg-projects .pr-filters,#nrg-plan .pr-lead,.pr-choice,.pr-more,.pr-floor-link,.pr-kit summary,.pr-id{display:flex;align-items:center;justify-content:space-between;gap:.8rem}
+.pr-filters{margin-bottom:1rem;flex-wrap:wrap}
+.pr-filters label{display:flex;align-items:center;border:1px solid #cfc8bb;border-radius:5px;padding:0 .82rem;background:#fff;gap:.52rem;flex:1 1 260px;max-width:480px}
+#nrg-projects input{border:0;padding:.7rem 0;min-width:0;color:var(--ink);width:100%;font:inherit;font-size:1rem;background:none;letter-spacing:0}
+.pr-filters label:focus-within{outline:2px solid var(--caramel)}
+.pr-filters input:focus-visible{outline:none}
+.pr-filters span,.pr-credit,.pr-location,.pr-count,.pr-line{font-size:.9rem;color:var(--muted)}
+.pr-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.55rem}
+.pr-grid button{border-radius:5px;border:1px solid var(--line);padding:.74rem .38rem;flex-direction:column;line-height:1.25;gap:.3rem;text-align:center;min-height:74px;min-width:0;background:white;overflow-wrap:anywhere}
+.pr-grid button:hover,.pr-rooms button:hover,.pr-nav button:hover{background:#f1e9df;border-color:#ab835b}
+.pr-grid button[aria-pressed=true],.pr-rooms button[aria-pressed=true]{background:#332e28;color:#fff;border-color:#332e28}
+.pr-grid button strong{font-size:1rem;font-weight:650}
+.pr-grid button span{font-size:.87rem;color:#695e52}
+.pr-grid button[aria-pressed=true] span{color:#f1dbc0}
+.pr-more{padding:.75rem 0 0;flex-wrap:wrap}
+.pr-more button,.pr-lead button,.pr-floor-link button,.pr-reset{font-weight:600;color:#774920;font-size:.93rem;min-height:42px;gap:.5rem}
+.pr-more button:hover,.pr-lead button:hover{text-decoration:underline}
+#nrg-plan.ap-line{display:block;margin:1.1rem 0 1.45rem;padding-top:.85rem;border-top:1px solid var(--line)}
+#nrg-plan .ap-options{display:block}
+#nrg-plan .pr-lead{margin:0 0 .8rem}
+#nrg-plan .ap-copy{align-self:center}
+.pr-id{justify-content:flex-start;gap:.4rem 1.2rem;flex-wrap:wrap}
+.pr-id h3{font-size:clamp(2.05rem,3.45vw,3.6rem);line-height:1.05}
+.pr-id a,.pr-credit a,.pr-slot a{text-decoration:underline;text-underline-offset:.2em;text-decoration-color:#bba283;font-size:.92rem;color:#77502e;line-height:1.5}
+.pr-choice{margin:.95rem 0 0;gap:.7rem 1rem;flex-wrap:wrap}
+.pr-rooms,.pr-nav{display:flex;gap:.38rem;align-items:center;flex-wrap:wrap}
+.pr-rooms button,.pr-nav button{border:1px solid #cdc6bc;border-radius:4px;display:flex;align-items:center;justify-content:center;padding:.45rem .8rem;min-height:44px;min-width:44px;font-size:.96rem}
+.pr-rooms span{font-size:.94rem;margin-right:.38rem}
+.pr-nav{flex-wrap:nowrap;max-width:100%}
+.pr-nav select{appearance:none;width:100%;min-width:0;max-width:28rem;min-height:46px;margin:0;padding:.56rem 2.35rem .56rem .94rem;text-overflow:ellipsis;background:white url("data:image/svg+xml,%3Csvg viewBox='0 0 20 20' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='m4 7 6 6 6-6' fill='none' stroke='%2357412d' stroke-width='1.6'/%3E%3C/svg%3E") right .75rem center/1.02rem no-repeat;font:inherit;font-size:1rem;color:var(--ink);border:1px solid #a99b89;border-radius:4px}
+.pr-nav button{padding:0;border-radius:50%}
+.pr-nav button svg{width:1.13rem}
+.pr-nav button:disabled{opacity:.4;pointer-events:none}
+.pr-line{display:flex;gap:.48rem;align-items:center;flex-wrap:wrap;margin-top:.7rem}
+.pr-line button{border-bottom:1px solid #c6ad90;padding:.15rem 0;color:#77502e}
+#apartments .pr-zone .ap-left{min-width:0;background:#f0ede7}
+.pr-zone .ap-drawing{width:100%;max-width:none;display:grid;place-items:center}
+.pr-zone .ap-stage{min-height:295px;padding:1rem 0}
+.pr-frame{position:relative;max-width:100%;width:fit-content;margin:auto;background:#fff;line-height:0;border-radius:4px}
+.pr-frame img{max-height:510px;object-fit:contain;width:auto;max-width:100%;display:block;border-radius:4px}
+.pr-frame .pr-enlarge{display:block;width:100%;cursor:zoom-in}
+.pr-frame .ap-pin{height:clamp(29px,2.4vw,41px)}
+.pr-credit{font-size:.875rem;margin-top:.6rem;text-align:center}
+.pr-credit:empty{display:none}
+.pr-slot{padding:1.35rem;background:#fff;width:100%;color:#504538;line-height:1.6;border-radius:5px}
+.pr-slot h3{font-size:2rem;margin-bottom:.5rem}
+.pr-slot p{margin:.65rem 0}
+.pr-slot a{display:inline-block;margin-top:.55rem}
+.pr-slot dl{margin:.8rem 0}
+.pr-slot dl div{display:flex;justify-content:space-between;padding:.4rem 0;border-bottom:1px solid var(--line)}
+.pr-slot dd{margin:0;font-weight:600}
+.pr-kit{margin:1rem 0 0;border-block:1px solid #cfc6b9;padding:.1rem 0}
+.pr-kit summary{list-style:none;cursor:pointer;padding:.75rem 0;font-weight:650;color:#715030;font-size:.97rem}
+.pr-kit summary::-webkit-details-marker{display:none}
+.pr-kit summary:after{content:'+';font-size:1.35rem;line-height:1}
+.pr-kit[open] summary:after{content:'−'}
+.pr-kit figure{margin:0 0 .6rem;background:white;padding:.6rem .5rem .75rem;border-radius:4px}
+.pr-kit figcaption{font-size:.875rem;color:var(--muted);text-align:center;line-height:1.45}
+.pr-kit[open] svg{transform:none;max-width:450px;margin:auto}
+.pr-kit li{margin:.32rem 0;font-size:.92rem}
+.pr-kit ul{padding-left:1.25rem;margin:.9rem 0}
+.pr-above{background:#fff;padding:1.3rem}
+.pr-above h3{margin-bottom:.7rem}
+.pr-above p{max-width:48rem}
+.pr-above .btn{margin-top:1rem}
+.pr-enlarge:focus-visible{outline:2px solid var(--caramel)}
+.pr-image-label{font-size:.875rem;line-height:1.5;color:var(--muted);margin-top:.5rem}
+.pr-source-dialog{width:min(1150px,97vw);height:92dvh;padding:3.7rem 1rem 1rem;background:white}
+.pr-source-dialog[open]{display:flex;flex-direction:column}
+.pr-source-dialog .pr-zoom-wrap{overflow:auto;min-height:0;flex:1;display:grid;place-items:center}
+.pr-source-dialog img{object-fit:contain;width:100%;max-width:none;height:100%;min-height:0}
+.pr-source-dialog .pr-zoom-wrap.large{display:block}
+.pr-source-dialog .large img{width:180%;height:auto;max-width:none}
+.pr-source-dialog .pr-zoom-toggle{position:absolute;left:1rem;top:.65rem;min-height:42px;color:#664225;font-weight:600}
+.pr-source-dialog .pr-caption{font-size:.95rem;text-align:center;padding-top:.4rem}
+.bi-link{display:flex;gap:.6rem;min-height:44px;font-size:1rem;font-weight:700;color:#fff;margin-top:.7rem;text-shadow:0 1px 6px #241608}
+.bi-link span{border-bottom:1px solid #ffffff98}
+.bi-link svg,.pr-lead svg{width:1.02rem;height:1.02rem}
+.pr-view-sketch .ap-drawing svg{max-height:500px}
+@media(max-width:1180px){.pr-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:990px){.pr-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.pr-nav{width:100%}.pr-nav select{flex:1;max-width:none}}
+@media(max-width:800px){
+ .hero-copy:has(.bi-link){padding-top:clamp(6.75rem,18svh,12rem);padding-bottom:1.25rem}
+ .bi-link{font-size:.94rem;margin-top:.5rem}
+ #nrg-projects{margin-top:1rem}
+ .pr-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:.36rem}
+ .pr-grid button{min-height:64px;padding:.52rem .25rem}
+ .pr-grid button strong{font-size:.91rem}
+ .pr-grid button span{font-size:.8rem}
+ .pr-filters label{max-width:none;flex-basis:100%}
+ .pr-filters span{display:none}
+ .pr-lead button,#nrg-plan .ap-copy{font-size:.88rem}
+ .pr-rooms button{min-width:39px;min-height:41px;padding:.35rem .52rem}
+ .pr-rooms span{flex-basis:100%;font-size:.9rem}
+ .pr-rooms{gap:.32rem}
+ .pr-choice{margin-top:.6rem}
+ #nrg-plan.ap-line{margin:.8rem 0 1rem;padding-top:.18rem}
+ #nrg-plan .pr-lead{margin-bottom:.45rem;gap:.2rem}
+ .pr-id{gap:.35rem .68rem}
+ .pr-id h3{font-size:2rem;flex-basis:100%}
+ .pr-zone .ap-stage{min-height:200px;padding:.75rem 0}
+ .pr-zone .pr-frame img{max-height:420px}
+ .pr-grid button span{font-size:.815rem}
+ .pr-frame .ap-pin{height:27px}
+ .pr-source-dialog{padding-inline:.4rem}
+ .pr-filters{margin-bottom:.7rem}
+ .pr-more{padding-top:.4rem;gap:.5rem}
+ .pr-lead svg{display:none}
+ .pr-kit summary{font-size:.93rem}
+}
+@media(max-width:365px){.pr-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.pr-rooms button{min-width:35px}.pr-lead button,#nrg-plan .ap-copy{font-size:.81rem}.ap-copy svg{display:none}}
+`;
+const make=(tag,cl='',text='')=>{const a=document.createElement(tag);if(cl)a.className=cl;if(text)a.textContent=text;return a};
+function action(text,fn,cl=''){const b=make('button',cl,text);b.type='button';b.onclick=fn;return b}
+function link(text,url){const a=make('a','',text);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a}
+const stamp='<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="6" height="6" rx="1"/><rect x="12" y="2" width="6" height="6" rx="1"/><rect x="2" y="12" width="6" height="6" rx="1"/><rect x="12" y="12" width="6" height="6" rx="1"/></svg>';
+export function bindNrg({$,local:L,choose,ask,label,goToSection,showDialog,icons,selectRoom}){
+ const line=$('.ap-line'),content=$('.ap-interior'),below=$('.ap-below'),devs=$('.ap-devs');
+ line.id='nrg-plan'; const box=make('div');box.id='nrg-projects';devs.before(make('style','',css),box);box.append(devs);
+ const filters=make('div','pr-filters'),searchBox=make('label'),search=make('input'),grid=make('div','pr-grid'),sub=make('div','pr-more'),total=make('span');
+ search.type='search';search.autocomplete='off';searchBox.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>';searchBox.append(search);filters.append(searchBox,total);devs.after(filters,grid,sub);filters.style.marginTop='1rem';
+ const id=make('div','pr-id'),top=make('div','pr-lead'),ctrl=make('div','pr-choice'),rooms=make('div','pr-rooms'),nav=make('div','pr-nav'),linehint=make('div','pr-line');
+ const back=action('',()=>goToSection('#nrg-projects',true));back.innerHTML=stamp+'<span></span>';top.append(back,$('.ap-copy'));line.replaceChildren(top,id,ctrl,linehint);ctrl.append(rooms,nav);
+ const select=make('select'),skip=(delta)=>{let idx=(select.selectedIndex+select.length+delta)%select.length;select.selectedIndex=idx;select.onchange()};
+ const prev=action('',()=>skip(-1)),next=action('',()=>skip(1));prev.innerHTML='<svg aria-hidden="true"><use href="#prev"/></svg>';next.innerHTML='<svg aria-hidden="true"><use href="#next"/></svg>';nav.append(prev,select,next);
+ const shortcut=action('',()=>goToSection('#nrg-projects',true),'bi-link');shortcut.innerHTML=stamp+'<span></span>';$('.hero-copy').append(shortcut);
+ const credit=make('div','pr-credit'),empty=make('section','pr-above'),example=make('div','pr-image-label'),kit=make('details','pr-kit');
+ $('.ap-help').after(credit);line.after(empty);$('.ap-image').after(example);$('.ap-details p').after(kit);
+ const dialog=make('dialog','pr-source-dialog'),close=make('button','circle dismiss'),zoom=make('button','pr-zoom-toggle'),wrap=make('div','pr-zoom-wrap'),big=make('img'),caption=make('div','pr-caption');
+ close.type='button';close.dataset.close='';close.dataset.aria='close';close.innerHTML='<svg aria-hidden="true"><use href="#close"/></svg>';
+ dialog.append(close,zoom,wrap,caption);wrap.append(big);below.after(dialog);big.referrerPolicy='no-referrer';
+ function zoomed(on){wrap.classList.toggle('large',on);zoom.textContent=on?L(['Asl holat','Вписать']):L(['Kattalaştiriş','Увеличить']);zoom.setAttribute('aria-pressed',String(on))}
+ zoom.onclick=()=>zoomed(!wrap.classList.contains('large'));big.onclick=zoom.onclick;
+ let current,filter='*',visibleOnly=false, expanded=false;
+ const has=p=>p.list.some(f=>!f.empty&&!f.external);
+ const count=p=>p.list.filter(f=>!f.empty&&!f.external).length;
+ const numbers=n=>L([n+' ta çizma',n+' '+(n%10===1&&n%100!==11?'планировка':n%10>1&&n%10<5&&(n%100<11||n%100>14)?'планировки':'планировок')]);
+ const fmtRooms=r=>r?L([r+' xonali',r+'-комн.']):L(['Maydon böyiça','По площади']);
+ const own=()=>L(['Öz çizmangiz','Свой план']);
+ const homeName=p=>p.name;
+ function renderGrid(){
+  const query=matchKey(search.value),all=projects.filter(p=>p.developer===current.developer);
+  const shown=query?projects.filter(p=>matchKey([p.name,p.developer,...p.district].join(' ')).includes(query)):all;
+  const first=innerWidth<801?9:18,active=shown.indexOf(current.group);
+  let items=expanded||query?shown:shown.slice(0,first);
+  if(active>=first&&!expanded&&!query)items[items.length-1]=current.group;
+  const heading=query?L(['Qidiruv natijasi','Результаты поиска']):current.developer==='NRG-BI'?'BI Group':current.developer;
+  const brief=heading+' · '+shown.length+L([' ta majmua',' ЖК']);
+  $('.ap-count').textContent=brief;total.textContent=numbers(shown.reduce((a,p)=>a+count(p),0));
+  grid.setAttribute('role','group');grid.setAttribute('aria-label',brief);
+  grid.replaceChildren(...items.map(p=>{
+   const b=action('',()=>{search.value='';filter='*';visibleOnly=false;choose(p.selected);goToSection('#nrg-plan',true)});
+   const hint=p.region!=='city'?L(p.district).split(' · ').pop():has(p)?numbers(count(p)):p.list[0].empty?own():L(['Maydon böyiça','По площади']);
+   b.append(make('strong','',homeName(p)),make('span','',hint));
+   b.setAttribute('aria-pressed',String(p===current.group));b.title=p.name+' · '+L(p.district);b.setAttribute('aria-label',p.name+' · '+hint+(query?' · '+p.developer:''));return b;
+  }));
+  sub.replaceChildren();sub.hidden=false;
+  if(query){sub.append(make('span','pr-count',!shown.length?L(['Majmua topilmadi','Комплекс не найден']):brief),action(L(['Tozalaş','Сбросить']),()=>{search.value='';renderGrid();search.focus()}))}
+  else if(shown.length>first){
+   sub.append(action(expanded?L(['Kamroq körsatiş','Свернуть']):L(['Barça majmualar','Показать все ЖК'])+' ('+shown.length+')',()=>{expanded=!expanded;renderGrid();if(!expanded)goToSection('#nrg-projects',true)}),make('span','pr-count',L(['Tanlangan majmua','Выбран ЖК'])+' · '+current.project));
+  }else sub.hidden=true;
  }
+ search.oninput=renderGrid;
  function refresh(f){
-   const isBi=f.developer==='NRG-BI';
-   const heading=local(['BI Group · '+count+' ta majmua','BI Group · '+count+' ЖК']);
-   shortcut.querySelector('span').textContent=heading;
-   selector.setAttribute('aria-label',heading);
-   back.querySelector('span').textContent=local(['Majmualar','Все ЖК']);
-   line.classList.toggle('bi-mode',isBi);
-   selector.hidden=back.hidden=!isBi;
-   if(isBi){
-     $('.ap-count').textContent=heading;
-     for(const [name,variants] of groups){
-       const p=variants[0];
-       const btn=projectButtons.get(name);
-       const checked=f.project===name;
-       btn.setAttribute('aria-pressed',String(checked));
-       if(checked)btn.dataset.activePlan=f.id;
-       const hint=variants.length>1 ? local([variants.length+' ta chizma',variants.length+' планировки'])
-         : p.part ? local(p.id==='qorasuv'?['Oshxona','Кухня']:['Mebel g‘oyalari','Идеи мебели'])
-         : p.area ? p.area+local([' m²',' м²'])
-         : p.city ? local(p.city)
-         : local(['O‘z chizmangiz','Ваш план']);
-       btn.querySelector('span').textContent=hint;
-       btn.setAttribute('aria-label',name+' · '+hint);
-       btn.title=name+' · '+hint;
-     }
-   }else{
-     $('.ap-count').textContent=local(['5 ta quruvchi · '+total+' ta chizma','5 застройщиков · '+total+' планировок']);
-   }
-   detail.hidden=!f.extra;
-   $('.ap-interior').hidden=!!f.extra;
-   $('.ap-below').hidden=!!f.extra;
-   detail.replaceChildren();
-   if(!f.extra)return;
-   detail.classList.toggle('no-plan',!f.svg);
-   if(f.svg){
-     const fig=element(detail,'figure','nrg-map');
-     const canvas=element(fig,'div');
-     canvas.setAttribute('role','img');
-     canvas.setAttribute('aria-label',f.project+' · '+local(f.notes));
-     // Reviewed local vector drawings only. No HTML from fields or URLs.
-     canvas.innerHTML=f.svg;
-     const legend=element(fig,'figcaption','nrg-legend');
-     element(legend,'span','nrg-hint',local(['Narxini so‘rash uchun xonani tanlang','Выберите комнату для расчёта мебели']));
-     const zones=local([['Oshxona','Mehmonxona','Yotoqxona','Dahliz'],['Кухня','Гостиная','Спальня','Прихожая']]);
-     const room=[0,3,1,2];
-     zones.forEach((name,i)=>{
-       if(!Array.from(canvas.querySelectorAll('text')).some(n=>n.textContent.trim()===String(i+1)))return;
-       const openZone=()=>ask(f,room[i]);
-       canvas.querySelectorAll('text').forEach(mark=>{
-         if(mark.textContent.trim()!==String(i+1))return;
-         const dot=mark.previousElementSibling;
-         const targets=dot?.localName==='circle'?[mark,dot]:[mark];
-         targets.forEach(part=>{part.style.cursor='pointer';part.onclick=openZone});
-       });
-       const b=action(legend,'',openZone);
-       element(b,'b','',String(i+1));element(b,'span','',name);
-       b.setAttribute('aria-label',name+' · '+local(['Narxni so‘rash','Узнать стоимость']));
-     });
-   }
-   const copy=element(detail,'div','nrg-copy');
-   element(copy,'div','eyebrow',f.part?local(f.id==='qorasuv'?['Oshxona · 12,51 m²','Кухня · 12,51 м²']:['Mebel g‘oyalari','Идеи мебели']):f.area?label(f):local(['O‘z chizmangiz bo‘yicha','По вашему плану']));
-   element(copy,'h3','',f.project+(f.city?' · '+local(f.city):''));
-   if(f.svg){
-     element(copy,'p','',local(f.notes));
-     element(copy,'p','nrg-caution',local(['GIOMETRIE mebel joylashuvi namunasi. Devorlar va eshiklar shartli ko‘rsatilgan. Loyihani sizning chizmangiz va joyidagi o‘lchovlarga moslaymiz.','Эскиз расстановки мебели от GIOMETRIE. Стены и проёмы показаны условно. Адаптируем проект по вашему плану и замерам на месте.']));
-     link(copy,f.part?local(['Manba','Источник']):local(['Chizma manbasi','Источник планировки']),f.url);
-   }else{
-     element(copy,'p','',local(['Xonadoningiz chizmasini yoki o‘lchovli suratini Telegram orqali yuboring. Oshxona, shkaflar va boshqa mebellar joylashuvini sizga moslab ishlab chiqamiz.','Пришлите в Telegram план квартиры или фото с размерами. Предложим расстановку кухни, шкафов и другой мебели под вашу планировку.']));
-     if(f.book)link(copy,local(['Majmua bukleti','Буклет комплекса']),f.book);
-   }
-   if(f.unit)link(copy,local(['NRG-BI · 356,88 m² rejasi','NRG-BI · план 356,88 м²']),f.unit);
-   if(f.book&&f.svg)link(copy,local(['Majmua bukleti','Буклет комплекса']),f.book);
-   if(f.city)element(copy,'p','nrg-caution',local(['Andijonga yetkazib berish va o‘rnatish imkoniyatini buyurtmadan oldin aniqlaymiz.','Возможность доставки и сборки в Андижане уточним до заказа.']));
-   if(f.page)link(copy,local(['NRG-BI sayti','Сайт NRG-BI']),f.page);
-   const btn=action(copy,local(['Mebel narxini so‘rash','Рассчитать мебель']),()=>ask(f,f.id==='qorasuv'?0:'all'));
-   btn.className='btn dark';
+  if(current?.group!==f.group){filter='*';visibleOnly=false;search.value='';if(current?.developer!==f.developer)expanded=false}
+  current=f;const p=f.group;p.selected=f;
+  search.placeholder=L(['Majmua yoki tuman nomi','Название ЖК или района']);search.setAttribute('aria-label',search.placeholder);
+  shortcut.lastChild.textContent=L(['5 ta quruvçi · ','5 застройщиков · '])+projects.length+L([' ta majmua',' ЖК']);
+  back.lastChild.textContent=L(['Majmualar','Все ЖК']);renderGrid();
+  id.replaceChildren(make('h3','',p.name),make('span','pr-location',L(p.district)),link(L(['Majmua haqida','О комплексе']),p.url));
+  empty.hidden=!f.empty;content.hidden=below.hidden=!!f.empty;ctrl.hidden=linehint.hidden=!!f.empty;
+  const custom=!!(f.catalog||f.sketch);
+  content.classList.toggle('pr-zone',!!f.catalog);content.classList.toggle('pr-view-sketch',!!f.sketch);credit.replaceChildren();example.hidden=kit.hidden=!custom;
+  example.textContent=L(['GIOMETRIE · Uslub namunasi','GIOMETRIE · Пример оформления']);
+  if(f.empty){
+    const b=action(L(['Çizmani yuboriş','Отправить свой план']),()=>ask(f,'all'),'btn dark');
+    empty.replaceChildren(make('h3','',own()),make('p','',L(['Bu majmua uçun tasdiqlangan xonadon rejasi hozirça yöq. Telegram orqali çizma yoki ölçamli surat yuboring.','Для этого комплекса пока нет подтверждённой планировки. Пришлите чертёж или фото с размерами в Telegram.'])),b);return;
+  }
+  empty.replaceChildren();
+  const list=p.list,all=[...list].sort((a,b)=>quantity(a)-quantity(b));
+  if(filter!=='*'&&f.rooms!==filter)filter='*';
+  if(f.external)visibleOnly=false;
+  const base=visibleOnly?all.filter(x=>!x.external):all;
+  const choices=base.filter(x=>filter==='*'||x.rooms===filter);
+  const counts=[...new Set(base.map(x=>x.rooms))].sort((a,b)=>(a||99)-(b||99));
+  rooms.replaceChildren(make('span','',L(['Xonalar','Комнаты'])));
+  for(const num of ['*',...counts]){
+   const b=action(num==='*'?L(['Barçasi','Все']):num?String(num):L(['Noma’lum','Без данных']),()=>{
+     filter=num;const group=base.filter(x=>filter==='*'||x.rooms===filter);
+     choose(group.includes(f)?f:group.find(x=>!x.external)||group[0]);
+   });
+   b.setAttribute('aria-pressed',String(num===filter));b.setAttribute('aria-label',num==='*'?L(['Barça xonalar','Все комнаты']):fmtRooms(num));rooms.append(b);
+  }
+  rooms.hidden=counts.length<2;
+  prev.setAttribute('aria-label',L(['Oldingi xonadon','Предыдущая квартира']));next.setAttribute('aria-label',L(['Keyingi xonadon','Следующая квартира']));
+  prev.disabled=next.disabled=choices.length<2;
+  select.setAttribute('aria-label',L(['Maydon va xonalar','Площадь и комнаты']));
+  select.replaceChildren(...choices.map(x=>new Option(x.area+L([' m²',' м²'])+(x.variant||'')+' · '+(x.studio?L(['Studiya','Студия']):fmtRooms(x.rooms))+(x.external?L([' · Manba',' · Источник']):''),x.id)));
+  select.value=f.id;select.onchange=()=>choose(choices[select.selectedIndex]);
+  linehint.replaceChildren(make('span','',L(['Variant ','Вариант '])+(select.selectedIndex+1)+' / '+choices.length+' · '+numbers(count(p))));
+  if(count(p)&&list.some(x=>x.external))linehint.append(action(visibleOnly?L(['Barça variantlar','Все варианты']):L(['Faqat çizmalar','Только с планом']),()=>{visibleOnly=!visibleOnly;filter='*';choose(visibleOnly&&f.external?list.find(x=>!x.external):f)}));
+  if(custom)linehint.append(action(L(['Mebel tarkibi','Состав мебели']),()=>{kit.open=true;goToSection('#pr-kit',true)}));
+  if(f.dims?.read&&f.dims.open&&f.dims.l) f.sizes[3]=String(f.dims.l).replace('.',',');
  }
- return refresh;
+ function draw(f){
+  const canvas=$('.ap-drawing'),help=$('.ap-help'),source=$('.ap-name a');
+  help.textContent=L(['Mebelni köriş uçun xonani tanlang.','Выберите зону, чтобы посмотреть мебель.']);
+  canvas.replaceChildren();canvas.style.removeProperty('--ar');
+  const text=f.project+' · '+label(f);
+  if(f.sketch){
+   canvas.innerHTML=f.svg;
+   const svg=$('svg',canvas),bb=svg.viewBox.baseVal;canvas.style.setProperty('--ar',bb.width/bb.height);
+   const legend=[0,3,1,2];
+   svg.querySelectorAll('text').forEach(t=>{
+    const i=legend[Number(t.textContent)-1];if(i===undefined)return;
+    for(const m of [t,t.previousElementSibling].filter(Boolean)){m.style.cursor='pointer';m.onclick=()=>selectRoom(i,true)}
+   });
+   help.textContent=L(f.notes);return;
+  }
+  source.textContent=L(['Manba','Источник']);
+  const foot=[];
+  if(f.diff)foot.push(L(['Çizmada 23 m², saytdagi kartada 28,1 m². Maydonni aniqlashtiramiz.','На плане 23 м², в карточке 28,1 м². Площадь требует уточнения.']));
+  if(f.project==='Mufarrah')foot.push(L(['Nilufar Pulatova · 2019 yilgi interyer loyihasi.','Интерьерный проект Нилуфар Пулатовой, 2019 г.']));
+  if(f.project==='Highland')foot.push(L(['Qavat rejasi','План этажа']));
+  
+  if(f.euro)foot.push(L(['Yevro reja','Европланировка']));
+  credit.textContent=foot.join(' · ');
+  function instead(){
+   if(current!==f)return;
+   const slot=make('div','pr-slot');
+   slot.append(make('h3','',f.area+L([' m²',' м²'])),make('p','',L(['Bu variant uçun saytda alohida çizma yöq. Mebel taklifi e’lon qilingan maydonga asoslangan.','Для этого варианта нет отдельного чертежа на сайте. Мебель подобрана по опубликованной площади.'])));
+   const dl=make('dl');
+   for(const [i,name]of [['k',['Oşxona','Кухня']],['b',['Yotoqxona','Спальня']],['h',['Dahliz','Прихожая']],['l',['Mehmonxona','Гостиная']]]){
+    if(!f.dims?.[i])continue;const row=make('div');row.append(make('dt','',L(i==='l'&&f.dims.open?['Oşxona-mehmonxona','Кухня-гостиная']:name)),make('dd','',String(f.dims[i]).replace('.',',')+L([' m²',' м²'])));dl.append(row);
+   }
+   if(dl.childNodes.length)slot.append(dl);
+   slot.append(link(L(['Manbani oçiş','Смотреть источник']),f.source));canvas.replaceChildren(slot);
+  }
+  if(f.external){instead();return}
+  const frame=make('div','pr-frame'),img=make('img'),open=action('',()=>{zoomed(false);big.src=img.src;big.alt=caption.textContent=text;dialog.setAttribute('aria-label',text);showDialog(dialog)},'pr-enlarge');
+  open.setAttribute('aria-label',L(['Çizmani kattalaştiriş','Увеличить план'])+' · '+text);img.alt=text;img.referrerPolicy='no-referrer';img.decoding='async';open.append(img);frame.append(open);canvas.append(frame);
+  let retried=false;
+  img.onerror=()=>{if(f.altImage&&!retried){retried=true;img.src=f.altImage}else instead()};
+  img.onload=()=>{
+   if(current!==f)return;
+   frame.style.width='min(100%, '+(img.naturalWidth/img.naturalHeight*510)+'px)';
+   img.style.width='100%';img.style.height='auto';img.style.maxHeight='none';
+   for(const [idx,pt] of (f.pins||[]).entries()){
+     if(!pt)continue;
+     if(f.pins.slice(0,idx).some(q=>q&&Math.hypot((q[0]-pt[0])*frame.clientWidth/100,(q[1]-pt[1])*frame.clientHeight/100)<34))continue;
+     const b=action('',()=>selectRoom(idx,true),'ap-pin');b.dataset.pin=idx;b.innerHTML=icons[idx];b.style.left=pt[0]+'%';b.style.top=pt[1]+'%';
+     const tab=$('[data-zone="'+idx+'"]');b.setAttribute('aria-pressed',tab.getAttribute('aria-pressed'));b.setAttribute('aria-label',text+' · '+tab.textContent);frame.append(b);
+   }
+   help.textContent=L(['Çizmani kattalaştiriş uçun rasmni bosing.','Нажмите на план, чтобы увеличить.']);
+  };
+  if(f.draw)import('./gh-drawings.js').then(m=>{if(current===f&&m.default[f.draw])img.src=m.default[f.draw];else instead()}).catch(instead);
+  else img.src=f.image;
+ }
+ kit.id='pr-kit';
+ function updateKit(f,zone,name){
+   if(!f.span)return;
+   const units=L(['mm','мм']),parts=f.span[zone],head=make('summary','',L(['Mebel eskizi va tarkibi','Эскиз и состав мебели']));
+   const fig=make('figure');fig.innerHTML=elevation(parts,zone,f.sofa,units);
+   fig.append(make('figcaption','',name(zone)+' · '+L(['Namunaviy en','Примерная ширина'])+' '+parts.reduce((s,v)=>s+v,0)+' '+units));
+   const ul=make('ul');
+   f.span.forEach((mods,i)=>{const li=make('li');li.append(make('strong','',name(i)+' · '),document.createTextNode(mods.join(' + ')+' '+units));ul.append(li)});
+   kit.replaceChildren(head,fig,ul,make('p','',L(['Modullar eni taxminiy. Devorlar, eşiklar va texnika joyini ölçab, yakuniy çizmani kelişamiz.','Размеры модулей ориентировочные. После замера стен, проёмов и техники согласуем итоговый чертёж.'])));
+ }
+ return {refresh,draw,updateKit};
 }
