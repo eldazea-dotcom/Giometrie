@@ -52,13 +52,17 @@ const heroRooms={zamon:3,four:0,family:1,sohil:3,regnum:0,ramazon:1,boulevard:3}
 export function createApartments({$, $$, local, t, showDialog, goToSection, signal, selectedDecor, catalogMode=false, updateLinks}) {
  const params = new URLSearchParams(location.search);
  if(location.hash==='#nrg-projects')params.delete('flat');
- const locate=id=>homes.find(a=>a.id===id)||homes.find(a=>'project-'+a.group.code===id)?.group.selected;
+ const legacy=new Map(Object.entries({"t-p636":"project-amir-temur","t-p637":"project-amir-temur","t-p638":"project-amir-temur","t-p924":"project-amir-temur","a-central-100":"mb-central-99-3"}));
+ const locate=value=>{
+   const id=legacy.get(value)||value;
+   return homes.find(a=>a.id===id)||homes.find(a=>'project-'+a.group.code===id)?.group.selected;
+ };
  const resolve=id=>locate(id)||flats[0];
  const knownHome=locate(params.get('flat'));
  let flat=knownHome||flats[0];
  let room=/^[0-4]$/.test(params.get('zone'))?Number(params.get('zone')):0;
  const unit=()=>local(['m²','м²']);
- const label=f=>(f.studio&&f.rooms===1?local(['Studiya · ','Студия · ']):f.rooms?f.rooms+local([' xonali','-комн.'])+' · ':'')+f.area+' '+unit()+(f.variant||'');
+ const label=f=>(f.studio&&f.rooms===1?local(['Studiya · ','Студия · ']):f.rooms?f.rooms+local([' xonali','-комн.'])+' · ':'')+(f.unmeasured?local(['Maydon körsatilmagan','Площадь не указана']):f.area+' '+unit())+(f.variant||'');
  const project=f=>f.project+(f.city?' · '+local(f.city):'');
  const title=f=>project(f)+(f.area?' · '+label(f):'');
  const name=(i,f=flat)=>i===1&&f.catalog&&f.rooms===1?local(['Uyqu joyi','Зона сна']):i===1&&f.id==='nigorxonim'?local(['Divan','Диван']):local(roomNames[i]);
@@ -133,7 +137,7 @@ export function createApartments({$, $$, local, t, showDialog, goToSection, sign
    zoneOptions(f);
    const notice=local(['GIOMETRIE mebel joylashuvi namunasi. Tasvirlar dizayn g‘oyasini ko‘rsatadi. Aniq o‘lchamlarni joyida tekshiramiz.','Вариант расстановки мебели от GIOMETRIE. Интерьеры иллюстрируют идею. Точные размеры уточним на замере.']);
    const cityNote=f.city?local([' Andijonga yetkazish va o‘rnatish imkoniyatini oldindan kelishamiz.',' Доставку и сборку в Андижане согласуем отдельно.']):'';
-   setText('.ap-below p',f.catalog||f.sketch?local(['Mebel taklifi xonadon maydoni va mavjud ma’lumotlarga asoslangan. Rasmlar uslubni körsatadi. Aniq ölçamlar joyida tekşiriladi.','Предложение основано на площади и доступных данных о квартире. Интерьеры показывают стиль мебели. Окончательные размеры определим на замере.']):f.details?notice+cityNote:t('apConcept'));
+   setText('.ap-below p',f.suite?local(['GIOMETRIE mebel taklifi. Rasmlar uslubni körsatadi. Buyurtmadan oldin xonani joyida ölçab, modullar enini aniqlaymiz.','Предложение GIOMETRIE. Фотографии показывают стиль мебели. Перед заказом проверим размеры модулей на месте.']):f.catalog||f.sketch?local(['Mebel taklifi xonadon maydoni va mavjud ma’lumotlarga asoslangan. Rasmlar uslubni körsatadi. Aniq ölçamlar joyida tekşiriladi.','Предложение основано на площади и доступных данных о квартире. Интерьеры показывают стиль мебели. Окончательные размеры определим на замере.']):f.details?notice+cityNote:t('apConcept'));
    setText('.ap-name strong',project(f)+' · '+(f.catalog?label(f):f.area+' '+unit()));
    planInfo(f);
    if(f.catalog||f.sketch){directory.draw(f);selectRoom(room,false,update);return}
