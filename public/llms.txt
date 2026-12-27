@@ -1,11 +1,20 @@
-# Giometrie
+# GIOMETRIE
 
-> Giometrie — premium mebel va interyer yeçimlari. Divanlar, stollar, kreslolar va töliq xona dizayni. Zamonaviy, minimalist, sifatli.
+> GIOMETRIE Toşkentdagi beşta quruvçi kompaniyaning xonadon çizmalari asosida mebelni loyihalaydi, tayyorlaydi va örnatadi. Dizayn namunalari GIOMETRIE tomonidan mustaqil işlab çiqilgan. Aniq ölçamlar joyida tekşiriladi.
 
-## Pages
+## Xonadonlar
 
-- [Boş sahifa](/): Giometrie brendi va tanlangan mahsulotlar.
-- [Katalog](/catalog): Barça mebel va interyer mahsulotlari.
-- [Biz haqimizda](/about): Kompaniya, qadriyatlar va jamoa.
-- [Aloqa](/contact): Filiallar, manzillar va aloqa maʼlumotlari.
-- [Savol-javob](/faq): Buyurtma, yetkazib beriş, kafolat va tölov böyiça savollar.
+Har bir çizmadagi belgilar orqali oşxona, yotoqxona, dahliz, TV zona va şkaflar uçun mebelni köriş mumkin.
+
+- [NRG-BI · Zamon · 64,40 m²](https://www.giometrie.uz/?flat=zamon#apartments)
+- [NRG-BI · 4U Tashkent · 49,78 m²](https://www.giometrie.uz/?flat=four#apartments)
+- [NRG-BI · 4U Tashkent · 70,55 m²](https://www.giometrie.uz/?flat=family#apartments)
+- [Golden House · Assalom Sohil · 49,16 m²](https://www.giometrie.uz/?flat=sohil#apartments)
+- [Murad Buildings · Regnum Plaza · 59,34 m²](https://www.giometrie.uz/?flat=regnum#apartments)
+- [Xon Saroy · Ramazon Residence · 51,4 m²](https://www.giometrie.uz/?flat=ramazon#apartments)
+- [Dream City · Boulevard · 69 m²](https://www.giometrie.uz/?flat=boulevard#apartments)
+
+## Ranglar va narx
+
+- [Ranglar katalogi](https://www.giometrie.uz/#materials) — 113 ta dekor, qidiruv va PDF.
+- [Aloqa](https://www.giometrie.uz/#contact) — tanlangan xona yoki butun xonadon mebeli narxini söraş.
