@@ -2,13 +2,21 @@ import { apartmentCopy, createApartments } from './apartments.js';
 import { finishes } from './studio-collections.js';
 
 // All markup is a bundled, static template. User input is only used as text or encoded form values.
-export function mountStudio(scope, initialLanguage, syncLanguage) {
+export function mountStudio(scope, initialLanguage, syncLanguage, catalogMode=false) {
 const lifecycle = new AbortController();
 const { signal } = lifecycle;
 
 const $ = (selector, root=scope) => root.querySelector(selector);
 const $$ = (selector, root=scope) => Array.from(root.querySelectorAll(selector));
 const icon = key => '<svg aria-hidden="true"><use href="#'+key+'"/></svg>';
+// Only mount the active view. Inactive images and controls stay out of the document.
+for(const view of $$('template[data-view]')){
+ if(view.dataset.view===(catalogMode?'catalog':'home'))view.replaceWith(view.content);
+ else view.remove();
+}
+const mast=$('#top');
+mast.className=catalogMode?'palette-head':'hero';
+if(!catalogMode)mast.setAttribute('aria-labelledby','main-title');
 const copy = {
  ...apartmentCopy,
  navContact:['Aloqa','Контакты'],
@@ -21,6 +29,7 @@ const copy = {
  copied:['Nusxa olindi','Скопировано'],hello:['Assalomu alaykum, GIOMETRIE!','Здравствуйте, GIOMETRIE!'],
  send:['Telegramni oçiş','Открыть Telegram'],terms:['Şartnoma · PDF','Договор · PDF'],
  samples:['Ranglar katalogi','Каталог цветов'],
+ paletteTitle:['Ranglar katalogi — GIOMETRIE','Каталог цветов — GIOMETRIE'],
  apBack:['Xonadonlarga qaytiş','К планировкам'],
  apCount:['5 ta quruvçi · 7 ta çizma','5 застройщиков · 7 планировок'],
  pdf:['113 ta dekor · PDF','113 декоров · PDF'],classes:['Dekor toifasi','Категория декора'],search:['Dekor nomi böyiça qidiriş','Поиск по названию декора'],
@@ -37,8 +46,28 @@ let language=(new URLSearchParams(location.search).get('lang')||initialLanguage 
 const local=pair=>pair[language==='uz'?0:1], t=key=>local(copy[key]);
 const mobile=matchMedia('(max-width:740px)');
 const htmlText=(selector,value)=>{$(selector).textContent=value};
-const apartments=createApartments({$, $$, local, t, showDialog, goToSection, signal, selectedDecor});
+// Cross-page links reflect the latest selection, even if opened in a new tab.
+const catalogLinks=$$('[data-catalog]');
+const homeLinks=catalogMode?$$('a[href="#apartments"]'):[];
+const logos=catalogMode?$$('a.brand'):[];
+function updateLinks(){
+ const url=new URL(location.href);
+ url.searchParams.set('lang',language);
+ if(catalogMode){
+  url.pathname='/';url.hash='apartments';
+  homeLinks.forEach(a=>a.href=url.href);
+  url.hash='';
+  logos.forEach(a=>a.href=url.href);
+  catalogLinks.forEach(a=>{a.href='#top';a.setAttribute('aria-current','page')});
+ }else{
+  url.pathname='/catalog';url.hash='';
+  catalogLinks.forEach(a=>a.href=url.href);
+ }
+}
+updateLinks();
+const apartments=createApartments({$, $$, local, t, showDialog, goToSection, signal, selectedDecor, catalogMode, updateLinks});
 function showSlide(delta){ apartments.advance(delta) }
+if(!catalogMode){
 $$('[data-slide]').forEach(b=>b.onclick=()=>showSlide(Number(b.dataset.slide)));
 let gesture;
 $('.hero').addEventListener('touchstart',e=>{gesture=e.touches.length===1&&!e.target.closest('button,a')?e.touches[0]:null},{passive:true});
@@ -48,12 +77,16 @@ $('.hero').addEventListener('touchend',e=>{
  if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.7) showSlide((dx<0?1:-1));
  gesture=null;
 },{passive:true});
+}
 function menu(on){$('header').classList.toggle('open',on);$('.hamb').setAttribute('aria-expanded',on);$('.hamb').innerHTML=icon(on?'close':'menu');$('.hamb').setAttribute('aria-label',t(on?'close':'menu'))}
 $('.hamb').onclick=e=>{
  const opening=!$('header').classList.contains('open');menu(opening);
  if(opening&&e.detail===0)$('nav a').focus({preventScroll:true});
 };
-scope.addEventListener('click',e=>{if(!e.target.closest('.hamb'))menu(false)});
+// The menu button replaces its own SVG when toggled. Keep the original click path.
+scope.addEventListener('click',e=>{
+ if($('header').classList.contains('open')&&!e.composedPath().includes($('.hamb')))menu(false);
+},{signal});
 scope.addEventListener('keydown',e=>{
  if($('dialog[open]'))return;
  if(e.key==='Escape'){if($('header').classList.contains('open'))$('.hamb').focus();menu(false)}
@@ -76,7 +109,12 @@ $$('a[href^="#"]').forEach(a=>a.onclick=e=>{
  if(location.hash!==hash)history.pushState(history.state,'',hash);
  goToSection(hash,true);
 });
-window.addEventListener('hashchange',()=>goToSection(location.hash||'#top',false),{signal});
+window.addEventListener('hashchange',()=>{
+ if(!catalogMode&&['#materials','#color-demo'].includes(location.hash)){
+   location.replace(catalogLinks[0].href);return;
+ }
+ goToSection(location.hash||'#top',false);
+},{signal});
 const tiers=['Ekonom','Premium','Platinum'];
 const pick=$('#material-pick'),search=$('#lookup');
 const decorName=s=>language==='uz'?s.uz:s.name;
@@ -108,6 +146,7 @@ function materialText(){
   pick.append(group);
  }
  pick.value=current;selectDecor();
+ if(!catalogMode)return;
  $('#classes').innerHTML=['all',...tiers].map(key=>'<button data-tier="'+key+'">'+(key==='all'?t('all'):key)+' <span>'+ (key==='all'?finishes.length:finishes.filter(s=>s.category===key).length)+'</span></button>').join('');
  drawFinishes();
 }
@@ -137,6 +176,7 @@ function pageTurn(delta){
  if($('.decks').getBoundingClientRect().top<0) $('.decks').scrollIntoView({block:'start'});
  $('#swatches button')?.focus({preventScroll:true});
 }
+if(catalogMode){
 $('#before').onclick=()=>pageTurn(-1);$('#after').onclick=()=>pageTurn(1);
 $('#classes').onclick=e=>{
  const btn=e.target.closest('[data-tier]');
@@ -144,6 +184,7 @@ $('#classes').onclick=e=>{
  tier=btn.dataset.tier;offset=0;drawFinishes();
 };
 search.oninput=()=>{offset=0;drawFinishes()};
+}
 function finishDetail(s){
  activeFinish=s;
  $('#sample-close').src='/studio/sample-'+s.file;
@@ -158,7 +199,7 @@ function selectedDecor(){
  const s=surfaceByFile.get(pick.value);
  return s ? t('finish')+' · '+nativeName(s)+' · '+s.brand+' · '+s.category : '';
 }
-$('#sample-ask').onclick=()=>{
+if(catalogMode)$('#sample-ask').onclick=()=>{
  $('#sample-details').close();
  pick.value=activeFinish.file;
  selectDecor();
@@ -174,27 +215,29 @@ $$('dialog').forEach(d=>{
  d.addEventListener('click',e=>{if(e.target===d){const b=d.getBoundingClientRect();if(e.clientX<b.left||e.clientY<b.top||e.clientX>b.right||e.clientY>b.bottom)d.close()}})
 });
 function render(){
- scope.host.lang=language;document.documentElement.lang=language;document.title=t('title');
+ scope.host.lang=language;document.documentElement.lang=language;document.title=t(catalogMode?'paletteTitle':'title');
  $$('[data-t]').forEach(n=>n.textContent=t(n.dataset.t));
  $$('[data-aria]').forEach(n=>n.setAttribute('aria-label',t(n.dataset.aria)));
  $$('[data-ph]').forEach(n=>n.placeholder=t(n.dataset.ph));
  $$('[data-language]').forEach(n=>n.setAttribute('aria-pressed',language===n.dataset.language));
  $('#terms-pdf').href='/studio/Giometrie-'+(language==='uz'?'Shartnoma':'Dogovor')+'.pdf';
- apartments.render(); materialText();
+ updateLinks();
+ if(!catalogMode)apartments.render();
+ materialText();
 }
 $$('[data-language]').forEach(btn=>btn.onclick=()=>{
  language=btn.dataset.language;syncLanguage(language);
  const url=new URL(location.href);url.searchParams.set('lang',language);history.replaceState(history.state,'',url);
  render();
 });
-const showBar=()=>{$('.mobile-bar').hidden=!mobile.matches||$('.hero').getBoundingClientRect().bottom>0||$('footer').getBoundingClientRect().top<window.innerHeight};
+const showBar=()=>{$('.mobile-bar').hidden=!mobile.matches||mast.getBoundingClientRect().bottom>0||$('footer').getBoundingClientRect().top<window.innerHeight};
 window.addEventListener('scroll',showBar,{passive:true,signal});window.addEventListener('resize',showBar,{signal});
 render();
 if(language!==initialLanguage)syncLanguage(language);
 if(location.hash)requestAnimationFrame(()=>requestAnimationFrame(()=>{
  if(signal.aborted)return;
  // Campaign links land directly on the requested flat. The general link shows the whole directory.
- const direct=location.hash==='#apartments'&&new URLSearchParams(location.search).has('flat')&&!$('#nrg-projects').hidden;
+ const direct=!catalogMode&&location.hash==='#apartments'&&new URLSearchParams(location.search).has('flat')&&!$('#nrg-projects').hidden;
  goToSection(direct?'#nrg-plan':location.hash,false);
 }));
 $$('[data-quote]').forEach(b=>b.onclick=()=>apartments.request());

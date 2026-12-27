@@ -835,3 +835,44 @@ section[tabindex="-1"]:focus,footer[tabindex="-1"]:focus{outline:none}
 }
 @media(max-width:410px){.hero .tools{gap:.5rem}.hero .phone{display:flex}}
 @media(max-width:350px){.hero .tools{gap:.25rem}}
+
+
+/* Colour catalogue has a compact masthead in place of the apartment hero. */
+.palette-head{background:#302921;color:#fffdfa;position:relative;z-index:4}
+.palette-head header{border:0;height:clamp(74px,6.15vw,94px)}
+.palette-head nav [aria-current="page"]{text-decoration:underline;text-underline-offset:.4em;text-decoration-color:#bc956a}
+#materials{padding-top:clamp(1.35rem,2.6vw,3.3rem);border:0}
+.palette-top,.palette-back{display:flex;align-items:center}
+.palette-top{gap:1rem;justify-content:space-between;flex-wrap:wrap}
+.palette-back{font-size:.92rem;gap:.32rem;color:#724722;font-weight:700;min-height:42px}
+.palette-back svg{width:1.08rem;height:1.08rem}
+.palette-back:hover{text-decoration:underline;text-underline-offset:.2em}
+#palette-title{font-size:clamp(3.32rem,5.2vw,6.5rem);margin:0;line-height:1.03;letter-spacing:-.04em}
+#materials .section-head{margin:.85rem 0 1rem}
+#materials .board-text{max-width:53em}
+#materials .decks{padding-bottom:.9rem;border-bottom:1px solid #dcd8d0}
+#materials .swatch img{border-radius:3px}
+#materials .swatch strong{margin-top:.65rem}
+#materials .swatch span{margin-top:.1rem}
+@media(max-width:740px){
+ .palette-head header{height:68px}
+ .palette-head .tools{gap:clamp(.45rem,2.5vw,1rem)}
+ #materials{padding-top:.9rem}
+ .palette-top{gap:.2rem}
+ .palette-top .eyebrow{font-size:.67rem;letter-spacing:.12em}
+ .palette-back{font-size:.84rem;gap:.18rem}
+ #palette-title{font-size:clamp(2.32rem,10.2vw,3.5rem)}
+ #materials .section-head{gap:.85rem;margin:.64rem 0 .9rem}
+ #materials .board-text{font-size:.94rem;line-height:1.6}
+ #materials .download{font-size:.88rem;min-height:42px;padding-inline:.8rem;gap:.5rem}
+ #materials .decks{gap:.72rem;padding-bottom:0;border:0;margin:1.1rem 0 1.3rem}
+ #materials #classes{gap:.3rem 1rem}
+ #materials #classes button{min-height:40px}
+ #materials #swatches{gap:1.4rem 1rem}
+}
+@media(max-width:440px){
+ #materials #classes{width:100%;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+ #materials #classes button{flex-direction:column;gap:2px;min-height:49px;font-size:clamp(.79rem,3.55vw,.94rem)}
+ #materials #classes span{font-size:.75rem}
+}
+@media(max-width:370px){.palette-top .eyebrow{font-size:.61rem}.palette-back{font-size:.8rem}}

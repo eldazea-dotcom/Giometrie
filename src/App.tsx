@@ -73,7 +73,8 @@ const RouteFallback = () => (
 function StudioRedirect() {
   const { pathname, search } = useLocation();
   const path = pathname.toLowerCase().replace(/\/+$/, "");
-  const anchor = path === "/materials" ? "#materials" :
+  if (path === "/materials") return <Navigate replace to={{ pathname: "/catalog", search }} />;
+  const anchor =
     ["/contact", "/about", "/faq"].includes(path) ? "#contact" : "#apartments";
   return <Navigate replace to={{ pathname: "/", search, hash: anchor }} />;
 }
@@ -82,7 +83,7 @@ function StudioRedirect() {
 // handler cannot see them and would reset a redirect to the top of the page.
 function RouteScroll() {
   const { pathname, hash } = useLocation();
-  return pathname === "/" && hash ? null : <ScrollToTop />;
+  return (pathname === "/" || pathname === "/catalog") && hash ? null : <ScrollToTop />;
 }
 
 const AdminEditorTools = () => {
@@ -96,6 +97,21 @@ const AdminEditorTools = () => {
     </Suspense>
   );
 };
+
+function StudioPage({ catalog = false }: { catalog?: boolean }) {
+  const { hash, search } = useLocation();
+  if (!catalog && (hash === "#materials" || hash === "#color-demo")) {
+    return <Navigate replace to={{ pathname: "/catalog", search }} />;
+  }
+  return (
+    <TelegramShell>
+      <>
+        <StudioHome catalog={catalog} />
+        <AdminEditorTools />
+      </>
+    </TelegramShell>
+  );
+}
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
@@ -223,15 +239,8 @@ const App = () => (
                           } />
                         </Route>
                       
-                      {/* The apartment studio owns all customer navigation. */}
-                      <Route path="/" element={
-                        <TelegramShell>
-                          <>
-                            <StudioHome />
-                            <AdminEditorTools />
-                          </>
-                        </TelegramShell>
-                      } />
+                      <Route path="/" element={<StudioPage />} />
+                      <Route path="/catalog" element={<StudioPage catalog />} />
                       <Route path="/thank-you" element={<TelegramShell><ThankYou /></TelegramShell>} />
                       <Route path="*" element={<StudioRedirect />} />
                       </Routes>
