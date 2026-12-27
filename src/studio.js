@@ -1,8 +1,8 @@
 import { apartmentCopy, createApartments } from './apartments.js';
-import { finishes, contractInfo, designs } from './studio-collections.js';
+import { finishes } from './studio-collections.js';
 
 // All markup is a bundled, static template. User input is only used as text or encoded form values.
-export function mountStudio(scope, initialLanguage, syncLanguage, totalItems) {
+export function mountStudio(scope, initialLanguage, syncLanguage) {
 const lifecycle = new AbortController();
 const { signal } = lifecycle;
 
@@ -10,39 +10,19 @@ const $ = (selector, root=scope) => root.querySelector(selector);
 const $$ = (selector, root=scope) => Array.from(root.querySelectorAll(selector));
 const icon = key => '<svg aria-hidden="true"><use href="#'+key+'"/></svg>';
 const copy = {
-  catalogLink:['Katalog','Каталог'], basket:['Savat','Корзина'],
-  catalogSearch:['Katalogdan qidiriş','Поиск по каталогу'],
-  factoryLink:['Fabrika haqida','О фабрике'],visitLink:['Manzil','Как нас найти'],faqLink:['Savol-javob','Вопросы и ответы'],
-  navWork:['Loyihalar','Проекты'],navMaterial:['Materiallar','Материалы'],navUs:['Biz haqimizda','О нас'],navContact:['Aloqa','Контакты'],
-  kicker:['Toşkent · Mebel fabrikasi','Ташкент · Мебельная фабрика'],
-  ask:['Narxni biliş','Узнать стоимость'],watch:['Videoni köriş','Смотреть видео'],ourfilm:['Yoritilgan javonli ofis','Кабинет с подсветкой'],
-  menu:['Menyu','Меню'],close:['Yopiş','Закрыть'],next:['Keyingi loyiha','Следующий проект'],previous:['Oldingi loyiha','Предыдущий проект'],
-  projects:['Tanlangan loyihalar','Наши проекты'],filter:['Mebel turi böyiça saralaş','Фильтр по типу мебели'],
-  all:['Barçasi','Все'],kitchen:['Oşxona','Кухня'],closet:['Şkaf','Шкаф'],sleep:['Yotoqxona','Спальня'],office:['Ofis','Офис'],other:['Boşqa','Другое'],
-  saved:['Saqlangan','Сохранённые'],save:['Saqlaş','Сохранить'],remove:['Saqlanganlardan olib taşlaş','Убрать из сохранённых'],
-  empty:['Yoqtirgan loyihangizni saqlaş uçun yurak belgisini bosing.','Нажмите на сердечко у понравившегося проекта, чтобы сохранить его здесь.'],
-  full:['Töliq katalogni oçiş','Открыть полный каталог'],see:['Batafsil','Подробнее'],real:['Tayyor iş','Готовая работа'],visual:['Vizualizatsiya','Визуализация'],
-  front:['Materiallar','Материалы'],choose:['Fasad rangini tanlang','Выберите цвет фасадов'],
-  chooseText:['Bir oşxonada uç xil rang qanday körinişini soliştiring.','Сравните три оттенка фасадов в одной и той же кухне.'],
-  colorQuote:['Şu rangda narxini söraş','Узнать цену в этом цвете'],pdf:['113 ta rang katalogi','Каталог из 113 оттенков'],
-  process:['Ölçovdan örnatişgaça','От замера до установки'],
-  company:['GIOMETRIE — Toşkentdagi mebel fabrikasi. Şkaf içidagi tokçalar balandligidan oşxonadagi texnika joyigaça har bir detalni siz bilan kelişamiz.','GIOMETRIE — мебельная фабрика в Ташкенте. Вместе с вами продумываем детали, от высоты полок в шкафу до расположения техники на кухне.'],
-  hardware:['Furnitura va materiallar','Фурнитура и материалы'],contact:['Loyihangizni muhokama qilamizmi?','Обсудим ваш проект?'],
-  city:['Toşkent, Çilonzor tumani','Ташкент, Чиланзарский район'],call:['Qönğiroq','Позвонить'],similar:['Şunday mebel narxini söraş','Рассчитать похожий проект'],
-  request:['Narxini söraş','Запросить расчёт'],info:['Mebel turini tanlang. Taxminiy ölçamlarini bilsangiz, yozib qöying.','Выберите вид мебели. Если знаете примерные размеры, укажите их ниже.'],
-  category:['Mebel turi','Вид мебели'],clear:['Tanlovni bekor qiliş','Убрать выбор'],measure:['Taxminiy ölçamlar','Примерные размеры'],
-  sizeph:['Masalan, eni 3 m, balandligi 2,7 m','Например, ширина 3 м, высота 2,7 м'],notes:['Qöşimça istaklar','Пожелания'],
-  noteph:['Rangi, materiali yoki boşqa tafsilotlar','Цвет, материалы или другие детали'],build:['Xabarni tayyorlaş','Подготовить сообщение'],
-  sendIntro:['Xabarni tekşiring. Telegram oçilgaç, xona suratini qöşib, xabarni yuborişingiz mumkin.','Проверьте текст. В Telegram можно приложить фото комнаты перед отправкой.'],
-  message:['Xabar matni','Текст сообщения'],send:['Telegramni oçiş','Открыть Telegram'],edit:['Özgartiriş','Изменить'],copy:['Nusxa oliş','Скопировать'],
-  copied:['Nusxa olindi','Скопировано'],select:['Matnni nusxalang','Скопируйте текст'],project:['Namuna','Пример'],tone:['Fasad rangi','Цвет фасадов'],
-  hello:['Assalomu alaykum, GIOMETRIE! Mebelning taxminiy narxini bilmoqçiman.','Здравствуйте, GIOMETRIE! Хочу узнать примерную стоимость мебели.'],
-};
-Object.assign(copy,{
- navWork:['Işlarimiz','Работы'],projects:['Tayyor işlarimiz','Готовые работы'],
- navDesign:['Dizayn','Дизайн'],navContract:['Şartnoma','Договор'],ideas:['Dizayn namunalari','Примеры дизайна'],
- moreIdeas:['Yana körsatiş','Показать ещё'],fewerIdeas:['Yiğiş','Свернуть'],expand:['Rasmni kattalaştiriş','Увеличить изображение'],
- child:['Bolalar xonasi','Детская'],samples:['Material namunalari','Образцы материалов'],
+ ...apartmentCopy,
+ navContact:['Aloqa','Контакты'],
+ kicker:['Toşkent · Mebel fabrikasi','Ташкент · Мебельная фабрика'],
+ ask:['Narxni biliş','Узнать стоимость'],
+ menu:['Menyu','Меню'],close:['Yopiş','Закрыть'],
+ next:['Keyingi loyiha','Следующий проект'],previous:['Oldingi loyiha','Предыдущий проект'],
+ all:['Barçasi','Все'],contact:['Xonadoningizga mebel tanlaymizmi?','Подберём мебель для вашей квартиры?'],
+ city:['Toşkent, Çilonzor tumani','Ташкент, Чиланзарский район'],call:['Qönğiroq','Позвонить'],
+ copied:['Nusxa olindi','Скопировано'],hello:['Assalomu alaykum, GIOMETRIE!','Здравствуйте, GIOMETRIE!'],
+ send:['Telegramni oçiş','Открыть Telegram'],terms:['Şartnoma · PDF','Договор · PDF'],
+ samples:['Ranglar katalogi','Каталог цветов'],
+ apBack:['Xonadonlarga qaytiş','К планировкам'],
+ apCount:['5 ta quruvçi · 7 ta çizma','5 застройщиков · 7 планировок'],
  pdf:['113 ta dekor · PDF','113 декоров · PDF'],classes:['Dekor toifasi','Категория декора'],search:['Dekor nomi böyiça qidiriş','Поиск по названию декора'],
  boardIntro:['Korpus va fasadlar uçun laminatlangan DSP (LDSP) va MDF (LMDF) variantlarini taklif qilamiz. Dekorni tanlang, biz uning qaysi materialda mavjudligini aniqlaymiz.','Для корпуса и фасадов предлагаем ламинированные ДСП и МДФ. Выберите декор, и мы уточним, на каком материале он доступен.'],
  confirmColor:['Ekranda rang farq qilişi mumkin. Yakuniy tanlovni asl namuna bilan soliştiring.','Цвет на экране может отличаться. Перед заказом сверьте оттенок с образцом материала.'],
@@ -50,72 +30,22 @@ Object.assign(copy,{
  noResults:['Bu nomdagi dekor topilmadi.','Декор с таким названием не найден.'],reset:['Barça namunalarni körsatiş','Показать все образцы'],
  sheet:['List ölçami','Формат листа'],finishAsk:['Şu dekor bilan narxini söraş','Рассчитать с этим декором'],
  optional:['Dekor (ixtiyoriy)','Декор (по желанию)'],later:['Keyinroq tanlayman','Выберу позже'],finish:['Dekor','Декор'],
- brief:['Mijoz uçun eslatma','Памятка заказчика'],contractTitle:['Şartnoma şartlari','Условия договора'],
- termsIntro:['Har bir buyurtma uçun yozma şartnoma tuzamiz. Unda narx, muddat va iş hajmini loyihangizga moslab belgilaymiz.','На каждый заказ оформляем письменный договор. Согласуем с вами цену, сроки и объём работ по проекту.'],
- short:['Eslatmani yuklab oliş · PDF','Скачать памятку · PDF'],requestCopy:['Şartnoma namunasini söraş','Запросить образец договора'],
- agreementText:['Assalomu alaykum, GIOMETRIE! Buyurtma asosida mebel tayyorlaş böyiça şartnoma namunasini yubora olasizmi?','Здравствуйте, GIOMETRIE! Пришлите, пожалуйста, образец договора на изготовление мебели на заказ.'],
- termsNote:['Buyurtmangizning töliq şartlari imzolangan şartnomada va uning ilovalarida körsatiladi.','Полные условия вашего заказа указаны в подписанном договоре и приложениях к нему.'],
- annexes:['Şartnomaga ilovalar','Приложения к договору'],
- annexList:['Spetsifikatsiya va narx, texnik kelişuv varaği, topşiriş-qabul qiliş dalolatnomasi, kafolat taloni va foydalaniş qoidalari.','Спецификация и цена, лист технического согласования, акт приёма-передачи, гарантийный талон и правила эксплуатации.']
-});
-const projects = [
-  {key:'island',type:'kitchen',title:['Orolli oşxona','Кухня с островом'],detail:['Orolça bir tomondan iş yuzasi, ikkinçi tomondan nonuşta uçun stol vazifasini bajaradi. Deraza yonidagi oçiq joy oşxonaga tabiiy yoruğlik kiritadi.','Остров служит рабочей поверхностью со стороны кухни и столом для завтраков со стороны комнаты. Верхние шкафы оставляют окно открытым для дневного света.']},
-  {key:'walnut',type:'closet',wide:true,title:['Bronza oynali şkaf','Шкаф с бронзовым стеклом'],detail:['Yonğoq tusli fasadlar orasida bronza rangli şişa eşiklar bor. Içki yoritiş kiyimlarni tanlaşni osonlaştiradi. Pastda tortmalar, yuqorida esa qutilar uçun tokça joylaşgan.','Между фасадами под орех расположены дверцы из тонированного стекла. Тёплая подсветка освещает одежду и выдвижные ящики. На верхней полке есть место для коробок.']},
-  {key:'vanity',type:'closet',wide:true,images:['vanity','vanity-inside'],views:[['Fasad','Фасад'],['Içki köriniş','Внутри']],title:['Pardoz stolli şkaf','Шкаф с туалетным столиком'],detail:['Közgu va yoritilgan tokçalar uçun şkafning çap tomonida joy ajratilgan. Eşiklar ortida ikki qator ilgiç, tortmalar va oçiq javonlar bor.','Слева от шкафа встроен столик с зеркалом и подсветкой. За дверцами расположены штанги для одежды, ящики и открытые полки.']},
-  {key:'bedroom',type:'sleep',title:['Közguli yotoqxona','Спальня с туалетным столиком'],detail:['Dumaloq közgu va yoritilgan tokçalar şkafdagi oçiq qismga joylangan. Pastki tortmalar pardoz buyumlarini qöl ostida saqlaşga yordam beradi.','Круглое зеркало и полки с подсветкой встроены в нишу между шкафами. Под столешницей остаётся место для косметики и мелочей.']},
-  {key:'office',type:'office',real:true,images:['office','office-detail'],title:['Yoritilgan javonli ofis','Кабинет с подсветкой'],detail:['Oçiq javonlar iş stolining orqasidagi devorni töliq egallaydi. Tokçalarga örnatilgan çiroqlar kitoblar va buyumlarni yoritadi.','За рабочим столом разместили стеллаж во всю стену. Свет под полками выделяет книги и предметы на фоне древесного рисунка.']},
-  {key:'wall',type:'kitchen',title:['Bir qatorli oşxona','Линейная кухня'],detail:['Yuqori va pastki şkaflar orasidagi yoğoç tusli böşliq iş yuzasini ajratib turadi. Baland şkaflar texnika bilan bir qatorda joylaşgan.','Древесная ниша выделяет столешницу между светлыми фасадами. Высокие секции для техники завершают линию шкафов.']},
-  {key:'niche',type:'closet',real:true,title:['Oçiq tokçali şkaf','Шкаф с открытой нишей'],detail:['Burçakdagi oçiq tokçaga tez-tez işlatiladigan buyumlarni qöyiş qulay. Uning ostida uçta tortma bor.','В углу оставили открытую полку для вещей, которыми часто пользуются. Под ней расположили три выдвижных ящика.']},
-  {key:'kitchen',type:'kitchen',title:['Yoğoç tusli oşxona','Кухня в тёплых тонах'],tag:['Oşxona orolçasi','Кухонный остров'],tip:['Oç rangli stol usti va yoğoç tusli börtma fasad.','Светлая столешница и рельефный фасад под дерево.'],detail:['Orolçaning börtma çiziqlari silliq fasadlardan ajralib turadi. Duxovka baland şkafga, idiş yuviş joyi esa asosiy iş yuzasiga örnatilgan.','У острова рельефная отделка под дерево, а у верхних шкафов гладкие светлые фасады. Духовой шкаф встроен в высокую секцию рядом с рабочей зоной.']},
-  {key:'hallway',type:'closet',title:['Dahliz uçun şkaf','Шкаф в прихожую'],detail:['Yumşoq örindiq yonidagi oçiq joy ustki kiyimlarni osiş uçun möljallangan. Oyoq kiyimlar uçun pastda joy ajratilgan.','Открытая секция возле сиденья подходит для верхней одежды. Под скамьёй оставлено место для обуви.']}
-];
-projects.push(...designs.map(([key,type,title,detail])=>({key,type,title,detail})));
-const byKey=key=>projects.find(p=>p.key===key);
-Object.assign(copy,{
- wardrobeKind:['Şkaf · Vizualizatsiya','Шкаф · Визуализация'],
- wardrobeTitle:byKey('walnut').title,
- walnut:['Yonğoq','Орех'],olive:['Zaytun','Оливковый'],graphite:['Grafit','Графит'],
- openDoors:['Eşiklarni oçiş','Открыть дверцы'],closeDoors:['Eşiklarni yopiş','Закрыть дверцы'],
- doorsClosed:['Örtadagi şişa eşiklar yopiq','Стеклянные дверцы в центре закрыты'],
- doorsOpen:['Şişa eşiklar oçiq. Içkarida kiyim ilgiç, tokça va tortmalar bor.','Стеклянные дверцы открыты. Внутри видны штанга для одежды, полка и ящики.'],
- wardrobeLoadError:['Rasm yuklanmadi. Qayta urinib köring.','Не удалось загрузить изображение. Попробуйте ещё раз.']
-});
-const featured=['walnut','beige','vanity','concept-office','kids','walkin'];
-const galleryItems=[...featured.map(byKey),...projects.filter(p=>!p.real&&!featured.includes(p.key))];
-Object.assign(copy,apartmentCopy);
-const shades=[
-  {key:'cream',color:'#dfd2bd',name:['Qaymoqrang','Сливочный'],note:['Oç fasadlar yoruğlikni qaytarib, oşxonani kengroq körsatadi.','Светлые фасады отражают дневной свет и зрительно расширяют кухню.']},
-  {key:'olive',color:'#858568',name:['Zaytun','Оливковый'],note:['Zaytun rangi yoğoçning iliq tuslari bilan uyğunlaşadi.','Мягкий оливковый оттенок сочетается с тёплым рисунком дерева.']},
-  {key:'graphite',color:'#484947',name:['Grafit','Графитовый'],note:['Töq fasadlar oç rangli stol usti va yoğoç bezakni ajratib körsatadi.','Тёмные фасады подчёркивают светлую столешницу и текстуру дерева.']}
-];
-const steps=[
- [['Narxini qanday bilsam böladi?','Как узнать стоимость?'],['Telegram orqali xona surati, taxminiy ölçamlar va sizga yoqqan namunani yuboring. Şu maʼlumotlar asosida dastlabki narxni hisoblaymiz.','Пришлите в Telegram фото комнаты, примерные размеры и понравившийся образец. По ним подготовим предварительный расчёт.']],
- [['Ölçov va loyiha qanday tayyorlanadi?','Как проходят замер и проектирование?'],['Ölçov vaqtini kelişamiz. Xonani ölçab, eşiklar, rozetkalar va texnika joyini hisobga olamiz. Materiallar, furnitura va içki bölimlarni birga tanlaymiz.','Договоримся о времени замера. Учтём дверные проёмы, розетки и технику. Вместе подберём материалы, фурнитуру и внутреннее наполнение.']],
- [['Mebel qaçon tayyor böladi?','Когда мебель будет готова?'],['Muddat loyiha hajmi va tanlangan materiallarga boğliq. Işni boşlaşdan oldin narx va muddatni tasdiqlaymiz. Tayyor mebelni yetkazib, örnatamiz.','Срок зависит от объёма работ и выбранных материалов. До запуска в производство согласуем итоговую стоимость и сроки. Готовую мебель доставим и установим.']]
-];
+};
 const stored=(key,fallback)=>{try{return localStorage.getItem(key)||fallback}catch{return fallback}};
 const remember=(key,value)=>{try{localStorage.setItem(key,value)}catch{}};
 let language=(new URLSearchParams(location.search).get('lang')||initialLanguage || stored('furniture-language','uz'))==='ru'?'ru':'uz';
 const local=pair=>pair[language==='uz'?0:1], t=key=>local(copy[key]);
-let favorites=new Set();
-try{favorites=new Set(JSON.parse(stored('giometrie-favorites','[]')).filter(key=>byKey(key)))}catch{}
-const roomFilters=['all','kitchen','closet','sleep','child','office','saved'];
-const requestedRoom=new URLSearchParams(location.search).get('room');
-let current=0,filter=roomFilters.includes(requestedRoom)?requestedRoom:'all',shade=0,activeProject,choice=null;
 const mobile=matchMedia('(max-width:740px)');
 const htmlText=(selector,value)=>{$(selector).textContent=value};
-const apartments=createApartments({$, $$, local, t, showDialog, goToSection, signal});
-function showSlide(index){
-  current=(index+3)%3;
-  apartments.slide(current);
-}
-$$('[data-slide]').forEach(b=>b.onclick=()=>showSlide(current+Number(b.dataset.slide)));
+const apartments=createApartments({$, $$, local, t, showDialog, goToSection, signal, selectedDecor});
+function showSlide(delta){ apartments.advance(delta) }
+$$('[data-slide]').forEach(b=>b.onclick=()=>showSlide(Number(b.dataset.slide)));
 let gesture;
 $('.hero').addEventListener('touchstart',e=>{gesture=e.touches.length===1&&!e.target.closest('button,a')?e.touches[0]:null},{passive:true});
 $('.hero').addEventListener('touchend',e=>{
  if(!gesture)return;
  const dx=e.changedTouches[0].clientX-gesture.clientX,dy=e.changedTouches[0].clientY-gesture.clientY;
- if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.7) showSlide(current+(dx<0?1:-1));
+ if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.7) showSlide((dx<0?1:-1));
  gesture=null;
 },{passive:true});
 function menu(on){$('header').classList.toggle('open',on);$('.hamb').setAttribute('aria-expanded',on);$('.hamb').innerHTML=icon(on?'close':'menu');$('.hamb').setAttribute('aria-label',t(on?'close':'menu'))}
@@ -127,31 +57,14 @@ scope.addEventListener('click',e=>{if(!e.target.closest('.hamb'))menu(false)});
 scope.addEventListener('keydown',e=>{
  if($('dialog[open]'))return;
  if(e.key==='Escape'){if($('header').classList.contains('open'))$('.hamb').focus();menu(false)}
- if(e.target.closest('.hero')&&['ArrowLeft','ArrowRight'].includes(e.key))showSlide(current+(e.key==='ArrowLeft'?-1:1));
+ if(e.target.closest('.hero')&&['ArrowLeft','ArrowRight'].includes(e.key))showSlide((e.key==='ArrowLeft'?-1:1));
 });
-let shown=6;
-const wardrobe=$('#wardrobe'), wardrobeViewer=$('#closet-viewer');
-const wardrobeQuery=new URLSearchParams(location.search);
-const palette=['walnut','olive','graphite'];
-let facade=palette.includes(wardrobeQuery.get('facade'))?wardrobeQuery.get('facade'):'walnut';
-let doorsOpen=wardrobeQuery.get('doors')==='open';
-function revealWardrobe(){
- if(!['all','closet'].includes(filter)&&!(filter==='saved'&&favorites.has('walnut'))){
-  filter='closet';shown=6;
-  const url=new URL(location.href);url.searchParams.set('room','closet');
-  history.replaceState(history.state,'',url);renderGallery();
- }
-}
-function visitWardrobe(){
- revealWardrobe();
- if(location.hash!=='#wardrobe')location.hash='wardrobe';
- wardrobe.focus({preventScroll:true});wardrobe.scrollIntoView({block:'start'});
-}
 // The studio lives in a shadow root, so resolve its section anchors locally.
 function goToSection(hash, smooth) {
- const dest=scope.getElementById(hash.slice(1));
+ const legacy={'#wardrobe':'apartments','#projects':'apartments','#designs':'apartments','#contract':'contact','#about':'contact','#color-demo':'materials'};
+ const dest=scope.getElementById(legacy[hash]||hash.slice(1));
  if(!dest)return;
- if(dest===wardrobe)revealWardrobe();
+
  if(!dest.hasAttribute('tabindex'))dest.tabIndex=-1;
  dest.focus({preventScroll:true});
  dest.scrollIntoView({block:'start',behavior:smooth&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'instant'});
@@ -164,149 +77,6 @@ $$('a[href^="#"]').forEach(a=>a.onclick=e=>{
  goToSection(hash,true);
 });
 window.addEventListener('hashchange',()=>goToSection(location.hash||'#top',false),{signal});
-const wardrobePath=(finish,open)=>'/giometrie-wardrobe/'+(finish==='walnut'?'':'closet-')+finish+(open?'-open':'')+'.webp';
-const wardrobeCache=new Map();
-function warmWardrobe(finish,open){
- const path=wardrobePath(finish,open);
- if(!wardrobeCache.has(path)){
-  const im=new Image();im.decoding='async';im.fetchPriority='low';im.src=path;
-  im.onerror=()=>wardrobeCache.delete(path);
-  wardrobeCache.set(path,im);
- }
- return wardrobeCache.get(path)
-}
-function prepareWardrobe(){
- for(const finish of palette)for(const open of [false,true])warmWardrobe(finish,open);
-}
-const viewerStage=$('.closet-stage',wardrobeViewer);
-viewerStage.append($('.closet-scene',wardrobe).cloneNode(true));
-wardrobeViewer.append($('.closet-controls',wardrobe).cloneNode(true));
-let requestedImage=0;
-function renderWardrobe(animate=false){
- const action=t(doorsOpen?'closeDoors':'openDoors');
- const label=[t('wardrobeTitle'),t(facade),t(doorsOpen?'doorsOpen':'doorsClosed')].join(' · ');
- const path=wardrobePath(facade,doorsOpen);
- $$('[data-facade]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.facade===facade));
- $$('.closet-scene').forEach(b=>{
-  b.setAttribute('aria-label',action+' · '+label);
-  const im=$('img',b);
-  if(im.getAttribute('src')!==path){
-   const prior=im.cloneNode();
-   prior.alt='';prior.className='closet-fade';prior.setAttribute('aria-hidden','true');
-   $('.closet-fade',b)?.remove();
-   im.src=path;
-   if(animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-    b.append(prior);setTimeout(()=>prior.remove(),360)
-   }
-  }
-  im.alt=label;
- });
- $$('.door-button').forEach(b=>{
-  b.innerHTML=icon(doorsOpen?'door-closed':'door-open')+'<span>'+action+'</span>';
- });
- $$('.closet-status').forEach(el=>{el.classList.add('sr');el.textContent=label});
-}
-let desiredFacade=facade,desiredDoors=doorsOpen;
-async function configureWardrobe(next,open){
- desiredFacade=next;desiredDoors=open;
- const request=++requestedImage;
- const im=warmWardrobe(next,open);
- const stage=wardrobeViewer.open?wardrobeViewer:wardrobe;
- stage.setAttribute('aria-busy','true');$('#ask-wardrobe').disabled=true;
- try{
-  await im.decode();
-  if(signal.aborted||request!==requestedImage)return;
-  facade=next;doorsOpen=open;
-  renderWardrobe(true);
-  const url=new URL(location.href);
-  url.hash='wardrobe';url.searchParams.set('facade',facade);
-  if(doorsOpen)url.searchParams.set('doors','open');else url.searchParams.delete('doors');
-  history.replaceState(history.state,'',url);
- }catch{
-  if(request!==requestedImage)return;
-  desiredFacade=facade;desiredDoors=doorsOpen;
-  wardrobeCache.delete(wardrobePath(next,open));
-  $$('.closet-status').forEach(el=>{el.textContent=t('wardrobeLoadError');el.classList.remove('sr')});
- }finally{
-  if(request===requestedImage){$('#ask-wardrobe').disabled=false;for(const area of [wardrobe,wardrobeViewer])area.removeAttribute('aria-busy')}
- }
-}
-$$('[data-facade]').forEach(b=>b.onclick=()=>configureWardrobe(b.dataset.facade,desiredDoors));
-$$('[data-door-switch]').forEach(b=>b.onclick=()=>configureWardrobe(desiredFacade,!desiredDoors));
-$('.closet-expand').onclick=()=>showDialog(wardrobeViewer);
-function askWardrobe(){
- if($('#ask-wardrobe').disabled)return;
- ask('closet',{key:'project-walnut',label:'project',value:t('wardrobeTitle')+' · '+t('tone').toLocaleLowerCase(language)+' — '+t(facade)});
-}
-$('#ask-wardrobe').onclick=askWardrobe;
-if('IntersectionObserver' in window){
- const loadWardrobe=new IntersectionObserver(entries=>{
-  if(entries.some(e=>e.isIntersecting)){prepareWardrobe();loadWardrobe.disconnect()}
- },{rootMargin:'300px'});
- loadWardrobe.observe(wardrobe);signal.addEventListener('abort',()=>loadWardrobe.disconnect(),{once:true});
-}else prepareWardrobe();
-
-function cards(items){
- return items.map(p=>{
-  const liked=favorites.has(p.key);
-  return '<article><button class="card" data-open="'+p.key+'"><figure><img loading="lazy" decoding="async" src="/studio/'+p.key+'-sm.webp" alt=""></figure><span class="meta">'+t(p.type)+'<span></span>'+t(p.real?'real':'visual')+'</span><h3>'+local(p.title)+'</h3></button><button class="circle like" aria-pressed="'+liked+'" data-save="'+p.key+'" aria-label="'+t(liked?'remove':'save')+' · '+local(p.title)+'">'+icon('heart')+'</button></article>';
- }).join('');
-}
-function renderGallery(){
- const keys=roomFilters;
- $('#installed').innerHTML=cards(projects.filter(p=>p.real));
- $('#designs .filters').innerHTML=keys.map(key=>'<button data-filter="'+key+'" aria-pressed="'+(filter===key)+'">'+(key==='saved'?icon('heart')+' ':'')+t(key)+(key==='saved'&&favorites.size?' ('+favorites.size+')':'')+'</button>').join('');
- const results=filter==='saved'?projects.filter(p=>favorites.has(p.key)):galleryItems.filter(p=>filter==='all'||p.type===filter);
- const list=results.filter(p=>p.key!=='walnut');
- wardrobe.hidden=results.length===list.length;
- const pin=$('#wardrobe [data-save]'),liked=favorites.has('walnut');
- pin.setAttribute('aria-pressed',liked);
- pin.setAttribute('aria-label',t(liked?'remove':'save')+' · '+t('wardrobeTitle'));
- $('#ideas').hidden=!wardrobe.hidden&&!list.length;
- $('#ideas').innerHTML=results.length?cards(list.slice(0,shown)):'<div class="empty"><p>'+t('empty')+'</p><button data-filter="all" class="text-link">'+t('all')+'</button></div>';
- $('#more-ideas').hidden=list.length<=6;
- $('#more-ideas').dataset.collapse=String(shown>=list.length);
- htmlText('#more-ideas',shown>=list.length?t('fewerIdeas'):t('moreIdeas')+' ('+(list.length-shown)+')');
-}
-function save(key){
- if(favorites.has(key))favorites.delete(key);else favorites.add(key);
- remember('giometrie-favorites',JSON.stringify([...favorites]));
- renderGallery();
-}
-function cardAction(e){
- const node=e.target.closest('button');if(!node)return;
- const {open,save:key,filter:next}=node.dataset;
- if(open)showProject(open);
- if(next){
-  filter=next;shown=6;
-  const url=new URL(location.href);
-  if(filter==='all'||filter==='saved')url.searchParams.delete('room');
-  else url.searchParams.set('room',filter);
-  url.hash='designs';history.replaceState(history.state,'',url);
-  renderGallery();$('[data-filter="'+filter+'"]').focus({preventScroll:true});
- }
- if(key){
-  const area=e.currentTarget;save(key);
-  const trigger=$('[data-save="'+key+'"]',area);
-  (trigger&&!trigger.closest('[hidden]')?trigger:$('[data-filter="saved"]')).focus({preventScroll:true});
- }
-}
-$('#projects').addEventListener('click',cardAction);
-$('#designs').addEventListener('click',cardAction);
-$('#more-ideas').onclick=()=>{
- const collapse=$('#more-ideas').dataset.collapse==='true';
- const next=shown;
- shown=collapse?6:shown+6;
- renderGallery();
- if(collapse)$('#designs').scrollIntoView();
- else $('#ideas').children[next]?.querySelector('button').focus({preventScroll:true});
-};
-$('.enlarge').onclick=()=>{
- $('#zoom img').src=$('#photo').src;
- $('#zoom img').alt=$('#photo').alt;
- showDialog($('#zoom'));
-};
-$('#zoom img').onclick=()=>$('#zoom').close();
 const tiers=['Ekonom','Premium','Platinum'];
 const pick=$('#material-pick'),search=$('#lookup');
 const decorName=s=>language==='uz'?s.uz:s.name;
@@ -384,16 +154,16 @@ function finishDetail(s){
  htmlText('#finish-size',t('sheet')+' · '+s.size);
  showDialog($('#sample-details'));
 }
+function selectedDecor(){
+ const s=surfaceByFile.get(pick.value);
+ return s ? t('finish')+' · '+nativeName(s)+' · '+s.brand+' · '+s.category : '';
+}
 $('#sample-ask').onclick=()=>{
  $('#sample-details').close();
- ask('kitchen',null,activeFinish.file);
+ pick.value=activeFinish.file;
+ selectDecor();
+ apartments.request();
 };
-function renderAgreement(){
- const sections=[...contractInfo,[copy.annexes,copy.annexList]];
- $('#terms').innerHTML=sections.map(([head,body],i)=>'<details '+(!i?'open':'')+'><summary>'+local(head)+icon('plus')+'</summary><p>'+local(body)+'</p></details>').join('');
- $('#terms-pdf').href='/studio/Giometrie-'+(language==='uz'?'Shartnoma':'Dogovor')+'.pdf';
- $('#get-agreement').href='https://t.me/giometrieuz?text='+encodeURIComponent(t('agreementText'));
-}
 function showDialog(d){
  menu(false);
  d.showModal();d.scrollTop=0;document.documentElement.classList.add('studio-modal');
@@ -403,117 +173,14 @@ $$('dialog').forEach(d=>{
  d.addEventListener('close',()=>{if(!$('dialog[open]'))document.documentElement.classList.remove('studio-modal')});
  d.addEventListener('click',e=>{if(e.target===d){const b=d.getBoundingClientRect();if(e.clientX<b.left||e.clientY<b.top||e.clientX>b.right||e.clientY>b.bottom)d.close()}})
 });
-const film=$('#film video');
-$$('[data-watch]').forEach(b=>b.onclick=()=>{showDialog($('#film'));film.play().catch(()=>{})});
-$('#film').onclose=()=>{film.pause();film.currentTime=0};
-function refreshSave(){
- const isSaved=favorites.has(activeProject.key);
- $('.save-text').setAttribute('aria-pressed',isSaved);htmlText('.save-text span',t(isSaved?'remove':'save'));
-}
-$('.save-text').onclick=()=>{save(activeProject.key);refreshSave()};
-function showProject(key){
- if(key==='walnut'){visitWardrobe();return}
- const p=activeProject=byKey(key),images=p.images||[key];
- $('#photo').classList.toggle('panorama',key==='kitchen');
- $('#project').classList.toggle('wide-view',p.wide||designs.some(d=>d[0]===key)||key==='kitchen');
- htmlText('#project-title',local(p.title));htmlText('#project-description',local(p.detail));
- htmlText('#kind',t(p.type)+' · '+t(p.real?'real':'visual'));
- const views=$('.view-options');
- views.hidden=!p.views;
- views.replaceChildren();
- const showImage=i=>{
-   const label=p.views?local(p.views[i]):String(i+1);
-   $('#photo').src='/studio/'+images[i]+'.webp';$('#photo').alt=local(p.title)+' · '+label;
-   $$('.filmstrip button, .view-options button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i))
- };
- if(p.views){
-   p.views.forEach((view,i)=>{
-     const button=document.createElement('button');
-     button.type='button';button.textContent=local(view);button.onclick=()=>showImage(i);
-     views.append(button);
-   })
- }
- $('.filmstrip').innerHTML=images.length>1&&!p.views?images.map((img,i)=>'<button aria-label="'+local(p.title)+' · '+(i+1)+'"><img alt="" src="/studio/'+img+'.webp"></button>').join(''):'';
- $$('.filmstrip button').forEach((b,i)=>b.onclick=()=>showImage(i));
- showImage(0);refreshSave();showDialog($('#project'));
-}
-function selectTone(i){
- shade=i;const s=shades[shade];
- $('#sample').src='/studio/'+s.key+'.webp';$('#sample').alt=t('kitchen')+' · '+local(s.name);
- $$('.colors button').forEach((b,j)=>b.setAttribute('aria-pressed',shade===j));htmlText('.color-note',local(s.note));
-}
-function materials(){
- $('.colors').innerHTML=shades.map(s=>'<button><i style="--swatch:'+s.color+'">'+icon('tick')+'</i>'+local(s.name)+'</button>').join('');
- $$('.colors button').forEach((b,i)=>b.onclick=()=>selectTone(i));
- selectTone(shade);
-}
-const form=$('#brief'),quote=$('#quote');
-// Keep drafts only while the tab is open. A different product never inherits measurements.
-const drafts = new Map();
-let draftKey = '';
-function storeDraft(){
- if(draftKey) drafts.set(draftKey,[$('#size').value,$('#note').value]);
-}
-function switchDraft(next){
- storeDraft();
- draftKey=next;
- const [size,note]=drafts.get(draftKey)||['',''];
- $('#size').value=size;
- $('#note').value=note;
-}
-function resetChoice(){choice=null;$('.chosen').hidden=true}
-function review(on){
- form.hidden=on;$('#form-intro').hidden=on;$('#review').hidden=!on;quote.scrollTop=0;
- htmlText('#copy span',t('copy'));htmlText('#status','');
-}
-function ask(type='kitchen',picked=null,selected=''){
- pick.value=selected;selectDecor();
- review(false);resetChoice();switchDraft(picked?.key||type);
- $('#types input[value="'+type+'"]').checked=true;
- if(picked){
-  choice=picked;htmlText('.chosen span',t(choice.label)+' · '+choice.value);$('.chosen').hidden=false;
- }
- showDialog(quote);
-}
-$('#types').onchange=()=>{resetChoice();switchDraft($('#types input:checked').value)};
-$('.chosen button').onclick=()=>{resetChoice();switchDraft($('#types input:checked').value)};
-$$('[data-quote]').forEach(b=>b.onclick=()=>ask());
-$('#ask-project').onclick=()=>{$('#project').close();ask(activeProject.type,{key:'project-'+activeProject.key,label:'project',value:local(activeProject.title)})};
-$('#ask-color').onclick=()=>ask('kitchen',{key:'sample-'+shades[shade].key,label:'tone',value:local(shades[shade].name)});
-const msg=$('#message');
-function updateLink(){
- const value=msg.value.trim();
- $('#send').href='https://t.me/giometrieuz'+(value?'?text='+encodeURIComponent(value):'');
- htmlText('#copy span',t('copy'))
-}
-form.onsubmit=e=>{
- e.preventDefault();
- const kind=$('#types input:checked').value;
- const lines=[t('hello'),t('category')+': '+t(kind)];
- if(choice)lines.push(t(choice.label)+': '+choice.value);
- const finish=surfaceByFile.get(pick.value);
- if(finish)lines.push(t('finish')+': '+nativeName(finish)+' · '+finish.brand+' · '+finish.category);
- if($('#size').value.trim())lines.push(t('measure')+': '+$('#size').value.trim());
- if($('#note').value.trim())lines.push(t('notes')+': '+$('#note').value.trim());
- msg.value=lines.join('\n');updateLink();review(true);$('#send').focus({preventScroll:true})
-};
-msg.oninput=updateLink;
-$('#back').onclick=()=>{review(false);$('#types input:checked').focus({preventScroll:true})};
-$('#copy').onclick=async()=>{
- let result;
- try{await navigator.clipboard.writeText(msg.value);result=t('copied')}
- catch{msg.focus();msg.select();result=t('select')}
- htmlText('#copy span',result);htmlText('#status',result);
-};
 function render(){
  scope.host.lang=language;document.documentElement.lang=language;document.title=t('title');
  $$('[data-t]').forEach(n=>n.textContent=t(n.dataset.t));
  $$('[data-aria]').forEach(n=>n.setAttribute('aria-label',t(n.dataset.aria)));
  $$('[data-ph]').forEach(n=>n.placeholder=t(n.dataset.ph));
  $$('[data-language]').forEach(n=>n.setAttribute('aria-pressed',language===n.dataset.language));
- $('#types').innerHTML=['kitchen','closet','sleep','child','office','other'].map(key=>'<label><input type="radio" name="type" value="'+key+'"><span>'+t(key)+'</span></label>').join('');
- $('#steps').innerHTML=steps.map(([label,a],i)=>'<details '+(i?'':'open')+'><summary>'+local(label)+icon('plus')+'</summary><p>'+local(a)+'</p></details>').join('');
- apartments.render();showSlide(current);renderGallery();renderWardrobe();materials();materialText();renderAgreement();
+ $('#terms-pdf').href='/studio/Giometrie-'+(language==='uz'?'Shartnoma':'Dogovor')+'.pdf';
+ apartments.render(); materialText();
 }
 $$('[data-language]').forEach(btn=>btn.onclick=()=>{
  language=btn.dataset.language;syncLanguage(language);
@@ -527,20 +194,10 @@ if(language!==initialLanguage)syncLanguage(language);
 if(location.hash)requestAnimationFrame(()=>requestAnimationFrame(()=>{
  if(!signal.aborted)goToSection(location.hash,false);
 }));
-$('.mobile-bar [data-quote]').onclick=()=>{
- if(apartments.onPlan())return apartments.request();
- const rect=wardrobe.getBoundingClientRect();
- if(!wardrobe.hidden&&rect.top<innerHeight*.5&&rect.bottom>innerHeight*.5)askWardrobe();
- else ask()
-};
+$$('[data-quote]').forEach(b=>b.onclick=()=>apartments.request());
 showBar();
-
-const bag=$('.bag span');
-bag.hidden=!totalItems;bag.textContent=String(totalItems||0);
 return () => {
  lifecycle.abort();
- requestedImage++;
- film.pause();
  document.documentElement.classList.remove('studio-modal');
  scope.replaceChildren();
 };

@@ -1,10 +1,10 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { Suspense } from "react";
 import { lazyWithRetry } from "@/lib/lazyWithRetry";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { LanguageProvider } from "@/hooks/useLanguage";
 import { CartProvider } from "@/hooks/useCart";
 import { WishlistProvider } from "@/hooks/useWishlist";
@@ -17,29 +17,12 @@ import { SystemSettingsProvider } from "@/hooks/useSystemSettings";
 import { TelegramProvider } from "@/hooks/useTelegram";
 import { TelegramShell } from "@/components/telegram/TelegramShell";
 import { ThemeLoader } from "@/components/ThemeLoader";
-import { Header } from "@/components/layout/Header";
-import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
-
 import { ScrollToTop } from "@/components/ScrollToTop";
 
 // Eager: home page (LCP critical)
 import StudioHome from "./StudioHome";
 
-// Lazy: all other public routes
-const Catalog = lazyWithRetry(() => import("./pages/Catalog"));
-const Materials = lazyWithRetry(() => import("./pages/Materials"));
-const ProductDetails = lazyWithRetry(() => import("./pages/ProductDetails"));
-const FurnitureDetails = lazyWithRetry(() => import("./pages/FurnitureDetails"));
-const About = lazyWithRetry(() => import("./pages/About"));
-const Contact = lazyWithRetry(() => import("./pages/Contact"));
-const FAQ = lazyWithRetry(() => import("./pages/FAQ"));
-const Cart = lazyWithRetry(() => import("./pages/Cart"));
-const Checkout = lazyWithRetry(() => import("./pages/Checkout"));
 const ThankYou = lazyWithRetry(() => import("./pages/ThankYou"));
-const NotFound = lazyWithRetry(() => import("./pages/NotFound"));
-
-// Below-the-fold/admin-only UI is split out of the mobile homepage bundle.
-const Footer = lazyWithRetry(() => import("@/components/layout/Footer").then((m) => ({ default: m.Footer })));
 const EditModeToggle = lazyWithRetry(() => import("@/components/EditModeToggle").then((m) => ({ default: m.EditModeToggle })));
 const EditorPanel = lazyWithRetry(() => import("@/components/editor/EditorPanel").then((m) => ({ default: m.EditorPanel })));
 const ProtectedRoute = lazyWithRetry(() => import("@/components/admin/ProtectedRoute").then((m) => ({ default: m.ProtectedRoute })));
@@ -86,37 +69,14 @@ const RouteFallback = () => (
   </div>
 );
 
-const DeferredFooter = () => {
-  const [show, setShow] = useState(false);
-
-  useEffect(() => {
-    let timeoutId: number | undefined;
-    let idleId: number | undefined;
-    const reveal = () => setShow(true);
-    const schedule = () => {
-      const requestIdle = (window as any).requestIdleCallback as undefined | ((cb: () => void, opts?: { timeout: number }) => number);
-      if (requestIdle) idleId = requestIdle(reveal, { timeout: 2500 });
-      else timeoutId = window.setTimeout(reveal, 1200);
-    };
-
-    if (document.readyState === "complete") schedule();
-    else window.addEventListener("load", schedule, { once: true });
-
-    return () => {
-      window.removeEventListener("load", schedule);
-      if (timeoutId) window.clearTimeout(timeoutId);
-      const cancelIdle = (window as any).cancelIdleCallback as undefined | ((id: number) => void);
-      if (idleId && cancelIdle) cancelIdle(idleId);
-    };
-  }, []);
-
-  if (!show) return null;
-  return (
-    <Suspense fallback={null}>
-      <Footer />
-    </Suspense>
-  );
-};
+// Saved shop URLs now enter the apartment studio without losing referral parameters.
+function StudioRedirect() {
+  const { pathname, search } = useLocation();
+  const path = pathname.toLowerCase().replace(/\/+$/, "");
+  const anchor = path === "/materials" ? "#materials" :
+    ["/contact", "/about", "/faq"].includes(path) ? "#contact" : "#apartments";
+  return <Navigate replace to={{ pathname: "/", search, hash: anchor }} />;
+}
 
 const AdminEditorTools = () => {
   const { canEdit } = useEditMode();
@@ -256,7 +216,7 @@ const App = () => (
                           } />
                         </Route>
                       
-                      {/* The studio has its own navigation. The shop keeps the existing layout. */}
+                      {/* The apartment studio owns all customer navigation. */}
                       <Route path="/" element={
                         <TelegramShell>
                           <>
@@ -265,33 +225,8 @@ const App = () => (
                           </>
                         </TelegramShell>
                       } />
-                      <Route path="*" element={
-                        <TelegramShell>
-                        <div className="flex flex-col min-h-screen pb-20 md:pb-0">
-                          <Header />
-                          <main className="flex-1">
-                            <Suspense fallback={<RouteFallback />}>
-                              <Routes>
-                                <Route path="/catalog" element={<Catalog />} />
-                                <Route path="/materials" element={<Materials />} />
-                                <Route path="/product/:id" element={<ProductDetails />} />
-                                <Route path="/furniture/:slug" element={<FurnitureDetails />} />
-                                <Route path="/about" element={<About />} />
-                                <Route path="/contact" element={<Contact />} />
-                                <Route path="/faq" element={<FAQ />} />
-                                <Route path="/cart" element={<Cart />} />
-                                <Route path="/checkout" element={<Checkout />} />
-                                <Route path="/thank-you" element={<ThankYou />} />
-                                <Route path="*" element={<NotFound />} />
-                              </Routes>
-                            </Suspense>
-                          </main>
-                          <DeferredFooter />
-                          <MobileBottomNav />
-                          <AdminEditorTools />
-                        </div>
-                        </TelegramShell>
-                        } />
+                      <Route path="/thank-you" element={<TelegramShell><ThankYou /></TelegramShell>} />
+                      <Route path="*" element={<StudioRedirect />} />
                       </Routes>
                       </Suspense>
                       </TelegramProvider>

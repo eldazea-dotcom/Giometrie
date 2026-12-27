@@ -5,12 +5,11 @@ import { photos } from './flat-images.js';
 export const apartmentCopy = {
   line1:['Butun uy uçun','Мебель под ключ'],
   line2:['mebel','для квартиры'],
-  intro:['Xonadoningiz çizmasi asosida barça xonalarga mos mebelni loyihalaymiz, tayyorlaymiz va örnatamiz.','По плану вашей квартиры спроектируем, изготовим и установим мебель для всех комнат.'],
-  title:['GIOMETRIE — Toşkentda butun uy uçun mebel','GIOMETRIE — мебель под ключ в Ташкенте'],
+  intro:['Majmuangizni tanlang va xonadoningiz çizmasiga mos mebellarni köring. Biz ularni tayyorlaymiz va örnatamiz.','Выберите жилой комплекс и посмотрите мебель по плану вашей квартиры. Мы изготовим и установим весь комплект.'],
+  title:['GIOMETRIE — Toşkentda butun xonadon uçun mebel','GIOMETRIE — мебель под ключ в Ташкенте'],
   apNav:['Xonadonlar','Квартиры'],
   apChoose:['Xonadonni tanlaş','Выбрать квартиру'],apHeroQuote:['Narxni biliş','Узнать цену'],
   apTitle:['Xonadoningizni tanlang','Выберите квартиру'],
-  apMissing:['Mening uyim röyxatda yöq','Моего дома нет в списке'],
   apBuilder:['Quruvçi kompaniya','Застройщик'],
   apSource:['Asl çizma','Исходный план'],
   apShare:['Havolani nusxalaş','Скопировать ссылку'],
@@ -23,9 +22,8 @@ export const apartmentCopy = {
   apHome:['Turar joy majmuasi','Жилой комплекс'],
   apWant:['Qanday mebel kerak?','Какая мебель нужна?'],
   apNote:['Izoh','Комментарий'],
-  apPlaceholder:['Masalan, majmua nomi, ölçamlar yoki rang','Например, название дома, размеры или цвет'],
+  apPlaceholder:['Masalan, texnika ölçami yoki qöşimça istaklar','Например, размеры техники или ваши пожелания'],
   apTelegram:['Ism va telefonni xohişingizga köra kiriting. Telegramda xabarni tekşirib, çizmangizni qöşib yuboring.','Имя и телефон можно не заполнять. Проверьте и отправьте сообщение в Telegram. Там же можно приложить свой план.'],
-  apAny:['Öz çizmam böyiça','По моей планировке'],
   apAll:['Butun xonadon','Вся квартира'],
   apFull:['Oşxona, yotoqxona, dahliz, TV zona va şkaflar','Кухня, спальня, прихожая, ТВ-зона и шкафы'],
   apAsk:['Mebel narxini hisoblab bering.','Рассчитайте, пожалуйста, стоимость мебели.'],
@@ -42,9 +40,9 @@ const icons=[
 'M4 3h16v17H4zM12 3v17M9 10v3m6-3v3M6 20v1m12-1v1'
 ].map(d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>');
 const builders=[...new Set(flats.map(a=>a.developer))];
-const heroRooms=[3,0,1];
+const heroRooms={zamon:3,four:0,family:1,sohil:3,regnum:0,ramazon:1,boulevard:3};
 
-export function createApartments({$, $$, local, t, showDialog, goToSection, signal}) {
+export function createApartments({$, $$, local, t, showDialog, goToSection, signal, selectedDecor}) {
  const params = new URLSearchParams(location.search);
  let flat=flats.find(a=>a.id===params.get('flat'))||flats[0];
  let room=/^[0-4]$/.test(params.get('zone'))?Number(params.get('zone')):0;
@@ -103,6 +101,7 @@ export function createApartments({$, $$, local, t, showDialog, goToSection, sign
  }
  function changeFlat(f,update=true){
    flat=f;
+   showCover();
    pressed('[data-builder]',builders.indexOf(f.developer));
    const choices=flats.filter(p=>p.developer===flat.developer);
    const opts=$('.ap-options');
@@ -132,18 +131,16 @@ export function createApartments({$, $$, local, t, showDialog, goToSection, sign
  function render(){
    buttons('.ap-devs',builders,'data-builder',i=>changeFlat(flats.find(p=>p.developer===builders[i])));
    buttons('.ap-tabs',roomNames.map((r,i)=>icons[i]+'<span>'+local(r)+'</span>'),'data-zone',i=>selectRoom(i));
-   home.replaceChildren(new Option(t('apAny'),''),...flats.map(f=>new Option(f.developer+' · '+title(f),f.id)));
+   home.replaceChildren(...flats.map(f=>new Option(f.developer+' · '+title(f),f.id)));
    what.replaceChildren(new Option(t('apAll'),'all'),...roomNames.map((r,i)=>new Option(local(r),i)));
    changeFlat(flat,false);
  }
- function ask(f=null, zone='all'){
-   home.value=f?.id||''; what.value=zone;
+ function ask(f=flat, zone='all'){
+   home.value=f.id; what.value=zone;
    form.elements.tel.setCustomValidity('');
    showDialog(quote);
  }
- function onPlan(){const b=$('#apartments').getBoundingClientRect();return b.top<innerHeight*.6&&b.bottom>innerHeight*.4}
  $('[data-general]').onclick=()=>ask();
- $('[data-custom]').onclick=()=>ask();
  $('[data-package]').onclick=()=>ask(flat);
  $('[data-by-zone]').onclick=()=>ask(flat,room);
  $('.ap-image').onclick=()=>{
@@ -175,7 +172,10 @@ export function createApartments({$, $$, local, t, showDialog, goToSection, sign
    }
    const f=flats.find(p=>p.id===home.value);
    const all=what.value==='all', zone=all?(flat===f?room:0):Number(what.value);
-   const lines=[t('hello'),t('apAsk'),f?f.developer+' · '+title(f):t('apAny'),all?t('apFull'):name(zone)];
+   if(!f)return;
+   const lines=[t('hello'),t('apAsk'),f.developer+' · '+title(f),all?t('apFull'):name(zone)];
+   const decor=selectedDecor();
+   if(decor)lines.push(decor);
    if(byName)lines.push(byName);
    if(tel.value.trim())lines.push(tel.value.trim());
    if(form.elements.note.value.trim())lines.push(form.elements.note.value.trim());
@@ -186,25 +186,31 @@ export function createApartments({$, $$, local, t, showDialog, goToSection, sign
    }
    window.open('https://t.me/giometrieuz?text='+encodeURIComponent(lines.join('\n')),'_blank','noopener,noreferrer');
  };
- function slide(i){
-   const zone=heroRooms[i],f=flats[0];
-   $$('.hero-scene img').forEach((img,n)=>{
-     if(!img.hasAttribute('src'))img.src=photos[f.photos[heroRooms[n]]];
-     img.classList.toggle('current',n===i);
-   });
-   setText('#now','0'+(i+1));
-   $('.position i').style.transform='translateX('+i*100+'%)';
+ function showCover(){
+   const f=flat, zone=heroRooms[f.id], current=flats.indexOf(f);
+   const cover=$('.hero-scene img');
+   const src=f.id==='zamon'?'/giometrie-zamon.webp':photos[f.photos[zone]];
+   if(cover.getAttribute('src')!==src)cover.src=src;
+   cover.classList.toggle('ap-detail-cover',f.id!=='zamon');
+   setText('#now',String(current+1).padStart(2,'0'));
+   $('.position i').style.transform='translateX('+current*100+'%)';
+   setText('#ap-current',f.developer+' · '+f.project);
    setText('#announce',name(zone)+' · '+f.area+' '+unit());
    $('.ap-scene').onclick=()=>{
-     room=zone;changeFlat(f,false);
+     selectRoom(zone,false,false);
      history.pushState(history.state,'',address());
      goToSection('#apartments',true);
    };
+ }
+ function advance(delta){
+   const next=flats[(flats.indexOf(flat)+delta+flats.length)%flats.length];
+   room=heroRooms[next.id];
+   changeFlat(next);
  }
  window.addEventListener('popstate',()=>{
    const query=new URLSearchParams(location.search);
    room=/^[0-4]$/.test(query.get('zone'))?Number(query.get('zone')):0;
    changeFlat(flats.find(f=>f.id===query.get('flat'))||flats[0],false)
  },{signal});
- return {render,slide,onPlan,request:()=>ask(flat)};
+ return {render,advance,request:()=>ask(flat)};
 }
