@@ -1,3 +1,5 @@
+import { bindNrg } from './nrg-directory.js';
+import { additional } from './nrg-homes.js';
 import { flats } from './flat-data.js';
 import { floorPlans } from './flat-plans.js';
 import { photos } from './flat-images.js';
@@ -39,17 +41,20 @@ const icons=[
 'M2 4h20v12H2zM8 20h8M12 16v4',
 'M4 3h16v17H4zM12 3v17M9 10v3m6-3v3M6 20v1m12-1v1'
 ].map(d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>');
+const homes=[...flats,...additional];
+const planCount=flats.length+additional.filter(f=>f.svg&&!f.part).length;
 const builders=[...new Set(flats.map(a=>a.developer))];
 const heroRooms={zamon:3,four:0,family:1,sohil:3,regnum:0,ramazon:1,boulevard:3};
 
 export function createApartments({$, $$, local, t, showDialog, goToSection, signal, selectedDecor}) {
  const params = new URLSearchParams(location.search);
- let flat=flats.find(a=>a.id===params.get('flat'))||flats[0];
+ let flat=homes.find(a=>a.id===params.get('flat'))||flats[0];
  let room=/^[0-4]$/.test(params.get('zone'))?Number(params.get('zone')):0;
  const unit=()=>local(['m²','м²']);
  const label=f=>f.rooms+local([' xonali','-комн.'])+' · '+f.area+' '+unit();
- const title=f=>f.project+' · '+label(f);
+ const title=f=>f.area?f.project+' · '+label(f):f.project;
  const name=i=>local(roomNames[i]);
+ const refreshNrg=bindNrg({$,local,choose:changeFlat,ask,homes,label,total:planCount});
  const quote=$('#ap-quote'), viewer=$('#ap-zoom'), form=$('#ap-form');
  const diagram=$('.ap-drawing'), home=$('#ap-home'), what=$('#ap-what');
  const setText=(sel,str)=>{$(sel).textContent=str};
@@ -83,6 +88,7 @@ export function createApartments({$, $$, local, t, showDialog, goToSection, sign
    }
  }
  function selectRoom(n,scroll=false,update=true){
+   if(flat.extra)return;
    room=(n+5)%5;
    if(update)syncURL();
    pressed('[data-zone]',room);
@@ -101,6 +107,7 @@ export function createApartments({$, $$, local, t, showDialog, goToSection, sign
  }
  function changeFlat(f,update=true){
    flat=f;
+   refreshNrg(f);
    showCover();
    pressed('[data-builder]',builders.indexOf(f.developer));
    const choices=flats.filter(p=>p.developer===flat.developer);
@@ -111,6 +118,7 @@ export function createApartments({$, $$, local, t, showDialog, goToSection, sign
      opts.dataset.lang=t('apNav');
    }
    pressed('[data-flat]',choices.indexOf(flat));
+   if(f.extra){if(update)syncURL();return}
    setText('.ap-name strong',f.project+' · '+f.area+' '+unit());
    $('.ap-name a').href=f.source;
    diagram.innerHTML=floorPlans[flat.id];
@@ -131,7 +139,7 @@ export function createApartments({$, $$, local, t, showDialog, goToSection, sign
  function render(){
    buttons('.ap-devs',builders,'data-builder',i=>changeFlat(flats.find(p=>p.developer===builders[i])));
    buttons('.ap-tabs',roomNames.map((r,i)=>icons[i]+'<span>'+local(r)+'</span>'),'data-zone',i=>selectRoom(i));
-   home.replaceChildren(...flats.map(f=>new Option(f.developer+' · '+title(f),f.id)));
+   home.replaceChildren(...homes.map(f=>new Option(f.developer+' · '+title(f),f.id)));
    what.replaceChildren(new Option(t('apAll'),'all'),...roomNames.map((r,i)=>new Option(local(r),i)));
    changeFlat(flat,false);
  }
@@ -170,7 +178,7 @@ export function createApartments({$, $$, local, t, showDialog, goToSection, sign
    if(tel.value.trim()&&(digits.length<7||digits.length>15)){
      tel.setCustomValidity(t('apPhoneErr'));tel.reportValidity();return;
    }
-   const f=flats.find(p=>p.id===home.value);
+   const f=homes.find(p=>p.id===home.value);
    const all=what.value==='all', zone=all?(flat===f?room:0):Number(what.value);
    if(!f)return;
    const lines=[t('hello'),t('apAsk'),f.developer+' · '+title(f),all?t('apFull'):name(zone)];
@@ -187,7 +195,7 @@ export function createApartments({$, $$, local, t, showDialog, goToSection, sign
    window.open('https://t.me/giometrieuz?text='+encodeURIComponent(lines.join('\n')),'_blank','noopener,noreferrer');
  };
  function showCover(){
-   const f=flat, zone=heroRooms[f.id], current=flats.indexOf(f);
+   const f=flat.extra?flats[0]:flat, zone=heroRooms[f.id], current=flats.indexOf(f);
    const cover=$('.hero-scene img');
    const src=f.id==='zamon'?'/giometrie-zamon.webp':photos[f.photos[zone]];
    if(cover.getAttribute('src')!==src)cover.src=src;
@@ -197,20 +205,21 @@ export function createApartments({$, $$, local, t, showDialog, goToSection, sign
    setText('#ap-current',f.developer+' · '+f.project);
    setText('#announce',name(zone)+' · '+f.area+' '+unit());
    $('.ap-scene').onclick=()=>{
+     if(flat.extra)changeFlat(f,false);
      selectRoom(zone,false,false);
      history.pushState(history.state,'',address());
      goToSection('#apartments',true);
    };
  }
  function advance(delta){
-   const next=flats[(flats.indexOf(flat)+delta+flats.length)%flats.length];
+   const next=flats[(Math.max(0,flats.indexOf(flat))+delta+flats.length)%flats.length];
    room=heroRooms[next.id];
    changeFlat(next);
  }
  window.addEventListener('popstate',()=>{
    const query=new URLSearchParams(location.search);
    room=/^[0-4]$/.test(query.get('zone'))?Number(query.get('zone')):0;
-   changeFlat(flats.find(f=>f.id===query.get('flat'))||flats[0],false)
+   changeFlat(homes.find(f=>f.id===query.get('flat'))||flats[0],false)
  },{signal});
  return {render,advance,request:()=>ask(flat)};
 }
