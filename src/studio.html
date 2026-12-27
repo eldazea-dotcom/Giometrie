@@ -19,19 +19,20 @@
 <main>
 <section class="hero" id="top" aria-labelledby="main-title">
   <div class="hero-scene" aria-hidden="true">
-    <img class="scene first current" src="/studio/kitchen.webp" fetchpriority="high" alt="">
-    <img class="scene" src="/studio/bedroom.webp" alt="">
-    <img class="scene walnut" src="/giometrie-wardrobe/walnut.webp" alt="">
+    <img class="scene first current" fetchpriority="high" alt="">
+    <img class="scene" fetchpriority="low" alt="">
+    <img class="scene" fetchpriority="low" alt="">
   </div>
   <header class="wrap">
     <a href="#top" class="brand"><img src="/studio/logo.png" width="630" height="106" alt="Giometrie"></a>
     <nav id="nav">
+      <a href="#apartments" data-t="apNav">Xonadonlar</a>
       <a href="/catalog" data-t="catalogLink">Katalog</a>
       <a href="#designs" data-t="navDesign">Dizayn</a>
-      <a href="#wardrobe" data-t="closet">Şkaf</a>
+      <a class="ap-extra" href="#wardrobe" data-t="closet">Şkaf</a>
       <a href="#projects" data-t="navWork">Işlarimiz</a>
       <a href="#materials" data-t="navMaterial">Materiallar</a>
-      <a href="#contract" data-t="navContract">Şartnoma</a>
+      <a class="ap-extra" href="#contract" data-t="navContract">Şartnoma</a>
       <a href="#contact" data-t="navContact">Aloqa</a>
     </nav>
     <div class="tools">
@@ -43,30 +44,54 @@
   </header>
   <div class="hero-copy wrap">
     <p class="eyebrow" data-t="kicker">Toşkent · Mebel fabrikasi</p>
-    <h1 id="main-title"><span data-t="line1">Buyurtma</span><br><span data-t="line2">asosida mebel</span></h1>
-    <p class="intro" data-t="intro">Oşxona, şkaf va ofis mebellarini xonangizga moslab tayyorlaymiz va örnatamiz.</p>
+    <h1 id="main-title"><span data-t="line1">Butun uy uçun</span><br><span data-t="line2">mebel</span></h1>
+    <p class="intro" data-t="intro">Xonadoningiz çizmasi asosida barça xonalarga mos mebelni loyihalaymiz, tayyorlaymiz va örnatamiz.</p>
     <div class="hero-actions">
-      <button class="btn light" data-quote data-t="ask">Narxni biliş</button>
-      <button class="watch" data-watch><span class="circle"><svg><use href="#play"/></svg></span><span data-t="watch">Videoni köriş</span></button>
+      <a class="btn light" href="#apartments"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 21H3V3h18v18h-5M3 12h6m6 0h6M13 3v5m0 4h2v3"/></svg><span data-t="apChoose">Xonadonni tanlaş</span></a>
+      <button class="text-link" data-general data-t="apHeroQuote">Narxni biliş</button>
     </div>
-  </div>
-  <div class="point">
-    <button class="hotspot" aria-expanded="false" aria-controls="info"><svg><use href="#plus"/></svg></button>
-    <div id="info" hidden><strong></strong><span></span><button class="text-link" data-t="see">Batafsil</button></div>
   </div>
   <div class="hero-foot wrap">
+    <button class="ap-scene" aria-live="polite"><span>NRG-BI &nbsp;·&nbsp; Zamon</span><span id="announce"></span></button>
     <div class="slider">
+      <div class="position"><span id="now">01</span><div><i></i></div><span>03</span></div>
       <button class="circle" data-slide="-1" data-aria="previous"><svg><use href="#prev"/></svg></button>
       <button class="circle" data-slide="1" data-aria="next"><svg><use href="#next"/></svg></button>
-      <div class="position"><span id="now">01</span><div><i></i></div><span>03</span></div>
-    </div>
-    <div class="thumbs">
-      <button data-scene="0" aria-pressed="true"><img src="/studio/kitchen-sm.webp" alt="Oşxona"></button>
-      <button data-scene="1" aria-pressed="false"><img src="/studio/bedroom-sm.webp" alt="Yotoqxona"></button>
-      <button data-scene="2" aria-pressed="false"><img src="/studio/walnut-sm.webp" alt="Bronza oynali şkaf"></button>
     </div>
   </div>
-  <span id="announce" class="sr" aria-live="polite"></span>
+</section>
+<section class="wrap" id="apartments" aria-labelledby="ap-title">
+  <div class="ap-heading">
+    <h2 id="ap-title" data-t="apTitle"></h2>
+    <button class="text-link" data-custom data-t="apMissing"></button>
+  </div>
+  <div class="ap-devs" role="group" data-aria="apBuilder"></div>
+  <div class="ap-line">
+    <div class="ap-options" role="group" data-aria="apChoose"></div>
+    <button class="ap-copy"><svg aria-hidden="true"><use href="#duplicate"/></svg><span data-t="apShare"></span></button>
+  </div>
+  <div class="ap-interior">
+    <div class="ap-left">
+      <div class="ap-name"><strong></strong><a target="_blank" rel="noopener noreferrer" data-t="apSource"></a></div>
+      <div class="ap-stage"><div class="ap-drawing"></div></div>
+      <p class="ap-help" data-t="apHelp"></p>
+    </div>
+    <div class="ap-right">
+      <div class="ap-tabs" role="group" data-aria="apChooseRoom"></div>
+      <button class="ap-image" aria-haspopup="dialog">
+        <img decoding="async" loading="lazy" alt="">
+        <span class="circle"><svg aria-hidden="true"><use href="#expand"/></svg></span>
+      </button>
+      <div class="ap-details" aria-live="polite" aria-atomic="true">
+        <h3></h3>
+        <p></p><button class="text-link" data-by-zone data-t="apZone"></button>
+      </div>
+    </div>
+  </div>
+  <div class="ap-below">
+    <p data-t="apConcept"></p>
+    <button class="btn dark" data-package data-t="apPrice"></button>
+  </div>
 </section>
 <section class="wrap section" id="designs">
   <div class="section-head">
@@ -264,4 +289,27 @@
     </div>
     <a class="form-phone" href="tel:+998920248636"><svg><use href="#phone"/></svg>+998 92 024 86 36</a>
   </div>
+</dialog>
+<dialog id="ap-zoom" aria-labelledby="az-caption">
+  <button class="circle dismiss" data-close data-aria="close"><svg><use href="#close"/></svg></button>
+  <img alt="">
+  <div><button class="circle" data-ap-step="-1" data-aria="previous"><svg><use href="#prev"/></svg></button>
+  <span id="az-caption"></span>
+  <button class="circle" data-ap-step="1" data-aria="next"><svg><use href="#next"/></svg></button></div>
+</dialog>
+<dialog id="ap-quote" aria-labelledby="apq-label">
+  <button class="circle dismiss" data-close data-aria="close"><svg><use href="#close"/></svg></button>
+  <h3 id="apq-label" data-t="apRequest"></h3>
+  <form id="ap-form">
+    <label><span data-t="apHome"></span><select id="ap-home"></select></label>
+    <label><span data-t="apWant"></span><select id="ap-what"></select></label>
+    <div class="ap-fields">
+      <label><span data-t="apFirst"></span><input type="text" name="name" maxlength="65" autocomplete="given-name"></label>
+      <label><span data-t="apTel"></span><input type="tel" name="tel" maxlength="24" autocomplete="tel" placeholder="+998" pattern="\+?[0-9 \(\)\-]{7,23}"></label>
+    </div>
+    <label><span data-t="apNote"></span><textarea name="note" rows="2" maxlength="400" data-ph="apPlaceholder"></textarea></label>
+    <p data-t="apTelegram"></p>
+    <button type="submit" class="btn dark"><svg aria-hidden="true"><use href="#tg"/></svg><span data-t="send"></span></button>
+  </form>
+  <a class="form-phone" href="tel:+998920248636"><svg><use href="#phone"/></svg>+998 92 024 86 36</a>
 </dialog>

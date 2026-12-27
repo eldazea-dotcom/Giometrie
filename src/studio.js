@@ -1,3 +1,4 @@
+import { apartmentCopy, createApartments } from './apartments.js';
 import { finishes, contractInfo, designs } from './studio-collections.js';
 
 // All markup is a bundled, static template. User input is only used as text or encoded form values.
@@ -14,8 +15,6 @@ const copy = {
   factoryLink:['Fabrika haqida','О фабрике'],visitLink:['Manzil','Как нас найти'],faqLink:['Savol-javob','Вопросы и ответы'],
   navWork:['Loyihalar','Проекты'],navMaterial:['Materiallar','Материалы'],navUs:['Biz haqimizda','О нас'],navContact:['Aloqa','Контакты'],
   kicker:['Toşkent · Mebel fabrikasi','Ташкент · Мебельная фабрика'],
-  line1:['Buyurtma','Мебель'],line2:['asosida mebel','на заказ'],
-  intro:['Oşxona, şkaf va ofis mebellarini xonangizga moslab tayyorlaymiz va örnatamiz.','Изготавливаем и устанавливаем кухни, шкафы и офисную мебель по вашим размерам.'],
   ask:['Narxni biliş','Узнать стоимость'],watch:['Videoni köriş','Смотреть видео'],ourfilm:['Yoritilgan javonli ofis','Кабинет с подсветкой'],
   menu:['Menyu','Меню'],close:['Yopiş','Закрыть'],next:['Keyingi loyiha','Следующий проект'],previous:['Oldingi loyiha','Предыдущий проект'],
   projects:['Tanlangan loyihalar','Наши проекты'],filter:['Mebel turi böyiça saralaş','Фильтр по типу мебели'],
@@ -38,7 +37,6 @@ const copy = {
   message:['Xabar matni','Текст сообщения'],send:['Telegramni oçiş','Открыть Telegram'],edit:['Özgartiriş','Изменить'],copy:['Nusxa oliş','Скопировать'],
   copied:['Nusxa olindi','Скопировано'],select:['Matnni nusxalang','Скопируйте текст'],project:['Namuna','Пример'],tone:['Fasad rangi','Цвет фасадов'],
   hello:['Assalomu alaykum, GIOMETRIE! Mebelning taxminiy narxini bilmoqçiman.','Здравствуйте, GIOMETRIE! Хочу узнать примерную стоимость мебели.'],
-  title:['GIOMETRIE — Toşkentda buyurtma asosida mebel','GIOMETRIE — мебель на заказ в Ташкенте']
 };
 Object.assign(copy,{
  navWork:['Işlarimiz','Работы'],projects:['Tayyor işlarimiz','Готовые работы'],
@@ -84,11 +82,7 @@ Object.assign(copy,{
 });
 const featured=['walnut','beige','vanity','concept-office','kids','walkin'];
 const galleryItems=[...featured.map(byKey),...projects.filter(p=>!p.real&&!featured.includes(p.key))];
-const scenes=[
-  {key:'kitchen',x:78,y:73},
-  {key:'bedroom',x:67,y:51,tag:['Pardoz stoli','Туалетный столик'],tip:['Şkaf orasidagi közgu va yoritilgan tokçalar.','Зеркало и полки с подсветкой в нише шкафа.']},
-  {key:'walnut',x:70,y:47,tag:['Bronza oynali şkaf','Шкаф с бронзовым стеклом'],tip:['Yonğoq tusli fasad, bronza rangli şişa va iliq içki yoritiş.','Фасады под орех, тонированное стекло и тёплая подсветка.']}
-];
+Object.assign(copy,apartmentCopy);
 const shades=[
   {key:'cream',color:'#dfd2bd',name:['Qaymoqrang','Сливочный'],note:['Oç fasadlar yoruğlikni qaytarib, oşxonani kengroq körsatadi.','Светлые фасады отражают дневной свет и зрительно расширяют кухню.']},
   {key:'olive',color:'#858568',name:['Zaytun','Оливковый'],note:['Zaytun rangi yoğoçning iliq tuslari bilan uyğunlaşadi.','Мягкий оливковый оттенок сочетается с тёплым рисунком дерева.']},
@@ -110,47 +104,12 @@ const requestedRoom=new URLSearchParams(location.search).get('room');
 let current=0,filter=roomFilters.includes(requestedRoom)?requestedRoom:'all',shade=0,activeProject,choice=null;
 const mobile=matchMedia('(max-width:740px)');
 const htmlText=(selector,value)=>{$(selector).textContent=value};
-const unpop=()=>{$('.hotspot').setAttribute('aria-expanded','false');$('#info').hidden=true};
-function positionHotspot(){
-  const scene=scenes[current];
-  if(mobile.matches){
-    const start=$('.hero-copy .eyebrow').getBoundingClientRect().top-$('.hero').getBoundingClientRect().top;
-    $('.hero').style.setProperty('--copy-start',start+'px');
-  }
-  $('.point').style.left=mobile.matches?'':scene.x+'%';
-  $('.point').style.top=mobile.matches?'':scene.y+'%';
-  $('.point').classList.toggle('kitchen-point',current===0);
-}
+const apartments=createApartments({$, $$, local, t, showDialog, goToSection, signal});
 function showSlide(index){
-  current=(index+scenes.length)%scenes.length;
-  $$('.scene').forEach((item,i)=>item.classList.toggle('current',current===i));
-  $$('[data-scene]').forEach((item,i)=>{
-    item.setAttribute('aria-pressed',i===current);
-    $('img',item).alt=local(byKey(scenes[i].key).title);
-  });
-  htmlText('#now','0'+(current+1));
-  $('.position i').style.transform='translateX('+current*100+'%)';
-  unpop();positionHotspot();
-  const s=scenes[current],p=byKey(s.key);
-  htmlText('#info strong',local(s.tag||p.tag));htmlText('#info span',local(s.tip||p.tip));
-  $('.hotspot').setAttribute('aria-label',local(s.tag||p.tag));
-  const closet=s.key==='walnut';
-  htmlText('#info button',t(closet?'choose':'see'));
-  const mainAction=$('.hero-actions [data-quote]');
-  mainAction.textContent=t(closet?'choose':'ask');
-  mainAction.onclick=()=>closet?visitWardrobe():ask();
-  htmlText('#announce',local(p.title));
+  current=(index+3)%3;
+  apartments.slide(current);
 }
 $$('[data-slide]').forEach(b=>b.onclick=()=>showSlide(current+Number(b.dataset.slide)));
-$$('[data-scene]').forEach(b=>b.onclick=()=>showSlide(Number(b.dataset.scene)));
-$('.hotspot').onclick=()=>{const expanded=$('#info').hidden;$('#info').hidden=!expanded;$('.hotspot').setAttribute('aria-expanded',expanded)};
-$('#info button').onclick=()=>{unpop();showProject(scenes[current].key)};
-mobile.addEventListener('change',positionHotspot,{signal});
-if('ResizeObserver' in window){
- const ro=new ResizeObserver(positionHotspot);
- ro.observe($('.hero'));ro.observe($('.hero-copy'));
- signal.addEventListener('abort',()=>ro.disconnect(),{once:true});
-}
 let gesture;
 $('.hero').addEventListener('touchstart',e=>{gesture=e.touches.length===1&&!e.target.closest('button,a')?e.touches[0]:null},{passive:true});
 $('.hero').addEventListener('touchend',e=>{
@@ -164,10 +123,10 @@ $('.hamb').onclick=e=>{
  const opening=!$('header').classList.contains('open');menu(opening);
  if(opening&&e.detail===0)$('nav a').focus({preventScroll:true});
 };
-scope.addEventListener('click',e=>{if(!e.target.closest('.point'))unpop();if(!e.target.closest('.hamb'))menu(false)});
+scope.addEventListener('click',e=>{if(!e.target.closest('.hamb'))menu(false)});
 scope.addEventListener('keydown',e=>{
  if($('dialog[open]'))return;
- if(e.key==='Escape'){unpop();if($('header').classList.contains('open'))$('.hamb').focus();menu(false)}
+ if(e.key==='Escape'){if($('header').classList.contains('open'))$('.hamb').focus();menu(false)}
  if(e.target.closest('.hero')&&['ArrowLeft','ArrowRight'].includes(e.key))showSlide(current+(e.key==='ArrowLeft'?-1:1));
 });
 let shown=6;
@@ -436,7 +395,7 @@ function renderAgreement(){
  $('#get-agreement').href='https://t.me/giometrieuz?text='+encodeURIComponent(t('agreementText'));
 }
 function showDialog(d){
- unpop();menu(false);
+ menu(false);
  d.showModal();d.scrollTop=0;document.documentElement.classList.add('studio-modal');
 }
 $$('dialog').forEach(d=>{
@@ -554,7 +513,7 @@ function render(){
  $$('[data-language]').forEach(n=>n.setAttribute('aria-pressed',language===n.dataset.language));
  $('#types').innerHTML=['kitchen','closet','sleep','child','office','other'].map(key=>'<label><input type="radio" name="type" value="'+key+'"><span>'+t(key)+'</span></label>').join('');
  $('#steps').innerHTML=steps.map(([label,a],i)=>'<details '+(i?'':'open')+'><summary>'+local(label)+icon('plus')+'</summary><p>'+local(a)+'</p></details>').join('');
- showSlide(current);renderGallery();renderWardrobe();materials();materialText();renderAgreement();
+ apartments.render();showSlide(current);renderGallery();renderWardrobe();materials();materialText();renderAgreement();
 }
 $$('[data-language]').forEach(btn=>btn.onclick=()=>{
  language=btn.dataset.language;syncLanguage(language);
@@ -569,6 +528,7 @@ if(location.hash)requestAnimationFrame(()=>requestAnimationFrame(()=>{
  if(!signal.aborted)goToSection(location.hash,false);
 }));
 $('.mobile-bar [data-quote]').onclick=()=>{
+ if(apartments.onPlan())return apartments.request();
  const rect=wardrobe.getBoundingClientRect();
  if(!wardrobe.hidden&&rect.top<innerHeight*.5&&rect.bottom>innerHeight*.5)askWardrobe();
  else ask()

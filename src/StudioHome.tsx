@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef } from 'react';
 import { useCart } from '@/hooks/useCart';
 import { useLanguage } from '@/hooks/useLanguage';
 import { useSEO } from '@/hooks/useSEO';
-import { getPageSeo } from '@/lib/pageSeo';
+import cover from './flat-cover.webp';
 import { mountStudio } from './studio.js';
 import template from './studio.html?raw';
 import css from './studio.css?raw';
@@ -10,9 +10,15 @@ import css from './studio.css?raw';
 export default function StudioHome() {
   const { language, setLanguage } = useLanguage();
   const { totalItems } = useCart();
-  const head = getPageSeo('home', language);
+  const head = language === 'ru' ? {
+    title: 'GIOMETRIE — мебель под ключ в Ташкенте',
+    description: 'Выберите планировку квартиры в Ташкенте. Кухня, спальня, прихожая, ТВ-зона и шкафы от замера до установки.'
+  } : {
+    title: 'GIOMETRIE — Toşkentda butun uy uçun mebel',
+    description: 'Xonadoningizni tanlang. Oşxona, yotoqxona, dahliz, TV zona va şkaflarni loyihalaymiz, tayyorlaymiz va örnatamiz.'
+  };
   useSEO({ title: head.title, description: head.description, ogTitle: head.title,
-    ogDescription: head.description, ogImage: 'https://www.giometrie.uz/studio/kitchen.webp' });
+    ogDescription: head.description, ogImage: new URL(cover, window.location.origin).href });
 
   const host = useRef<HTMLDivElement>(null);
   const initial = useRef({ language, setLanguage, totalItems });

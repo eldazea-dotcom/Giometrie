@@ -1,0 +1,210 @@
+import { flats } from './flat-data.js';
+import { floorPlans } from './flat-plans.js';
+import { photos } from './flat-images.js';
+
+export const apartmentCopy = {
+  line1:['Butun uy uçun','Мебель под ключ'],
+  line2:['mebel','для квартиры'],
+  intro:['Xonadoningiz çizmasi asosida barça xonalarga mos mebelni loyihalaymiz, tayyorlaymiz va örnatamiz.','По плану вашей квартиры спроектируем, изготовим и установим мебель для всех комнат.'],
+  title:['GIOMETRIE — Toşkentda butun uy uçun mebel','GIOMETRIE — мебель под ключ в Ташкенте'],
+  apNav:['Xonadonlar','Квартиры'],
+  apChoose:['Xonadonni tanlaş','Выбрать квартиру'],apHeroQuote:['Narxni biliş','Узнать цену'],
+  apTitle:['Xonadoningizni tanlang','Выберите квартиру'],
+  apMissing:['Mening uyim röyxatda yöq','Моего дома нет в списке'],
+  apBuilder:['Quruvçi kompaniya','Застройщик'],
+  apSource:['Asl çizma','Исходный план'],
+  apShare:['Havolani nusxalaş','Скопировать ссылку'],
+  apHelp:['Mebelni köriş uçun çizmadagi belgini bosing.','Нажмите на значок на плане, чтобы увидеть мебель.'],
+  apConcept:['Bu GIOMETRIE mustaqil tayyorlagan dizayn namunasi. Mebelning aniq ölçamlarini joyida tekşiramiz.','Схема и интерьеры — самостоятельная концепция GIOMETRIE по опубликованной планировке. Размеры уточним на замере.'],
+  apChooseRoom:['Mebelni tanlang','Выберите зону'],
+  apPrice:['Xonadon uçun narxni biliş','Рассчитать всю квартиру'],
+  apRequest:['Mebel narxini biliş','Расчёт стоимости'],
+  apFirst:['Ismingiz','Ваше имя'],apTel:['Telefon','Телефон'],
+  apHome:['Turar joy majmuasi','Жилой комплекс'],
+  apWant:['Qanday mebel kerak?','Какая мебель нужна?'],
+  apNote:['Izoh','Комментарий'],
+  apPlaceholder:['Masalan, majmua nomi, ölçamlar yoki rang','Например, название дома, размеры или цвет'],
+  apTelegram:['Ism va telefonni xohişingizga köra kiriting. Telegramda xabarni tekşirib, çizmangizni qöşib yuboring.','Имя и телефон можно не заполнять. Проверьте и отправьте сообщение в Telegram. Там же можно приложить свой план.'],
+  apAny:['Öz çizmam böyiça','По моей планировке'],
+  apAll:['Butun xonadon','Вся квартира'],
+  apFull:['Oşxona, yotoqxona, dahliz, TV zona va şkaflar','Кухня, спальня, прихожая, ТВ-зона и шкафы'],
+  apAsk:['Mebel narxini hisoblab bering.','Рассчитайте, пожалуйста, стоимость мебели.'],
+  apZone:['Şu mebel narxini biliş','Рассчитать эту мебель'],
+  apShow:['Rasmni kattalaştiriş','Увеличить изображение'],
+  apPhoneErr:['Telefon raqamini tekşiring.','Проверьте номер телефона.']
+};
+const roomNames=[['Oşxona','Кухня'],['Yotoqxona','Спальня'],['Dahliz','Прихожая'],['TV zona','ТВ-зона'],['Şkaflar','Шкафы']];
+const icons=[
+'M2 4h20v16H2zM2 10h20M2 14h20M9 4v6m6-6v6M7 14v6m10-6v6m-7-3h4',
+'M2 19v-7h20v7M2 17h20M4 12V5h16v7M7 12V9h4v3m2 0V9h4v3',
+'M5 21V3h14v18M3 21h18M9 21V6h7v15M13 14h.6',
+'M2 4h20v12H2zM8 20h8M12 16v4',
+'M4 3h16v17H4zM12 3v17M9 10v3m6-3v3M6 20v1m12-1v1'
+].map(d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>');
+const builders=[...new Set(flats.map(a=>a.developer))];
+const heroRooms=[3,0,1];
+
+export function createApartments({$, $$, local, t, showDialog, goToSection, signal}) {
+ const params = new URLSearchParams(location.search);
+ let flat=flats.find(a=>a.id===params.get('flat'))||flats[0];
+ let room=/^[0-4]$/.test(params.get('zone'))?Number(params.get('zone')):0;
+ const unit=()=>local(['m²','м²']);
+ const label=f=>f.rooms+local([' xonali','-комн.'])+' · '+f.area+' '+unit();
+ const title=f=>f.project+' · '+label(f);
+ const name=i=>local(roomNames[i]);
+ const quote=$('#ap-quote'), viewer=$('#ap-zoom'), form=$('#ap-form');
+ const diagram=$('.ap-drawing'), home=$('#ap-home'), what=$('#ap-what');
+ const setText=(sel,str)=>{$(sel).textContent=str};
+ const buttons=(parent,options,attribute,callback)=>{
+   const target=$(parent);
+   target.replaceChildren(...options.map((entry,i)=>{
+     const b=document.createElement('button');
+     b.type='button'; b.setAttribute(attribute,i);
+     b.innerHTML=entry;
+     b.onclick=()=>callback(i);
+     return b;
+   }));
+ };
+ const pressed=(selector,index)=> $$(selector).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+ const address=(target=flat,zone=room)=>{
+   const url=new URL(location.href);
+   url.searchParams.set('flat',target.id);
+   url.searchParams.set('zone',zone);
+   url.hash='apartments';
+   return url;
+ };
+ function syncURL() {
+   const url=address();
+   url.hash=location.hash==='#apartments'?'apartments':location.hash;
+   history.replaceState(history.state,'',url);
+ }
+ function revealRoom(){
+   const section=$('.ap-right');
+   if(window.matchMedia('(max-width:800px)').matches){
+     section.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+   }
+ }
+ function selectRoom(n,scroll=false,update=true){
+   room=(n+5)%5;
+   if(update)syncURL();
+   pressed('[data-zone]',room);
+   $$('.ap-pin').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.pin===room)));
+   const size=flat.sizes[room], text=name(room)+(size?' · '+size+' '+unit():'');
+   const caption=flat.project+' · '+text;
+   const photo=photos[flat.photos[room]];
+   const image=$('.ap-image img');
+   image.src=photo;image.alt=caption;
+   $('.ap-image').setAttribute('aria-label',t('apShow')+' · '+caption);
+   setText('.ap-details h3', text);
+   setText('.ap-details p',local(flat.ideas[room]));
+   setText('#az-caption',caption);
+   if(viewer.open){$('#ap-zoom img').src=photo;$('#ap-zoom img').alt=caption}
+   if(scroll) revealRoom();
+ }
+ function changeFlat(f,update=true){
+   flat=f;
+   pressed('[data-builder]',builders.indexOf(f.developer));
+   const choices=flats.filter(p=>p.developer===flat.developer);
+   const opts=$('.ap-options');
+   if(opts.dataset.brand!==flat.developer||opts.dataset.lang!==t('apNav')){
+     buttons('.ap-options',choices.map(p=>'<strong>'+p.project+'</strong><span>'+label(p)+'</span>'),'data-flat',i=>changeFlat(choices[i]));
+     opts.dataset.brand=flat.developer;
+     opts.dataset.lang=t('apNav');
+   }
+   pressed('[data-flat]',choices.indexOf(flat));
+   setText('.ap-name strong',f.project+' · '+f.area+' '+unit());
+   $('.ap-name a').href=f.source;
+   diagram.innerHTML=floorPlans[flat.id];
+   const drawing=$('svg',diagram);
+   drawing.setAttribute('aria-hidden','true');
+   const box=drawing.viewBox.baseVal;
+   diagram.style.setProperty('--ar',box.width/box.height);
+   $$('g[data-room]',drawing).sort((a,b)=>+a.dataset.room- +b.dataset.room).forEach(g=>{
+     const {room:r,x,y}=g.dataset;
+     const b=document.createElement('button');
+     b.className='ap-pin';b.style.left=x+'%';b.style.top=y+'%';b.dataset.pin=r;
+     b.innerHTML=icons[r];b.setAttribute('aria-label',f.project+' · '+name(+r));b.title=name(+r);
+     g.onclick=b.onclick=()=>selectRoom(+r,true);
+     diagram.append(b);
+   });
+   selectRoom(room,false,update);
+ }
+ function render(){
+   buttons('.ap-devs',builders,'data-builder',i=>changeFlat(flats.find(p=>p.developer===builders[i])));
+   buttons('.ap-tabs',roomNames.map((r,i)=>icons[i]+'<span>'+local(r)+'</span>'),'data-zone',i=>selectRoom(i));
+   home.replaceChildren(new Option(t('apAny'),''),...flats.map(f=>new Option(f.developer+' · '+title(f),f.id)));
+   what.replaceChildren(new Option(t('apAll'),'all'),...roomNames.map((r,i)=>new Option(local(r),i)));
+   changeFlat(flat,false);
+ }
+ function ask(f=null, zone='all'){
+   home.value=f?.id||''; what.value=zone;
+   form.elements.tel.setCustomValidity('');
+   showDialog(quote);
+ }
+ function onPlan(){const b=$('#apartments').getBoundingClientRect();return b.top<innerHeight*.6&&b.bottom>innerHeight*.4}
+ $('[data-general]').onclick=()=>ask();
+ $('[data-custom]').onclick=()=>ask();
+ $('[data-package]').onclick=()=>ask(flat);
+ $('[data-by-zone]').onclick=()=>ask(flat,room);
+ $('.ap-image').onclick=()=>{
+   const target=$('#ap-zoom img'),from=$('.ap-image img');
+   target.src=from.src;target.alt=from.alt;showDialog(viewer)
+ };
+ $$('[data-ap-step]').forEach(b=>b.onclick=()=>selectRoom(room+Number(b.dataset.apStep)));
+ viewer.addEventListener('keydown',e=>{
+   if(e.key==='ArrowRight'||e.key==='ArrowLeft')selectRoom(room+(e.key==='ArrowRight'?1:-1));
+ });
+ let reset;
+ $('.ap-copy').onclick=async()=>{
+   const url=address().href;
+   try{
+     await navigator.clipboard.writeText(url);
+     setText('.ap-copy span',t('copied'));
+     clearTimeout(reset);
+     reset=setTimeout(()=>setText('.ap-copy span',t('apShare')),2200);
+   }catch{window.prompt(t('apShare'),url)}
+ };
+ signal.addEventListener('abort',()=>clearTimeout(reset),{once:true});
+ form.elements.tel.oninput=()=>form.elements.tel.setCustomValidity('');
+ form.onsubmit=e=>{
+   e.preventDefault();
+   const byName=form.elements.namedItem('name').value.trim(), tel=form.elements.tel;
+   const digits=tel.value.replace(/\D/g,'');
+   if(tel.value.trim()&&(digits.length<7||digits.length>15)){
+     tel.setCustomValidity(t('apPhoneErr'));tel.reportValidity();return;
+   }
+   const f=flats.find(p=>p.id===home.value);
+   const all=what.value==='all', zone=all?(flat===f?room:0):Number(what.value);
+   const lines=[t('hello'),t('apAsk'),f?f.developer+' · '+title(f):t('apAny'),all?t('apFull'):name(zone)];
+   if(byName)lines.push(byName);
+   if(tel.value.trim())lines.push(tel.value.trim());
+   if(form.elements.note.value.trim())lines.push(form.elements.note.value.trim());
+   if(f){
+     const ref=address(f,zone);
+     ref.search='?flat='+f.id+'&zone='+zone+'&lang='+local(['uz','ru']);
+     lines.push(ref.href);
+   }
+   window.open('https://t.me/giometrieuz?text='+encodeURIComponent(lines.join('\n')),'_blank','noopener,noreferrer');
+ };
+ function slide(i){
+   const zone=heroRooms[i],f=flats[0];
+   $$('.hero-scene img').forEach((img,n)=>{
+     if(!img.hasAttribute('src'))img.src=photos[f.photos[heroRooms[n]]];
+     img.classList.toggle('current',n===i);
+   });
+   setText('#now','0'+(i+1));
+   $('.position i').style.transform='translateX('+i*100+'%)';
+   setText('#announce',name(zone)+' · '+f.area+' '+unit());
+   $('.ap-scene').onclick=()=>{
+     room=zone;changeFlat(f,false);
+     history.pushState(history.state,'',address());
+     goToSection('#apartments',true);
+   };
+ }
+ window.addEventListener('popstate',()=>{
+   const query=new URLSearchParams(location.search);
+   room=/^[0-4]$/.test(query.get('zone'))?Number(query.get('zone')):0;
+   changeFlat(flats.find(f=>f.id===query.get('flat'))||flats[0],false)
+ },{signal});
+ return {render,slide,onPlan,request:()=>ask(flat)};
+}
