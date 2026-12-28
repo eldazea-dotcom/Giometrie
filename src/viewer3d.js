@@ -1,3 +1,4 @@
+import {renderer} from './studio3d.js';
 // Keep the 3D scene independent from the room photography, plan, and original dimensioned drawings.
 const css=`
 .v3{background:#faf8f4;color:#453b30;width:100%;border-radius:9px;border:1px solid #e1dace;overflow:hidden;text-align:left;--ink3:#463629}
@@ -80,49 +81,63 @@ export function viewer3d({L,showDialog,signal,host,onError}){
  const ctx=canvas.getContext('2d',{alpha:false});
  const pointers=new Map();
  const cam={turn:0,tilt:0,zoom:1,panX:0,panY:0,finish:0};
- let data,zone,key=0,frame=0,open=false,enabled=false,started=false,visible=false;
- let pending=null,inFlight=null,worker=null,local=null,bad=false,timer,seq=0,drag,touch,subject,full;
+ const local=renderer();
+ let data,zone,key=0,frame=0,open=false,enabled=false,started=false;
+ let pending=null,inFlight=null,worker=null,bad=false,timer,deadline,seq=0,drag,touch,subject,full;
  function button(name,fn){
   const b=node('button');b.type='button';if(name)b.innerHTML=svg(glyph[name]);b.onclick=fn;return b;
  }
  function named(b,name){b.title=name;b.setAttribute('aria-label',name)}
  function send(){
-  if(!enabled||!visible||bad||!pending||inFlight||signal.aborted)return;
+  if(!enabled||bad||!pending||inFlight||signal.aborted)return;
   const message=pending;pending=null;inFlight=message;
   if(!started){
    started=true;
    try{
     worker=new Worker(new URL('./projection-worker.js',import.meta.url),{type:'module'});
-    worker.onmessage=e=>present(e.data);
+    worker.onmessage=e=>{if(e.data.frame===inFlight?.frame)present(e.data)};
     worker.onerror=e=>{e.preventDefault();fallback()};
+    worker.onmessageerror=fallback;
    }catch{worker=null}
   }
-  if(worker){worker.postMessage(message);return}
-  (async()=>{
-   local??=(await import('./studio3d.js')).renderer();
-   if(!signal.aborted)present(local(message));
-  })().catch(()=>{bad=true;inFlight=null;onError()});
+  if(worker){
+   deadline=setTimeout(fallback,message.fast?1600:3500);
+   try{worker.postMessage(message)}catch{fallback()}
+   return;
+  }
+  try{present(local(message))}catch{bad=true;inFlight=null;onError()}
  }
  function fallback(){
-  worker?.terminate();worker=null;
+  clearTimeout(deadline);
+  if(!worker)return;
+  worker.onmessage=worker.onmessageerror=worker.onerror=null;worker.terminate();worker=null;
   if(!pending)pending=inFlight;
   inFlight=null;send();
  }
- function present(out){
-  inFlight=null;
+ function paint(out){
   if(!signal.aborted&&enabled&&out.key===key&&(!pending||pending.frame===out.frame||out.fast)){
    if(canvas.width!==out.width||canvas.height!==out.height){canvas.width=out.width;canvas.height=out.height}
    ctx.putImageData(new ImageData(out.rgba,out.width,out.height),0,0);
    loading.hidden=true;canvas.style.visibility='visible';
   }
-  send();
+ }
+ function present(out){
+  clearTimeout(deadline);inFlight=null;
+  paint(out);send();
  }
  function render(fast){
-  if(!data||!enabled||!visible||signal.aborted)return;
+  if(!data||!enabled||bad||signal.aborted)return;
   const w=stage.clientWidth,h=stage.clientHeight;
   if(!w||!h)return;
+  const rect=stage.getBoundingClientRect();
+  if(!dlg.open&&(rect.bottom < -360||rect.top>innerHeight+360))return;
   const px=fast?min(1,430/w,365/h):min(max(devicePixelRatio||1,1.6),dlg.open?1490/w:1050/w,dlg.open?1130/h:860/h);
-  pending={key,frame:++frame,data,z:zone,open,cam:{...cam},width:Math.round(w*px),height:Math.round(h*px),fast};
+  const msg={key,frame:++frame,data,z:zone,open,cam:{...cam},width:max(1,Math.round(w*px)),height:max(1,Math.round(h*px)),fast};
+  // Draw the first preview without waiting for a worker fetch, including on deep links.
+  if(fast&&!loading.hidden){
+   try{paint(local(msg));return}catch{/* try the worker below */}
+  }
+  pending=msg;
   send();
  }
  const {min,max}=Math;
@@ -224,14 +239,13 @@ export function viewer3d({L,showDialog,signal,host,onError}){
  nav.append(hint,controls);options.append(tone,row);root.append(head,stage,nav,options,size);
  slot.append(root);host.before(node('style','',css),slot);host.after(dlg);
  const dismiss=button('',()=>dlg.close());dismiss.hidden=true;dismiss.dataset.close='';dlg.append(dismiss);
- let observer;
- if(typeof IntersectionObserver!=='undefined'){
-  observer=new IntersectionObserver(([e])=>{visible=e.isIntersecting;if(visible)request()},{rootMargin:'360px'});
-  observer.observe(stage);
- }else visible=true;
+ // A rapid plan switch or initial jump to the furniture anchor can cross the
+ // viewport between layout passes. Check the actual viewport on the next frame.
+ window.addEventListener('scroll',()=>{if(enabled&&!loading.hidden&&!seq)request()},{passive:true,signal});
+ window.addEventListener('pageshow',()=>{if(enabled)request()},{signal});
  const resize=new ResizeObserver(()=>request());resize.observe(stage);
  signal.addEventListener('abort',()=>{
-  worker?.terminate();worker=null;observer?.disconnect();resize.disconnect();clearTimeout(timer);cancelAnimationFrame(seq);
+  worker?.terminate();worker=null;resize.disconnect();clearTimeout(timer);clearTimeout(deadline);cancelAnimationFrame(seq);
  },{once:true});
  return function show(showModel,f,z,short,long,caption,width){
   enabled=showModel;slot.hidden=!enabled;
