@@ -1,10 +1,13 @@
 import {projects as originalProjects} from './home-catalog.js';
 import {bashkentProjects,bashkentPacks} from './bashkent.js';
-import {offer,elevation,furnitureView} from './furniture.js';
+import {offer,elevation} from './furniture.js';
+import {completeSet,proposalGrid,viewOf} from './room-projects.js';
+import {verifiedPlans,verifiedPacks,newUnits} from './verified-plans.js';
 const projects=[...originalProjects,...bashkentProjects];
 const developerCount=new Set(projects.map(p=>p.developer)).size;
 const packs={
   ...bashkentPacks,
+  ...verifiedPacks,
   historic:()=>import('./plans-mb-archive.js'),
   golden:()=>import('./plans-golden.js'),
   sagbon:()=>import('./plans-sagbon.js'),
@@ -47,23 +50,22 @@ export function catalogue(existing){
     f.sketch=true;f.extra=false;
     f.source=f.url||f.page;
     f.dims=({'botanika-saroyi':{k:10.71},'flagman-tashkent':{k:7.9,l:19.17},meros:{k:9.75},park:{k:16},sanat:{k:11.48},yunusobod:{k:17.96,l:24.81}})[f.id]||{};
+    if(verifiedPlans[f.id]){
+     Object.assign(f,verifiedPlans[f.id],{sketch:false,catalog:true});
+    }
     Object.assign(f,offer(f));
    }
   }
   const added=[];
-  for(const row of p.units){
+  for(const item of [...p.units,...(newUnits[p.name]||[])]){
+   // The archived two-room Park record refers to the existing three-room plan.
+   if(item.id==='t-p112')continue;
+   const row=verifiedPlans[item.id]?{...item,...verifiedPlans[item.id]}:item;
    const f={...row,developer:p.developer,project:p.name,area:row.unmeasured?'—':String(row.area).replace('.',','),catalog:true};
    const same=orig.find(x=>quantity(x)===row.area&&x.rooms===row.rooms);
    if(same){if(row.image)same.original=row.image;continue}
    Object.assign(f,offer(f));
-   if(f.planCode) {
-    // Use the same furniture modules in both views. No wall measurements are inferred.
-    const [k,b,h,t,w]=f.span;
-    const sum=values=>values.reduce((a,b)=>a+b,0);
-    const compact=sum(k)<2700||(f.dims?.k&&f.dims.k<=8);
-    f.overhead=[sum(k),b[1]||b[0],b[1]?b[0]:0,sum(h),sum(t),w.length,w[0],compact?760:sum(k)<3300?1100:1400,compact?2:4];
-    f.roundTable=compact;
-   }
+   if(f.source?.includes(' ; rewritten summary'))f.source=p.url;
    added.push(f);
   }
   added.sort(sorted);
@@ -73,6 +75,7 @@ export function catalogue(existing){
   homes.push(...added);group.push(...added);
   p.list=group;p.selected=group[0];
   for(const f of group){
+   completeSet(f);
    f.group=p;
    const same=group.filter(m=>quantity(f)===quantity(m)&&m.rooms===f.rooms);
    if(same.length>1) f.variant=' · '+String.fromCharCode(65+same.indexOf(f));
@@ -83,8 +86,51 @@ export function catalogue(existing){
 const css=`
 #nrg-projects,#nrg-plan{scroll-margin-top:12px}#nrg-projects:focus,#nrg-plan:focus,#pr-kit:focus{outline:none}
 #nrg-projects{margin:1.35rem 0 0}
-#nrg-projects .ap-devs{flex-wrap:wrap;row-gap:0;overflow:visible}
-#nrg-projects .ap-devs button{max-width:100%}
+#nrg-projects .ap-devs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.62rem;border:0;overflow:visible;height:auto;align-items:stretch}
+#nrg-projects .ap-devs button{border:1px solid #e1dbd2;background:#fff;display:grid;grid-template-rows:52px auto;align-content:center;justify-items:center;justify-content:stretch;gap:.56rem;min-width:0;padding:.9rem .55rem .78rem;border-radius:9px;font-size:clamp(.74rem,.96vw,.98rem);font-weight:600;color:#4b443d;line-height:1.22;transition:border-color .16s,box-shadow .16s}
+#nrg-projects .ap-devs button::after{display:none}
+#nrg-projects .ap-devs img{display:block;max-width:100%;width:100%;height:100%;object-fit:contain;align-self:center;padding:0 6%}
+#nrg-projects .ap-devs button span{align-self:end;max-width:100%;text-wrap:balance}
+#nrg-projects .ap-devs button[aria-pressed=true]{border-color:#98623b;box-shadow:inset 0 0 0 1px #98623b,0 4px 13px #634b2e0d;color:#77431c}
+#nrg-projects .ap-devs button:hover{border-color:#976c48}
+#nrg-projects .ap-devs button:focus-visible,.pr-studies button:focus-visible{outline:2px solid #955d2c;outline-offset:3px}
+#nrg-projects .pr-grid button strong{overflow-wrap:anywhere}
+#nrg-projects .pr-grid button span{line-height:1.34}
+#apartments .ap-left{align-self:start;width:100%}
+#apartments .ap-stage{min-width:0}
+#apartments .ap-left .ap-name{gap:.6rem}
+#apartments .ap-left .ap-name strong{min-width:0;overflow-wrap:anywhere}
+#apartments .ap-left .ap-name a{flex-shrink:0}
+.pr-study{background:white;border-radius:7px;width:100%;padding:.98rem;color:#42362d;text-align:left}
+.pr-study header{position:static;text-shadow:none;background:none;display:block;padding:0;border:0;height:auto}
+.pr-study header strong{font-weight:700;font-size:1.02rem}
+.pr-study header p{margin:.42rem 0 .9rem;color:#665b50;line-height:1.45;font-size:.91rem}
+.pr-studies{display:grid;gap:.45rem;grid-template-columns:repeat(6,minmax(0,1fr))}
+.pr-studies button{border:1px solid #e8e0d8;background:#fffdfa;border-radius:6px;grid-column:span 2;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:.44rem .25rem .35rem;min-width:0}
+.pr-studies button:nth-child(-n+2){grid-column:span 3}
+.pr-studies span{font-size:.84rem;font-weight:650;display:flex;gap:.3rem;align-items:center;justify-content:center;margin-bottom:.4rem}
+.pr-studies span svg{height:1.15rem;width:1.15rem;stroke:currentColor;stroke-width:1.5;fill:none}
+.pr-studies button div svg{display:block;stroke:none;width:100%;height:auto}
+.pr-studies button[aria-pressed=true]{border-color:#975b2c;box-shadow:inset 0 0 0 1px #975b2c;background:#fdf8f2;color:#8a5023}
+.pr-studies button:hover{border-color:#975b2c}
+.pr-study .pr-my-plan{display:flex;min-height:44px;margin-top:.85rem;background:#f3ede5;width:100%;font-weight:600;font-size:.91rem;border-radius:5px;justify-content:center}
+.pr-kit .pr-extra{margin:.75rem 0;line-height:1.55;font-size:.9rem;background:#fffdfa;padding:.75rem .9rem;border-radius:5px}
+.pr-kit .pr-extra strong{display:block;color:#774920;margin-bottom:.3rem}
+.pr-kit .pr-extra p{margin:.2rem 0}
+@media(max-width:990px){
+ #nrg-projects .ap-devs{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #nrg-projects .ap-devs button{grid-template-rows:44px auto;font-size:.85rem}
+ #nrg-projects .ap-devs img{max-width:140px}
+}
+@media(max-width:620px){
+ #nrg-projects .ap-devs{gap:.38rem}
+ #nrg-projects .ap-devs button{grid-template-rows:36px auto;padding:.62rem .31rem .48rem;gap:.33rem;font-size:clamp(.67rem,2.8vw,.83rem)}
+ #nrg-projects .ap-devs img{padding:0 3%;max-width:114px}
+ .pr-study{padding:.65rem}
+ .pr-studies span{font-size:.74rem;gap:.19rem}
+ .pr-studies span svg{display:none}
+ .pr-studies button{padding:.5rem .12rem}
+}
 #nrg-projects .pr-grid:has(>button:nth-child(5):last-child){grid-template-columns:repeat(5,minmax(0,1fr))}
 @media(max-width:830px){#nrg-projects .pr-grid:has(>button:nth-child(5):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:365px){#nrg-projects .pr-grid:has(>button:nth-child(5):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -134,27 +180,9 @@ const css=`
 .pr-frame .ap-pin{height:clamp(29px,2.4vw,41px)}
 .pr-credit{font-size:.875rem;margin-top:.6rem;text-align:center}
 .pr-credit:empty{display:none}
-.pr-slot{padding:1.35rem;background:#fff;width:100%;color:#504538;line-height:1.6;border-radius:5px}
-.pr-slot .pr-my-plan,.pr-replace button{display:inline-flex;min-height:44px;margin-top:.65rem;border:1px solid #cfc2b1;border-radius:4px;padding:.45rem .8rem;font-size:.92rem;color:#604733;background:#fffcf7}
 .pr-replace{display:flex;justify-content:center;gap:.6rem;align-items:center;flex-wrap:wrap}
-.pr-sample{display:grid;gap:.48rem;padding:clamp(.9rem,2vw,1.4rem);text-align:left}
-.pr-sample .pr-tag{font-size:.81rem;letter-spacing:.035em;font-weight:650;color:#805c39;line-height:1.35}
-.pr-sample h4{font-size:1.35rem;line-height:1.2;font-weight:550;margin:0}
-.pr-sample .pr-topview{width:100%;margin:.1rem auto;max-width:450px}
-.pr-sample svg,.pr-kit svg.pr-overhead{display:block;width:100%;height:auto}
-.pr-sample .pr-topview svg,.pr-kit .pr-overhead,.pr-topview text,.pr-overhead text{stroke:none}
-.pr-sample p{margin:0;font-size:.92rem;line-height:1.4;color:#695e50}
-.pr-sample .pr-my-plan{justify-self:start;margin-top:.2rem}
-.pr-sample nav{display:flex;gap:.4rem;justify-content:center;margin:.12rem 0 .4rem}
-.pr-sample nav button{display:grid;place-items:center;height:42px;width:44px;background:#f4f1eb;border-radius:5px;border:1px solid #eae2d9}
-.pr-sample nav button[aria-pressed=true]{background:#4b382a;color:white;border-color:#4b382a}
-.pr-sample nav svg{width:24px;height:24px;stroke:currentColor;stroke-width:1.4;fill:none}
-.pr-slot h3{font-size:2rem;margin-bottom:.5rem}
-.pr-slot p{margin:.65rem 0}
-.pr-slot a{display:inline-block;margin-top:.55rem}
-.pr-slot dl{margin:.8rem 0}
-.pr-slot dl div{display:flex;justify-content:space-between;padding:.4rem 0;border-bottom:1px solid var(--line)}
-.pr-slot dd{margin:0;font-weight:600}
+.pr-replace button{display:inline-flex;min-height:44px;margin-top:.65rem;border:1px solid #cfc2b1;border-radius:4px;padding:.45rem .8rem;font-size:.92rem;color:#604733;background:#fffcf7}
+.pr-kit svg.pr-overhead{display:block;width:100%;height:auto;stroke:none}
 .pr-kit{margin:1rem 0 0;border-block:1px solid #cfc6b9;padding:.1rem 0}
 .pr-kit summary{list-style:none;cursor:pointer;padding:.75rem 0;font-weight:650;color:#715030;font-size:.97rem}
 .pr-kit summary::-webkit-details-marker{display:none}
@@ -194,7 +222,7 @@ const css=`
  .pr-grid button strong{font-size:.91rem}
  .pr-grid button span{font-size:.8rem}
  .pr-filters label{max-width:none;flex-basis:100%}
- .pr-filters span{display:none}
+ .pr-filters span{display:block;font-size:.82rem}
  .pr-lead button,#nrg-plan .ap-copy{font-size:.88rem}
  .pr-rooms button{min-width:39px;min-height:41px;padding:.35rem .52rem}
  .pr-rooms span{flex-basis:100%;font-size:.9rem}
@@ -238,10 +266,15 @@ export function bindNrg({$,local:L,choose,ask,label,goToSection,showDialog,icons
  function zoomed(on){wrap.classList.toggle('large',on);zoom.textContent=on?L(['Asl holat','Вписать']):L(['Kattalaştiriş','Увеличить']);zoom.setAttribute('aria-pressed',String(on))}
  zoom.onclick=()=>zoomed(!wrap.classList.contains('large'));big.onclick=zoom.onclick;
  let current,filter='*',visibleOnly=false, expanded=false;
- const has=p=>p.list.some(f=>!f.empty&&!f.external);
  const count=p=>p.list.filter(f=>!f.empty&&!f.external).length;
  const numbers=n=>L([n+' ta çizma',n+' '+(n%10===1&&n%100!==11?'планировка':n%10>1&&n%10<5&&(n%100<11||n%100>14)?'планировки':'планировок')]);
  const fmtRooms=r=>r?L([r+' xonali',r+'-комн.']):L(['Maydon böyiça','По площади']);
+ const studies=n=>L([n+' ta mebel eskizi',n+' '+(n%10===1&&n%100!==11?'эскиз':n%10>1&&n%10<5&&(n%100<11||n%100>14)?'эскиза':'эскизов')+' мебели']);
+ const coverage=group=>{
+  const plans=group.reduce((sum,p)=>sum+count(p),0);
+  const drafts=group.reduce((sum,p)=>sum+p.list.filter(f=>f.external).length,0);
+  return [plans?numbers(plans):'',drafts?studies(drafts):''].filter(Boolean).join(' · ')||numbers(0);
+ };
  const own=()=>L(['Öz çizmangiz','Свой план']);
  const homeName=p=>p.name;
  function renderGrid(){
@@ -252,11 +285,11 @@ export function bindNrg({$,local:L,choose,ask,label,goToSection,showDialog,icons
   if(active>=first&&!expanded&&!query)items[items.length-1]=current.group;
   const heading=query?L(['Qidiruv natijasi','Результаты поиска']):current.developer==='NRG-BI'?'BI Group':current.developer;
   const brief=heading+' · '+shown.length+L([' ta majmua',' ЖК']);
-  $('.ap-count').textContent=brief;total.textContent=numbers(shown.reduce((a,p)=>a+count(p),0));
+  $('.ap-count').textContent=brief;total.textContent=coverage(shown);
   grid.setAttribute('role','group');grid.setAttribute('aria-label',brief);
   grid.replaceChildren(...items.map(p=>{
    const b=action('',()=>{search.value='';filter='*';visibleOnly=false;choose(p.selected);goToSection('#nrg-plan',true)});
-   const hint=p.region!=='city'?L(p.district).split(' · ').pop():has(p)?numbers(count(p)):p.list[0].empty?own():p.list[0].suite?L([p.list.length+' ta taklif','Мебель · '+p.list.length+' вар.']):L(['Maydon böyiça','По площади']);
+   const hint=p.region!=='city'?L(p.district).split(' · ').pop():p.list[0].empty?own():coverage([p]);
    b.append(make('strong','',homeName(p)),make('span','',hint));
    b.setAttribute('aria-pressed',String(p===current.group));b.title=p.name+' · '+L(p.district);b.setAttribute('aria-label',p.name+' · '+hint+(query?' · '+p.developer:''));return b;
   }));
@@ -278,7 +311,7 @@ export function bindNrg({$,local:L,choose,ask,label,goToSection,showDialog,icons
   id.replaceChildren(make('h3','',p.name),make('span','pr-location',L(p.district)),link(L(['Majmua haqida','О комплексе']),p.url));
   empty.hidden=!f.empty;content.hidden=below.hidden=!!f.empty;ctrl.hidden=linehint.hidden=!!f.empty;
   const custom=!!(f.catalog||f.sketch);
-  content.classList.toggle('pr-zone',!!f.catalog);content.classList.toggle('pr-view-sketch',!!f.sketch);credit.replaceChildren();example.hidden=kit.hidden=!custom;
+  content.classList.toggle('pr-zone',!!f.catalog);content.classList.toggle('pr-view-sketch',!!f.sketch);credit.replaceChildren();example.hidden=!custom;kit.hidden=!f.span;
   example.textContent=L(['GIOMETRIE · Uslub namunasi','GIOMETRIE · Пример оформления']);
   if(f.empty){
     const b=action(L(['Çizmani yuboriş','Отправить свой план']),()=>ask(f,'all'),'btn dark');
@@ -303,11 +336,11 @@ export function bindNrg({$,local:L,choose,ask,label,goToSection,showDialog,icons
   prev.setAttribute('aria-label',L(['Oldingi xonadon','Предыдущая квартира']));next.setAttribute('aria-label',L(['Keyingi xonadon','Следующая квартира']));
   prev.disabled=next.disabled=choices.length<2;
   select.setAttribute('aria-label',L(['Maydon va xonalar','Площадь и комнаты']));
-  select.replaceChildren(...choices.map(x=>new Option((x.unmeasured?L(['Maydon körsatilmagan','Площадь не указана']):x.area+L([' m²',' м²']))+(x.variant||'')+' · '+(x.studio?L(['Studiya','Студия']):x.suite&&!x.rooms?L(['Mebel','Мебель']):fmtRooms(x.rooms))+(x.external?x.suite?L([' · Eskiz',' · Эскиз']):L([' · Manba',' · Источник']):''),x.id)));
+  select.replaceChildren(...choices.map(x=>new Option((x.unmeasured?L(['Maydon körsatilmagan','Площадь не указана']):x.area+L([' m²',' м²']))+(x.variant||'')+' · '+(x.studio?L(['Studiya','Студия']):(x.suite||x.overhead)&&!x.rooms?L(['Mebel','Мебель']):fmtRooms(x.rooms))+(x.external?L([' · Mebel eskizi',' · Эскиз мебели']):''),x.id)));
   select.value=f.id;select.onchange=()=>choose(choices[select.selectedIndex]);
-  linehint.replaceChildren(make('span','',L(['Variant ','Вариант '])+(select.selectedIndex+1)+' / '+choices.length+' · '+(!count(p)&&f.suite?L(['5 ta mebel eskizi','5 эскизов мебели']):numbers(count(p)))));
+  linehint.replaceChildren(make('span','',L(['Variant ','Вариант '])+(select.selectedIndex+1)+' / '+choices.length+' · '+(f.external?L(['Mebel rejasi','План меблировки']):numbers(count(p)))));
   if(count(p)&&list.some(x=>x.external))linehint.append(action(visibleOnly?L(['Barça variantlar','Все варианты']):L(['Faqat çizmalar','Только с планом']),()=>{visibleOnly=!visibleOnly;filter='*';choose(visibleOnly&&f.external?list.find(x=>!x.external):f)}));
-  if(custom)linehint.append(action(L(['Mebel tarkibi','Состав мебели']),()=>{kit.open=true;goToSection('#pr-kit',true)}));
+  if(f.span)linehint.append(action(L(['Mebel tarkibi','Состав мебели']),()=>{kit.open=true;goToSection('#pr-kit',true)}));
   if(f.dims?.read&&f.dims.open&&f.dims.l) f.sizes[3]=String(f.dims.l).replace('.',',');
  }
  function draw(f){
@@ -329,41 +362,24 @@ export function bindNrg({$,local:L,choose,ask,label,goToSection,showDialog,icons
   const foot=[],info=captions[f.credit||f.conflict];
   if(info)foot.push(L(info)+(f.terrace?' · '+String(f.terrace).replace('.',',')+L([' m²',' м²']):''));
   if(f.planCode)foot.push(f.planCode,L(f.planCaption));
-  if(f.pack&&!info&&!f.planCode)foot.push(f.pack==='xon'?L(['Xon Saroy · arxiv','Архив Xon Saroy']):['sebzor','estate'].includes(f.pack)?'Invest in Uzbekistan · '+L(['arxiv','архив']):'Golden House · '+L(['arxiv','архив']));
+  if(f.verified)foot.push(L(f.verified));
+  if(f.pack&&!info&&!f.planCode&&!f.verified)foot.push(f.pack==='xon'?L(['Xon Saroy · arxiv','Архив Xon Saroy']):['sebzor','estate'].includes(f.pack)?'Invest in Uzbekistan · '+L(['arxiv','архив']):'Golden House · '+L(['arxiv','архив']));
   if(f.diff)foot.push(L(['Çizmada 23 m², saytdagi kartada 28,1 m². Maydonni aniqlashtiramiz.','На плане 23 м², в карточке 28,1 м². Площадь требует уточнения.']));
   if(f.project==='Mufarrah')foot.push(L(['Nilufar Pulatova · 2019 yilgi interyer loyihasi.','Интерьерный проект Нилуфар Пулатовой, 2019 г.']));
-  if(f.project==='Highland')foot.push(L(['Qavat rejasi','План этажа']));
+  if(f.project==='Highland'&&!f.verified)foot.push(L(['Qavat rejasi','План этажа']));
   
   if(f.euro)foot.push(L(['Yevro reja','Европланировка']));
   credit.textContent=foot.join(' · ');
   function instead(){
    if(current!==f)return;
-   const slot=make('div','pr-slot');
-   slot.append(make('h3','',f.area+L([' m²',' м²'])),make('p','',L(['Bu variant uçun saytda alohida çizma yöq. Mebel taklifi e’lon qilingan maydonga asoslangan.','Для этого варианта нет отдельного чертежа на сайте. Мебель подобрана по опубликованной площади.'])));
-   const dl=make('dl');
-   for(const [i,name]of [['k',['Oşxona','Кухня']],['b',['Yotoqxona','Спальня']],['h',['Dahliz','Прихожая']],['l',['Mehmonxona','Гостиная']]]){
-    if(!f.dims?.[i])continue;const row=make('div');row.append(make('dt','',L(i==='l'&&f.dims.open?['Oşxona-mehmonxona','Кухня-гостиная']:name)),make('dd','',String(f.dims[i]).replace('.',',')+L([' m²',' м²'])));dl.append(row);
-   }
-   if(dl.childNodes.length)slot.append(dl);
-   slot.append(link(L(['Manbani oçiş','Смотреть источник']),f.source));canvas.replaceChildren(slot);
+   const tabs=Array.from($('.ap-tabs').querySelectorAll('button'));
+   const study=proposalGrid(f,L,icons,tabs.map(t=>t.textContent),selectRoom);
+   study.append(action(L(['Öz çizmamni yuboriş','Отправить свой план']),()=>ask(f,'all'),'pr-my-plan'));
+   canvas.replaceChildren(study);
+   help.textContent=L(['Mebel tafsilotlari uçun zonani tanlang.','Выберите зону, чтобы посмотреть мебель подробнее.']);
+   study.querySelectorAll('[data-study]').forEach(b=>b.setAttribute('aria-pressed',tabs[Number(b.dataset.study)].getAttribute('aria-pressed')||'false'));
   }
-  if(f.external&&f.suite){
-    const box=make('div','pr-slot pr-sample'),nav=make('nav'),top=make('div','pr-topview');
-    nav.setAttribute('aria-label',L(['Eskiz uçun xonani tanlang','Выберите зону эскиза']));
-    for(let i=0;i<5;i++){
-      const key=action('',()=>selectRoom(i,false)),tab=$('[data-zone="'+i+'"]');
-      key.setAttribute('aria-label',tab.textContent);key.title=tab.textContent;key.innerHTML=icons[i];nav.append(key);
-    }
-    box.append(make('span','pr-tag',L(['GIOMETRIE · Mebel eskizi','GIOMETRIE · Эскиз мебели'])),make('h4'),top,nav,
-     make('p','',L(['Xonadon çizmasi tasdiqlanmagan. Bu mebelni joylaştiriş namunasi. Ölçamlar taxminiy.','План квартиры не подтверждён. Здесь показан пример расстановки мебели. Размеры ориентировочные.'])),
-     action(L(['Öz çizmamni yuboriş','Отправить свой план']),()=>ask(f,'all'),'pr-my-plan'));
-    canvas.append(box);help.textContent='';return;
-  }
-  if(f.external){
-    instead();
-    const slot=canvas.querySelector('.pr-slot');
-    slot.append(make('div','', ''),action(L(['Öz çizmamni yuboriş','Отправить свой план']),()=>ask(f,'all'),'pr-my-plan'));return;
-  }
+  if(f.external){instead();return}
   const frame=make('div','pr-frame'),img=make('img'),open=action('',()=>{zoomed(false);big.src=img.src;big.alt=caption.textContent=text;dialog.setAttribute('aria-label',text);showDialog(dialog)},'pr-enlarge');
   open.setAttribute('aria-label',L(['Çizmani kattalaştiriş','Увеличить план'])+' · '+text);img.alt=text;img.referrerPolicy='no-referrer';img.decoding='async';open.append(img);frame.append(open);canvas.append(frame);
   let retried=false;
@@ -404,26 +420,30 @@ export function bindNrg({$,local:L,choose,ask,label,goToSection,showDialog,icons
  kit.id='pr-kit';
  function updateKit(f,zone,name){
    if(!f.span)return;
+   $('.ap-drawing').querySelectorAll('[data-study]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.study===zone)));
    const units=L(['mm','мм']),parts=f.span[zone],head=make('summary','',L(['Mebel eskizi va tarkibi','Эскиз и состав мебели']));
    const fig=make('figure');fig.innerHTML=elevation(parts,zone,f.sofa,units);
    if(f.suite||f.overhead){
-    const box=$('.ap-drawing .pr-sample');
-    const view=furnitureView(f.overhead?{...f,suite:f.overhead}:f,zone,units);
-    const caption=name(zone)+' · '+L(['Yuqoridan köriniş','Вид сверху']);
-    if(box){
-      box.querySelector('h4').textContent=caption;
-      box.querySelector('.pr-topview').innerHTML=view;
-      box.querySelectorAll('nav button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===zone)));
-    }else{
-      const drawing=make('div');drawing.innerHTML=view;
-      drawing.firstElementChild.classList.add('pr-overhead');
-      fig.prepend(drawing,make('figcaption','',caption));
-    }
+    const drawing=make('div');
+    drawing.innerHTML=viewOf(f,zone,units);
+    drawing.firstElementChild.classList.add('pr-overhead');
+    fig.prepend(drawing,make('figcaption','',name(zone)+' · '+L(['Yuqoridan köriniş','Вид сверху'])));
    }
    fig.append(make('figcaption','',name(zone)+' · '+L(['Namunaviy en','Примерная ширина'])+' '+parts.reduce((s,v)=>s+v,0)+' '+units));
    const ul=make('ul');
    f.span.forEach((mods,i)=>{const li=make('li');li.append(make('strong','',name(i)+' · '),document.createTextNode(mods.join(' + ')+' '+units));ul.append(li)});
-   kit.replaceChildren(head,fig,ul,make('p','',L(['Modullar eni taxminiy. Devorlar, eşiklar va texnika joyini ölçab, yakuniy çizmani kelişamiz.','Размеры модулей ориентировочные. После замера стен, проёмов и техники согласуем итоговый чертёж.'])));
+   const supplement=[];
+   if(f.extraPieces){
+    const extra=make('div','pr-extra');
+    extra.append(make('strong','',L(['Qöşimça xonalar uçun taklif','Предложение для дополнительных комнат'])));
+    for(const [title,items]of f.extraPieces){
+     const names=[];
+     for(let i=0;i<items.length;i+=2)names.push(L(items[i])+' '+items[i+1].join(' × ')+' '+units);
+     extra.append(make('p','',L(title)+' · '+names.join(', ')));
+    }
+    supplement.push(extra);
+   }
+   kit.replaceChildren(head,fig,ul,...supplement,make('p','',L(['Modullar eni taxminiy. Devorlar, eşiklar va texnika joyini ölçab, yakuniy çizmani kelişamiz.','Размеры модулей ориентировочные. После замера стен, проёмов и техники согласуем итоговый чертёж.'])));
  }
  return {refresh,draw,updateKit};
 }

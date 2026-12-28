@@ -77,7 +77,7 @@ export function offer(f){
  const span=[kich,studio?[1400]:[side,bed,side],hall<1000?[hall]:[hall-600,600],[tv/3,tv/3,tv/3],Array(wn).fill(door)];
  const sizes=[d.k,d.b,d.h,d.l,null].map(v=>size(v,'').trim());
  const photos=look[f.planCode?f.palette%look.length:band].slice();
- if(studio&&f.pack) photos[1]='nigor-sofa';
+ if(studio) photos[1]='nigor-sofa';
  return {ideas,sizes,span,photos,sofa:studio};
 }
 // Compact, measured front elevations. All component values are fixed catalogue numbers.
@@ -164,10 +164,10 @@ export function furnitureView(f,z,mm){
    const mid=x+b/2,tall=i===0||(i===mods.length-1&&(!f.overhead||mods.length>=5&&b===600));
    art+=rect(x,0,b,600,tall?oak:pale,18);
    if(tall)art+=path(`M${x+20} 20l${b-40} 560m0 -560l-${b-40} 560`);
-   if(i===1)art+=rect(x+65,75,470,440,ivory,54)+dot(mid,275,32,oak)+path(`M${mid} 45v147`);
+   if(i===1)art+=rect(x+65,75,b-130,440,ivory,54)+dot(mid,275,32,oak)+path(`M${mid} 45v147`);
    if(i===3){
     art+=rect(x+45,55,b-90,490,ink,23);
-    for(const a of [-1,1])for(const v of [175,420])art+=dot(mid+125*a,v,82,pale);
+    for(const a of b<450?[0]:[-1,1])for(const v of [175,420])art+=dot(mid+125*a,v,82,pale);
    }
    x+=b;
   }
