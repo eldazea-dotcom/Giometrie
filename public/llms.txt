@@ -1,20 +1,17 @@
-﻿# GIOMETRIE
+# GIOMETRIE
 
-> GIOMETRIE Toşkentdagi beşta quruvçi kompaniyaning xonadon çizmalari asosida mebelni loyihalaydi, tayyorlaydi va örnatadi. Dizayn namunalari GIOMETRIE tomonidan mustaqil işlab çiqilgan. Aniq ölçamlar joyida tekşiriladi.
+> GIOMETRIE Toşkent va uning atrofidagi foydalanişga topşirilgan uylar uçun mebel loyihalaydi, tayyorlaydi va örnatadi. Mebel eskizlari GIOMETRIE taklifidir. Aniq ölçamlar joyida tekşiriladi.
 
 ## Xonadonlar
 
-Har bir çizmadagi belgilar orqali oşxona, yotoqxona, dahliz, TV zona va şkaflar uçun mebelni köriş mumkin.
-
-- [NRG-BI · Zamon · 64,40 m²](https://www.giometrie.uz/?flat=zamon#apartments)
-- [NRG-BI · 4U Tashkent · 49,78 m²](https://www.giometrie.uz/?flat=four#apartments)
-- [NRG-BI · 4U Tashkent · 70,55 m²](https://www.giometrie.uz/?flat=family#apartments)
-- [Golden House · Assalom Sohil · 49,16 m²](https://www.giometrie.uz/?flat=sohil#apartments)
-- [Murad Buildings · Regnum Plaza · 59,34 m²](https://www.giometrie.uz/?flat=regnum#apartments)
-- [Xon Saroy · Ramazon Residence · 51,4 m²](https://www.giometrie.uz/?flat=ramazon#apartments)
-- [Dream City · Boulevard · 69 m²](https://www.giometrie.uz/?flat=boulevard#apartments)
+- [Topşirilgan uylar va bosqiçlar](https://giometrie.uz/?lang=uz#nrg-projects) — majmua, xonadon çizmasi va mebel eskizini tanlaş.
+- [NRG-BI · Zamon · 1-bosqiç · 64,40 m²](https://giometrie.uz/?flat=zamon&lang=uz#apartments)
+- [Golden House · Greenwich · 55,25 m²](https://giometrie.uz/?flat=t-p539&lang=uz#apartments)
+- [Murad Buildings · Kislorod · 200,69 m²](https://giometrie.uz/?flat=mb-kislorod-200-69&lang=uz#apartments)
+- [Xon Saroy · Ayvon · 69,3 m²](https://giometrie.uz/?flat=a-ayvon-69-3&lang=uz#apartments)
+- [Dream City · Boulevard · 69 m²](https://giometrie.uz/?flat=boulevard&lang=uz#apartments)
 
 ## Ranglar va narx
 
-- [Ranglar katalogi](https://www.giometrie.uz/#materials) — 113 ta dekor, qidiruv va PDF.
-- [Aloqa](https://www.giometrie.uz/#contact) — tanlangan xona yoki butun xonadon mebeli narxini söraş.
+- [Ranglar katalogi](https://giometrie.uz/catalog) — 113 ta dekor, qidiruv va PDF.
+- [Aloqa](https://giometrie.uz/#contact) — tanlangan xona yoki butun xonadon mebeli narxini söraş.
