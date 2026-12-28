@@ -99,7 +99,7 @@ export function createApartments({$, $$, local, t, showDialog, goToSection, sign
    }));
  }
  const extraSpecs=(f,i)=>{const row=f.extraPieces[i-5][1],pairs=[];
-   for(let k=0;k<row.length;k+=2)pairs.push(local(row[k])+' '+row[k+1].join(' × ')+' '+local(['mm','мм']));
+   for(let k=0;k<row.length;k+=2)pairs.push(local(row[k])+' — '+row[k+1].join(' × ')+' '+local(['mm','мм']));
    return pairs.join(', ');
  };
  const zoneOptions=f=>{
@@ -242,7 +242,7 @@ export function createApartments({$, $$, local, t, showDialog, goToSection, sign
    if(all&&f?.extraPieces){
      for(const [title,parts] of f.extraPieces){
        const extra=[];
-       for(let i=0;i<parts.length;i+=2)extra.push(local(parts[i])+' '+parts[i+1].join('×'));
+       for(let i=0;i<parts.length;i+=2)extra.push(local(parts[i])+' — '+parts[i+1].join('×'));
        lines.push(local(title)+' · '+extra.join(', ')+' '+local(['mm','мм']));
      }
    }

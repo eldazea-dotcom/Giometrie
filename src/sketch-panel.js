@@ -16,6 +16,7 @@ const css=`
 .sk-bar button:hover,.sk-extra button:not([aria-pressed=true]):hover{background:#fff8ec}
 .sk-bar img{width:38px;height:28px;object-fit:cover;border-radius:3px}
 .sk-bar button svg{height:1.05rem;width:1.05rem}
+.sk-bar[hidden]+.sk-box{margin-top:.7rem}
 .sk-box{background:#fbfaf6;border:1px solid #e5dfd4;border-radius:8px;overflow:hidden;width:100%;display:flex;flex-direction:column;align-items:stretch;cursor:zoom-in}
 .sk-box:hover{border-color:#b99873}
 .sk-top,.sk-foot,.sk-modal .sk-menu{display:flex;align-items:center;justify-content:space-between;gap:.7rem}

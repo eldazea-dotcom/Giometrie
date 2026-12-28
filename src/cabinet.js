@@ -70,12 +70,12 @@ export function cabinet(f,z,units='mm',key='sketch'){
        rect(x,900,b,26,metal);rect(x+8,929,b-16,23,'#f6d693',0,'none');
        rect(x,1500,b,810,i===2?oak:linen);
        rect(x,1488,b,35,metal,2);bar(x+12,1536,b-24,wood);
-       if(i===1){
+       if(i===(f.swapFixtures?3:1)){
          rect(c-b*.32,1465,b*.64,23,glass,9);
          p(`M${c-46} 1465v-164a56 56 0 0 1 112 0v32`,metal,18);
          line(c-55,1420,c-104,1387,metal,13);
          if(b>500)line(c,1564,c,2308);
-       }else if(i===3){
+       }else if(i===(f.swapFixtures?1:3)){
          rect(c-b*.43,1459,b*.86,32,screen,4);
          rect(c-100,1430,198,34,ink,5);
          rect(x+14,862,b-28,52,metal,5);

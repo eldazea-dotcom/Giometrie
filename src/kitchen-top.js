@@ -88,7 +88,8 @@ function dining(w, d, seats, circular, island, peninsula) {
 export function kitchenTop(f, units = 'mm') {
   const ru = units === 'мм';
   const tr = (uz, russian) => ru ? russian : uz;
-  const modules = f.span[0];
+  const ids=f.sharedRun&&f.span[0].length===4?[3,2,1,0]:f.span[0].map((_,i)=>i);
+  const modules = ids.map(i=>f.span[0][i]);
   const length = total(modules);
   const [, , , , , , , table, seats] = f.overhead || f.suite;
   const kind = f.kitchenShape || 'line';
@@ -103,16 +104,16 @@ export function kitchenTop(f, units = 'mm') {
     for (let i = first; i < end; i++) {
       const n = modules[i];
       const tall = i === modules.length - 1 && modules.length >= 5 && n === 600;
-      svg += group(`translate(${x} 0)`, cabinet(n, i, tall));
+      svg += group(`translate(${x} 0)`, cabinet(n, f.swapFixtures?(i===1?3:i===3?1:i):ids[i], tall));
       x += n;
     }
     return svg;
   };
-  const split = Math.ceil(modules.length / 2);
+  const split = f.sharedRun?Math.min(4,modules.length-1):Math.ceil(modules.length / 2);
   const first = total(modules.slice(0, split)), last = length - first;
   // The blind return behind the fronts is countertop, not an extra measured module.
-  const h = corner ? first + 600 : parallel ? Math.max(first, last) : length;
-  const w = corner ? 600 + last : parallel ? 2300 : 600;
+  let h = corner ? first + 600 : parallel ? Math.max(first, last) : length;
+  let w = corner ? 600 + last : parallel ? 2300 : 600;
   const sideRun = content => group('matrix(0 1 1 0 0 0)', content);
   let cabinets = sideRun(run(0, corner || parallel ? split : modules.length));
   if (corner) {
@@ -122,9 +123,19 @@ export function kitchenTop(f, units = 'mm') {
   } else if (parallel) {
     cabinets += group(`matrix(0 1 -1 0 ${w} 0)`, run(split, modules.length));
   }
+  if(corner&&f.longAcross){
+    cabinets=group(`matrix(0 -1 -1 0 ${h} ${w})`,cabinets);
+    [w,h]=[h,w];
+  }
+  if(corner&&f.upperCorner)cabinets=group(`translate(0 ${h}) scale(1 -1)`,cabinets);
+  if(f.horizontal){
+    cabinets=run(0,modules.length);
+    w=length;h=600;
+    if(f.horizontal==='bottom')cabinets=group('translate(0 600) scale(1 -1)',cabinets);
+  }
   const occupiedW = table + (circular || seats > 4 && !peninsula ? 730 : 0);
   const occupiedH = depth + 730;
-  const gap = separate ? 750 : parallel ? 650 : corner ? 850 : 1000;
+  const gap = f.horizontal?550:separate ? 750 : parallel ? 650 : corner ? 850 : 1000;
   // Attach the peninsula at the end of the run so the hob remains accessible.
   // Its two stools face the kitchen from the outer side.
   const tableX = peninsula ? table / 2 : w + gap + occupiedW / 2;
@@ -160,8 +171,10 @@ export function kitchenTop(f, units = 'mm') {
     const gx = round(actualX(x) + direction * 15), y1 = round(top), y2 = round(top + scale * length);
     return line(`M${gx} ${y1}V${y2}M${gx - 5} ${y1 + 5}l10 -10M${gx - 5} ${y2 + 5}l10 -10`, trim);
   };
-  guides += peninsula ? marks(0, length, 600) : vertical(0, parallel || corner ? first : h, edge);
-  if (corner) guides += marks(600, w, h);
+  if(corner){
+    guides += vertical(0,h,edge);
+    guides += marks(0,w,f.upperCorner?-25/scale:h);
+  } else guides += peninsula||f.horizontal ? marks(0, length, 600) : vertical(0, parallel ? first : h, edge);
   if (parallel) guides += vertical(w, last, -edge);
   guides += peninsula ? vertical(boundsW, table, -edge)
     : marks(tableX - table / 2, tableX + table / 2, tableY + occupiedH / 2);

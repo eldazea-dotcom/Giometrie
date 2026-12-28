@@ -180,6 +180,7 @@ const css=`
 .pr-zone .ap-drawing{width:100%;max-width:none;display:grid;place-items:center}
 .pr-zone .ap-stage{min-height:295px;padding:1rem 0}
 .pr-frame{position:relative;max-width:100%;width:fit-content;margin:auto;background:#fff;line-height:0;border-radius:4px}
+.pr-frame img:not([src]){visibility:hidden}
 .pr-frame img{max-height:510px;object-fit:contain;width:auto;max-width:100%;display:block;border-radius:4px}
 .pr-frame .pr-enlarge{display:block;width:100%;cursor:zoom-in}
 .pr-frame .ap-pin{height:clamp(29px,2.4vw,41px)}
@@ -456,7 +457,7 @@ export function bindNrg({$,local:L,choose,ask,label,goToSection,showDialog,icons
     extra.append(make('strong','',L(['Qöşimça xonalar uçun taklif','Предложение для дополнительных комнат'])));
     for(const [j,[title,items]]of f.extraPieces.entries()){
      const names=[];
-     for(let i=0;i<items.length;i+=2)names.push(L(items[i])+' '+items[i+1].join(' × ')+' '+units);
+     for(let i=0;i<items.length;i+=2)names.push(L(items[i])+' — '+items[i+1].join(' × ')+' '+units);
      const open=action(L(title)+' · '+names.join(', '),()=>{selectRoom(j+5);goToSection('#furniture-sketches',true)});
      open.setAttribute('aria-pressed',String(j+5===zone));
      extra.append(open);

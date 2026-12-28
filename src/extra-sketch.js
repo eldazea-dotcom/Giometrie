@@ -120,7 +120,7 @@ function table(w,h) {
 }
 
 const symbols={
-  'Кровать':bed, 'Шкаф':wardrobe, 'Диван':sofa, 'Столик':table,
+  '2 письменных стола':desk,'Кровать':bed, 'Шкаф':wardrobe, 'Диван':sofa, 'Столик':table,
   'Стеллаж':shelves, 'Книжный шкаф':shelves,
   'Письменный стол':desk, 'Рабочий стол':desk
 };
@@ -134,7 +134,10 @@ export function extraSketch(f,index,units='mm') {
     const type=String(labels?.[1] || '').replace(/\s*[№#]?\s*\d+$/,'').trim();
     const draw=Object.hasOwn(symbols,type)?symbols[type]:null;
     if(!draw || !Number.isFinite(w) || !Number.isFinite(h) || w<=0 || h<=0) return '';
-    items.push({name:escape(labels[ru?1:0]),w,h,draw,size:`${w} × ${h} ${unit}`});
+    const pair=type==='2 письменных стола';
+    items.push({name:escape(labels[ru?1:0]),w:pair?2*w+60:w,h,
+      draw:pair?()=>desk(w,h)+`<g transform="translate(${w+60} 0)">${desk(w,h)}</g>`:draw,
+      size:`${w} × ${h} ${unit}`});
   }
   // A second bed can be appended anywhere in the input. Keep both in one row.
   if(items.length===4) items.sort((a,b)=>Number(b.draw===bed)-Number(a.draw===bed));
@@ -170,7 +173,7 @@ export function extraSketch(f,index,units='mm') {
     let y=(height-rowHeight)/2;
     for(const p of rest){art+=drawItem(p,right,y); y+=span(p)+gap;}
   }
-  const label=items.map(p=>p.name+' '+p.size).join(', ');
+  const label=items.map(p=>p.name+' — '+p.size).join(', ');
   return `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="${height}" viewBox="0 0 640 ${height}" role="img" aria-label="${label}">
     ${rect(0,0,640,height,paper,0,'none')}
     <g font-family="Arial, sans-serif" stroke="none" stroke-linejoin="round" stroke-linecap="round" text-anchor="middle">${art}</g>
