@@ -1,3 +1,6 @@
+import {extraSketch} from './extra-sketch.js';
+import {refine} from './fit-rooms.js';
+import {kitchenTop} from './kitchen-top.js';
 // Proposed furniture modules. Values here are not wall lengths or as-built measurements.
 import {offer, furnitureView} from './furniture.js';
 
@@ -44,9 +47,11 @@ export function completeSet(f) {
         ['Kitob javoni','Книжный шкаф'],[1800,320],['Yozuv stoli','Письменный стол'],[1200,600]]]
     ].slice(0,f.rooms-2);
   }
+  refine(f);
 }
 
 export function viewOf(f,zone,units) {
+  if(zone===0)return kitchenTop(f,units);
   return furnitureView(f.overhead?{...f,suite:f.overhead}:f,zone,units);
 }
 
@@ -67,17 +72,18 @@ export function proposalGrid(f,L,icons,names,selectRoom) {
   list.setAttribute('role','group');
   list.setAttribute('aria-label',L(['Zona mebelini tanlang','Выберите мебель для зоны']));
   list.className='pr-studies';
-  for(const i of [0,1,3,2,4]){
+  for(const i of [0,1,3,2,4,...(f.extraPieces||[]).map((_,k)=>k+5)]){
     const button=document.createElement('button');
     button.type='button';
     button.dataset.study=i;
     button.setAttribute('aria-label',L(['Eskiz · ','Эскиз · '])+names[i]);
     button.setAttribute('aria-pressed','false');
     const title=document.createElement('span');
-    title.innerHTML=icons[i];
+    if(i>=5)button.className="pr-other";
+    title.innerHTML=icons[i]||icons[1];
     title.append(document.createTextNode(names[i]));
     const figure=document.createElement('div');
-    figure.innerHTML=viewOf(f,i,L(['mm','мм']));
+    figure.innerHTML=i>=5?extraSketch(f,i-5,L(['mm','мм'])):viewOf(f,i,L(['mm','мм']));
     button.append(title,figure);
     button.onclick=()=>selectRoom(i,true);
     list.append(button);

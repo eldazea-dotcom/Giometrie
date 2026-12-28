@@ -41,20 +41,24 @@ const look = [
 export function offer(f){
  if(f.suite)return muradOffer(f,look[f.palette%look.length].slice());
  const a=f.compact?29:Number(String(f.area).replace(',','.')),r=f.rooms||0;
- const d=f.dims||{}, tiny=r===1&&a<38||a<=30,studio=f.fold||f.studio||(tiny&&!d.b&&!f.bedOnly);
+ const d=f.dims||{}, studio=!!(f.fold||f.studio||((a<=30||r===1)&&!d.b&&!f.bedOnly));
  const kitchen=d.k&&!d.open ? d.k : 0;
+ // If only total area is given, allow for extra bedrooms before selecting module sizes.
+ const usable=Number.isFinite(a)?Math.max(18,a-Math.max(0,r-2)*13):58;
  const band=kitchen ? kitchen<6?0:kitchen<8?1:kitchen<11?2:kitchen<15?3:4 :
-   a<27?0:a<41?1:a<65?2:a<90?3:4;
+   usable<27?0:usable<41?1:usable<65?2:usable<90?3:4;
  const kich=[[600,450,450,300],[600,600,450,600],[600,600,600,600,300],[600,600,800,600,600],[600,600,900,600,300,600]][band];
+ if(!kitchen && band===2 && usable<50)kich[2]=450;
+ if(!kitchen && band===3 && usable<75)kich[2]=600;
+ if(!kitchen && band===4 && usable>112)kich[4]=600;
  const width=kich.reduce((s,x)=>s+x,0);
- const bed=d.b?(d.b<11?1400:d.b<16?1600:1800):a<47?1400:a<80?1600:1800;
- const hall=d.h?d.h<3.5?600:d.h<6?900:d.h<9?1200:1500:a<32?600:a<53?900:a<80?1200:1500;
- const tv=d.l?d.l<13?1200:d.l<17?1500:d.l<21?1800:2100:a<35?1200:a<55?1500:a<80?1800:2100;
- const wn=d.b?d.b<11?2:d.b<14?3:d.b<17?4:5:a<35?2:a<56?3:a<78?4:5;
+ const bed=d.b?(d.b<11?1400:d.b<16?1600:1800):usable<47?1400:usable<80?1600:1800;
+ const hall=d.h?d.h<3.5?600:d.h<6?900:d.h<9?1200:1500:usable<32?600:usable<53?900:usable<80?1200:1500;
+ const tv=d.l?d.l<13?1200:d.l<17?1500:d.l<21?1800:2100:usable<35?1200:usable<55?1500:usable<80?1800:2100;
+ const wn=d.b?d.b<11?2:d.b<14?3:d.b<17?4:5:usable<35?2:usable<56?3:usable<78?4:5;
  const door=a<30?450:wn>3?550:600, store=door*wn;
- const near=studio?1400:bed, side=near===1800?450:350;
- const add=r>=4?['Ikkinçi va uçinçi xonaga alohida kiyim bölmalari, biri uçun ikki örinli yozuv stoli ham taklif qilamiz.','В двух дополнительных комнатах предлагаем отдельные секции для одежды, в одной из них — письменный стол на двоих.']:r===3?['Qöşimça xonaga 1 200 mm yozuv stoli va kitob tokçalarini qöşamiz.','В дополнительной комнате предусмотрим письменный стол 1 200 мм с полками для книг.']:['',''];
- const sit=band<2?['Yığma stol ikki kişiga yetadi.','Откидной стол рассчитан на двоих.']:band===2?['Tört kişilik ixçam stol taklif qilamiz.','Предлагаем компактный стол на четверых.']:['Oziq-ovqat uçun baland penal va keng tortmalarni qöşamiz.','Высокий пенал для запасов дополним широкими выдвижными ящиками.'];
+ const near=studio?1400:bed, side=d.b&&d.b<9.5?250:near===1800?450:350;
+ const sit=f.id==='flagman-tashkent'?['','']:band<2?['Yığma stol ikki kişiga yetadi.','Откидной стол рассчитан на двоих.']:band===2&&width>=2700?['Tört kişilik ixçam stol taklif qilamiz.','Предлагаем компактный стол на четверых.']:['Tortmalarni iş yuzasi ostiga joylaymiz.','Выдвижные ящики разместим под рабочей поверхностью.'];
  const mod=join(kich);
  const kitchenNotes={
  't-d46':['Bir qatorli garnitur yonida tört kişilik stol. TV tumbasi mehmonxona tomonida.','Прямой гарнитур со столом на четверых. Подвесная ТВ-тумба со стороны гостиной.'],
@@ -68,11 +72,11 @@ export function offer(f){
  const ideas=[
  [`Modullar eni ${mod} mm. Jami ${width} mm. Moyka va plita orasida tayyorlaş joyi qoladi. ${tail[0]}`,`Ширина модулей ${mod} мм. Всего ${width} мм. Между мойкой и плитой оставляем рабочую поверхность. ${tail[1]}`],
  studio?['Kunduzi divan, keçasi 1 400 × 2 000 mm yotoq. Yoniga yig‘ma stol va devorga ixçam tokça taklif qilamiz.','Диван со спальным местом 1 400 × 2 000 мм освободит комнату днём. Рядом предлагаем откидной стол и настенную полку.']:
- [`Kötarma asosli ${bed} × 2 000 mm karavot va ikkita ${side} mm osma tumba. Körpa-töşakni karavot ostida saqlaş mumkin. ${add[0]}`,`Кровать ${bed} × 2 000 мм с подъёмным основанием, по бокам две подвесные тумбы по ${side} мм. Под матрасом останется место для белья. ${add[1]}`],
+ [`Kötarma asosli ${bed} × 2 000 mm karavot va ikkita ${side} mm osma tumba. Körpa-töşakni karavot ostida saqlaş mumkin.`,`Кровать ${bed} × 2 000 мм с подъёмным основанием, по бокам две подвесные тумбы по ${side} мм. Под матрасом останется место для белья.`],
  hall<1000?[`Eni ${hall} mm, çuqurligi 300 mm poyabzal tumbasi. Ustiga közgu va yoniga kiyim ilgaklarini örnatamiz.`,`Предлагаем обувницу шириной ${hall} мм и глубиной 300 мм. Над ней разместим зеркало, сбоку — крючки для одежды.`]:
  [`Kirişda ${hall} mm joyni ${hall-600} mm ustki kiyim şkafi va 600 mm tortmali örindiqqa ajratamiz. Örindiq ustiga közgu qöyamiz.`,`Комплект шириной ${hall} мм объединяет шкаф для верхней одежды на ${hall-600} мм и скамью с ящиком на 600 мм. Над скамьёй предлагаем зеркало.`],
  [`Divan qarşisiga ${tv} × 350 mm osma tumba taklif qilamiz. Markazda texnika uçun şamollatiladigan bölma, çetlarida yopiq tortmalar.`,`Напротив дивана предлагаем подвесную тумбу ${tv} × 350 мм. В центре — проветриваемая ниша для техники, по краям — закрытые ящики.`],
- [`Eni ${store} mm şkafda ${wn} ta ${door} mm bölma. Uzun kiyimlar uçun ştanga, buklangan kiyimlar uçun tokçalar va ${wn>2?3:2} ta tortma. ${add[0]}`,`Шкаф шириной ${store} мм состоит из ${wn} секций по ${door} мм. Предлагаем штангу для длинных вещей, полки и ${wn>2?3:2} выдвижных ящика. ${add[1]}`]
+ [`Eni ${store} mm şkafda ${wn} ta ${door} mm bölma. Uzun kiyimlar uçun ştanga, buklangan kiyimlar uçun tokçalar va ${wn>2?3:2} ta tortma.`,`Шкаф шириной ${store} мм состоит из ${wn} секций по ${door} мм. Предлагаем штангу для длинных вещей, полки и ${wn>2?3:2} выдвижных ящика.`]
  ];
  const span=[kich,studio?[1400]:[side,bed,side],hall<1000?[hall]:[hall-600,600],[tv/3,tv/3,tv/3],Array(wn).fill(door)];
  const sizes=[d.k,d.b,d.h,d.l,null].map(v=>size(v,'').trim());
@@ -153,7 +157,7 @@ export function furnitureView(f,z,mm){
  const colors=[['#bba284','#ede5d9','#778479'],['#c6ae90','#f3ecde','#78918a'],['#ae8665','#f3e9db','#aa775e'],['#bd9e7d','#ebe8e1','#8a98a2'],['#ae8d72','#f1e5d7','#8c867a'],['#9b7859','#e3d4bf','#6d8580']];
  const [oak,pale,accent]=colors[f.palette],ink='#665544',ivory='#fffcf6',light='#f6f3ed';
  const circle=!!f.roundTable,depth=circle?table:table>=1600?900:800;
- const D=[2000+depth+450,2070,hall<1200?1150:1500,3080,1600][z],W=Math.max(w,z===0?table+1120:z===3?tv+570:0);
+ const D=[2000+depth+450,2070,hall<1200?1150:1500,f.consoleOnly?600:3080,1600][z],W=Math.max(w,z===0?table+1120:z===3?tv+570:0);
  const sc=Math.min(324/W,178/D),left=(372-w*sc)/2,top=37+(178-D*sc)/2;
  const rect=(x,y,b,h,fill,r=0,line=ink)=>`<rect x="${x}" y="${y}" width="${b}" height="${h}" rx="${r}" fill="${fill}" stroke="${line}"/>`;
  const dot=(x,y,r,col)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${col}"/>`;
@@ -197,7 +201,7 @@ export function furnitureView(f,z,mm){
    const shoe=z===2&&hall<1200,bench=z===2&&i===1,dep=shoe?300:bench?415:600;
    art+=rect(x,0,b,dep,bench?accent:i%2?pale:oak,16);
    if(bench)art+=rect(x+32,28,b-64,dep-57,accent,65);
-   else if(!shoe&&i===0){
+   else if(!shoe&&(i===0||i>=3&&i%2===1)){
     art+=path(`M${x+18} 300h${b-36}`);
     for(let h=115;h<b-75;h+=112)art+=path(`M${x+h+35} 98l-70 404`);
    }else if(!shoe){for(let j=100;j<dep-120;j+=171)art+=rect(x+60,j,b-120,124,ivory,24)}
@@ -207,11 +211,14 @@ export function furnitureView(f,z,mm){
   art+=path(`M0 ${D-50}h${w}m-90 -70l90 70 -90 70M90 ${D-120}l-90 70 90 70`, '42 24');
  }else{
   for(const b of mods){art+=rect(x,0,b,350,oak,12);x+=b}
-  const sofa=tv+240;
-  art+=rect(w*.15,100,w*.7,79,ink,22)+rect(-95,780,tv+190,1960,pale,98,'none');
+  const sofa=f.sofa?bed:tv+240;
+  art+=rect(w*.15,100,w*.7,79,ink,22);
+  if(!f.consoleOnly){
+  art+=rect(-95,780,tv+190,1960,pale,98,'none');
   art+=rect(tv/2-460,1120,920,454,oak,215)+dot(tv/2+212,1345,80,ivory);
-  art+=rect(-120,2140,sofa,940,accent,107);
-  for(let j=0;j<3;j++)art+=rect(10+j*(tv-20)/3,2150,(tv-20)/3,717,light,72);
+  const edge=(tv-sofa)/2;art+=rect(edge,2140,sofa,940,accent,107);
+  const count=f.sofa?2:3;for(let j=0;j<count;j++)art+=rect(edge+100+j*(sofa-200)/count,2150,(sofa-200)/count,717,light,72);
+  }
  }
  const end=372-left;
  return `<svg viewBox="0 0 372 226" width="372" height="226" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#877969" stroke-width=".95"><path d="M${left} 11v17m0 -9H${end}m0 -8v17"/><path d="M${left-4} 23l8 -8M${end-4} 23l8 -8"/></g><rect x="142" y="5" width="88" height="25" fill="#fff"/><text x="186" y="23" text-anchor="middle" fill="#514234" font-size="14" font-family="inherit" font-weight="600">${w} ${mm}</text><g transform="translate(${left} ${top}) scale(${sc})" stroke="${ink}" stroke-width="${.9/sc}" stroke-linejoin="round" stroke-linecap="round">${art}</g></svg>`;

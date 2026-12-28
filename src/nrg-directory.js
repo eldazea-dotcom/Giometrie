@@ -1,7 +1,8 @@
 import {projects as originalProjects} from './home-catalog.js';
 import {bashkentProjects,bashkentPacks} from './bashkent.js';
-import {offer,elevation} from './furniture.js';
-import {completeSet,proposalGrid,viewOf} from './room-projects.js';
+import {offer} from './furniture.js';
+import {sketchPanel} from './sketch-panel.js';
+import {completeSet,proposalGrid} from './room-projects.js';
 import {verifiedPlans,verifiedPacks,newUnits} from './verified-plans.js';
 const projects=[...originalProjects,...bashkentProjects];
 const developerCount=new Set(projects.map(p=>p.developer)).size;
@@ -107,7 +108,11 @@ const css=`
 .pr-study header p{margin:.42rem 0 .9rem;color:#665b50;line-height:1.45;font-size:.91rem}
 .pr-studies{display:grid;gap:.45rem;grid-template-columns:repeat(6,minmax(0,1fr))}
 .pr-studies button{border:1px solid #e8e0d8;background:#fffdfa;border-radius:6px;grid-column:span 2;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:.44rem .25rem .35rem;min-width:0}
-.pr-studies button:nth-child(-n+2){grid-column:span 3}
+.pr-studies button:nth-child(-n+2),.pr-studies button.pr-other{grid-column:span 3}
+.pr-studies .pr-other:only-of-type,.pr-studies .pr-other:nth-child(2n):last-child{grid-column:span 6}
+.pr-studies .pr-other span{font-size:.82rem;line-height:1.3}
+.pr-studies .pr-other div{width:100%;max-width:184px;margin:auto}
+.pr-studies .pr-other svg{max-height:112px}
 .pr-studies span{font-size:.84rem;font-weight:650;display:flex;gap:.3rem;align-items:center;justify-content:center;margin-bottom:.4rem}
 .pr-studies span svg{height:1.15rem;width:1.15rem;stroke:currentColor;stroke-width:1.5;fill:none}
 .pr-studies button div svg{display:block;stroke:none;width:100%;height:auto}
@@ -260,6 +265,7 @@ export function bindNrg({$,local:L,choose,ask,label,goToSection,showDialog,icons
  const shortcut=action('',()=>goToSection('#nrg-projects',true),'bi-link');shortcut.innerHTML=stamp+'<span></span>';$('.hero-copy').append(shortcut);
  const credit=make('div','pr-credit'),empty=make('section','pr-above'),example=make('div','pr-image-label'),kit=make('details','pr-kit');
  const tip=make('div','pr-specific');tip.hidden=true;$('.ap-help').after(credit,tip);line.after(empty);$('.ap-image').after(example);$('.ap-details p').after(kit);
+ const showSketch=sketchPanel({$,L,showDialog,label});
  const dialog=make('dialog','pr-source-dialog'),close=make('button','circle dismiss'),zoom=make('button','pr-zoom-toggle'),wrap=make('div','pr-zoom-wrap'),big=make('img'),caption=make('div','pr-caption');
  close.type='button';close.dataset.close='';close.dataset.aria='close';close.innerHTML='<svg aria-hidden="true"><use href="#close"/></svg>';
  dialog.append(close,zoom,wrap,caption);wrap.append(big);below.after(dialog);big.referrerPolicy='no-referrer';
@@ -269,7 +275,7 @@ export function bindNrg({$,local:L,choose,ask,label,goToSection,showDialog,icons
  const count=p=>p.list.filter(f=>!f.empty&&!f.external).length;
  const numbers=n=>L([n+' ta çizma',n+' '+(n%10===1&&n%100!==11?'планировка':n%10>1&&n%10<5&&(n%100<11||n%100>14)?'планировки':'планировок')]);
  const fmtRooms=r=>r?L([r+' xonali',r+'-комн.']):L(['Maydon böyiça','По площади']);
- const studies=n=>L([n+' ta mebel eskizi',n+' '+(n%10===1&&n%100!==11?'эскиз':n%10>1&&n%10<5&&(n%100<11||n%100>14)?'эскиза':'эскизов')+' мебели']);
+ const studies=n=>L([n+' ta mebel eskizi',n+' '+(n%10===1&&n%100!==11?'эскиз':n%10>1&&n%10<5&&(n%100<11||n%100>14)?'эскиза':'эскизов')+' мебели без плана']);
  const coverage=group=>{
   const plans=group.reduce((sum,p)=>sum+count(p),0);
   const drafts=group.reduce((sum,p)=>sum+p.list.filter(f=>f.external).length,0);
@@ -340,6 +346,7 @@ export function bindNrg({$,local:L,choose,ask,label,goToSection,showDialog,icons
   select.value=f.id;select.onchange=()=>choose(choices[select.selectedIndex]);
   linehint.replaceChildren(make('span','',L(['Variant ','Вариант '])+(select.selectedIndex+1)+' / '+choices.length+' · '+(f.external?L(['Mebel rejasi','План меблировки']):numbers(count(p)))));
   if(count(p)&&list.some(x=>x.external))linehint.append(action(visibleOnly?L(['Barça variantlar','Все варианты']):L(['Faqat çizmalar','Только с планом']),()=>{visibleOnly=!visibleOnly;filter='*';choose(visibleOnly&&f.external?list.find(x=>!x.external):f)}));
+  if(f.span)linehint.append(action(L(['Mebel eskizlari','Эскизы мебели'])+' ('+(5+(f.extraPieces?.length||0))+')',()=>goToSection('#furniture-sketches',true)));
   if(f.span)linehint.append(action(L(['Mebel tarkibi','Состав мебели']),()=>{kit.open=true;goToSection('#pr-kit',true)}));
   if(f.dims?.read&&f.dims.open&&f.dims.l) f.sizes[3]=String(f.dims.l).replace('.',',');
  }
@@ -356,6 +363,12 @@ export function bindNrg({$,local:L,choose,ask,label,goToSection,showDialog,icons
     const i=legend[Number(t.textContent)-1];if(i===undefined)return;
     for(const m of [t,t.previousElementSibling].filter(Boolean)){m.style.cursor='pointer';m.onclick=()=>selectRoom(i,true)}
    });
+   if(f.wardrobePoint){
+    const pt=f.wardrobePoint,b=action('',()=>selectRoom(4,true),'ap-pin');
+    b.dataset.pin=4;b.innerHTML=icons[4];b.style.left=pt[0]+'%';b.style.top=pt[1]+'%';
+    b.setAttribute('aria-label',text+' · '+$('[data-zone="4"]').textContent);
+    canvas.append(b);
+   }
    help.textContent=L(f.notes);return;
   }
   source.textContent=L(['Manba','Источник']);
@@ -372,7 +385,7 @@ export function bindNrg({$,local:L,choose,ask,label,goToSection,showDialog,icons
   credit.textContent=foot.join(' · ');
   function instead(){
    if(current!==f)return;
-   const tabs=Array.from($('.ap-tabs').querySelectorAll('button'));
+   const tabs=Array.from($('.ap-right').querySelectorAll('[data-zone]'));
    const study=proposalGrid(f,L,icons,tabs.map(t=>t.textContent),selectRoom);
    study.append(action(L(['Öz çizmamni yuboriş','Отправить свой план']),()=>ask(f,'all'),'pr-my-plan'));
    canvas.replaceChildren(study);
@@ -388,11 +401,12 @@ export function bindNrg({$,local:L,choose,ask,label,goToSection,showDialog,icons
    if(current!==f)return;
    frame.style.width='min(100%, '+(img.naturalWidth/img.naturalHeight*510)+'px)';
    img.style.width='100%';img.style.height='auto';img.style.maxHeight='none';
-   for(const [idx,pt] of (frame.dataset.model==='true'?[]:f.pins||[]).entries()){
+   const points=frame.dataset.model==='true'?[]:Object.assign([...(f.pins||[])],f.extraAnchors||{});
+   for(const [idx,pt] of points.entries()){
      if(!pt)continue;
-     if(f.pins.slice(0,idx).some(q=>q&&Math.hypot((q[0]-pt[0])*frame.clientWidth/100,(q[1]-pt[1])*frame.clientHeight/100)<34))continue;
-     const b=action('',()=>selectRoom(idx,true),'ap-pin');b.dataset.pin=idx;b.innerHTML=icons[idx];b.style.left=pt[0]+'%';b.style.top=pt[1]+'%';
-     const tab=$('[data-zone="'+idx+'"]');b.setAttribute('aria-pressed',tab.getAttribute('aria-pressed'));b.setAttribute('aria-label',text+' · '+tab.textContent);frame.append(b);
+     if(points.slice(0,idx).some(q=>q&&Math.hypot((q[0]-pt[0])*frame.clientWidth/100,(q[1]-pt[1])*frame.clientHeight/100)<34))continue;
+     const b=action('',()=>selectRoom(idx,true),'ap-pin');b.dataset.pin=idx;b.innerHTML=icons[idx]||icons[1];b.style.left=pt[0]+'%';b.style.top=pt[1]+'%';
+     const tab=$('[data-zone="'+idx+'"]');if(!tab)continue;b.setAttribute('aria-pressed',tab.getAttribute('aria-pressed'));b.setAttribute('aria-label',text+' · '+tab.textContent);frame.append(b);
    }
    help.textContent=L(['Çizmani kattalaştiriş uçun rasmni bosing.','Нажмите на план, чтобы увеличить.']);
   };
@@ -421,29 +435,35 @@ export function bindNrg({$,local:L,choose,ask,label,goToSection,showDialog,icons
  function updateKit(f,zone,name){
    if(!f.span)return;
    $('.ap-drawing').querySelectorAll('[data-study]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.study===zone)));
-   const units=L(['mm','мм']),parts=f.span[zone],head=make('summary','',L(['Mebel eskizi va tarkibi','Эскиз и состав мебели']));
-   const fig=make('figure');fig.innerHTML=elevation(parts,zone,f.sofa,units);
-   if(f.suite||f.overhead){
-    const drawing=make('div');
-    drawing.innerHTML=viewOf(f,zone,units);
-    drawing.firstElementChild.classList.add('pr-overhead');
-    fig.prepend(drawing,make('figcaption','',name(zone)+' · '+L(['Yuqoridan köriniş','Вид сверху'])));
-   }
-   fig.append(make('figcaption','',name(zone)+' · '+L(['Namunaviy en','Примерная ширина'])+' '+parts.reduce((s,v)=>s+v,0)+' '+units));
+   showSketch(f,zone,name);
+   const units=L(['mm','мм']),head=make('summary','',L(['Mebel tarkibi va ölçamlari','Состав и размеры мебели']));
    const ul=make('ul');
-   f.span.forEach((mods,i)=>{const li=make('li');li.append(make('strong','',name(i)+' · '),document.createTextNode(mods.join(' + ')+' '+units));ul.append(li)});
+   f.span.forEach((mods,i)=>{
+     const li=make('li',zone===i?'sk-current':'');
+     li.append(make('strong','',name(i)+' · '),document.createTextNode(mods.join(' + ')+' '+units));
+     ul.append(li);
+   });
+   const specs=f.suite||f.overhead;
+   const table=specs[7],places=specs[8];
+   const kind=f.kitchenShape==='island'?L(['Orol','Остров']):f.kitchenShape==='peninsula'?L(['Yarim orol','Полуостров']):L(['Stol','Стол']);
+   const tableSize=(f.roundTable?'Ø '+table:table+' × '+(table>=1600?900:800))+' '+units;
+   const dining=make('li');
+   dining.append(make('strong','',kind+' · '),document.createTextNode(tableSize+' · '+places+L([' kişi',' чел.'])));
+   ul.append(dining);
    const supplement=[];
    if(f.extraPieces){
     const extra=make('div','pr-extra');
     extra.append(make('strong','',L(['Qöşimça xonalar uçun taklif','Предложение для дополнительных комнат'])));
-    for(const [title,items]of f.extraPieces){
+    for(const [j,[title,items]]of f.extraPieces.entries()){
      const names=[];
      for(let i=0;i<items.length;i+=2)names.push(L(items[i])+' '+items[i+1].join(' × ')+' '+units);
-     extra.append(make('p','',L(title)+' · '+names.join(', ')));
+     const open=action(L(title)+' · '+names.join(', '),()=>{selectRoom(j+5);goToSection('#furniture-sketches',true)});
+     open.setAttribute('aria-pressed',String(j+5===zone));
+     extra.append(open);
     }
     supplement.push(extra);
    }
-   kit.replaceChildren(head,fig,ul,...supplement,make('p','',L(['Modullar eni taxminiy. Devorlar, eşiklar va texnika joyini ölçab, yakuniy çizmani kelişamiz.','Размеры модулей ориентировочные. После замера стен, проёмов и техники согласуем итоговый чертёж.'])));
+   kit.replaceChildren(head,ul,...supplement,make('p','',L(['Modullar eni taxminiy. Devorlar, eşiklar va texnika joyini ölçab, yakuniy çizmani kelişamiz.','Размеры модулей ориентировочные. После замера стен, проёмов и техники согласуем итоговый чертёж.'])));
  }
  return {refresh,draw,updateKit};
 }
