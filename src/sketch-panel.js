@@ -1,3 +1,4 @@
+import {viewer3d} from './viewer3d.js';
 import {cabinet} from './cabinet.js';
 import {extraSketch} from './extra-sketch.js';
 import {viewOf} from './room-projects.js';
@@ -67,7 +68,7 @@ const icon=id=>'<svg aria-hidden="true"><use href="#'+id+'"/></svg>';
 const frontIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v18H3zM3 13h18M9 3v10m6-10v10M3 16h18M12 16v5"/></svg>';
 const planIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v18H3zM3 9h18M10 3v6M7 13h10v5H7z"/></svg>';
 
-export function sketchPanel({$,L,showDialog,label}) {
+export function sketchPanel({$,L,showDialog,label,signal}) {
  const right=$('.ap-right'),photo=$('.ap-image'),sample=$('.pr-image-label');
  right.id='furniture-sketches';
  const bar=el('div','sk-bar'),box=el('button','sk-box'),note=el('div','sk-note');
@@ -78,10 +79,13 @@ export function sketchPanel({$,L,showDialog,label}) {
  const dlg=el('dialog','sk-modal'),close=el('button','circle dismiss'),title=el('div','sk-title'),zoom=el('div','sk-zoom'),menu=el('div','sk-menu');
  close.dataset.close='';close.dataset.aria='close';close.innerHTML=icon('close');
  dlg.append(close,title,zoom,menu);right.after(dlg);
- const modes=[['Mebel eskizi','Эскиз мебели'],['Yuqoridan','Вид сверху'],['Interyer','Интерьер']];
+ const modes=[['Eskiz','Эскиз'],['Yuqoridan','Вид сверху'],['Interyer','Интерьер'],['3D loyiha','3D-проект']];
+ const cube='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5"/></svg>';
+ const scene=viewer3d({L,showDialog,signal,host:box,onError:()=>{active=0;render()}});
+ const order=[3,0,1,2];
  const format=()=>L(['mm','мм']);
- let active=0,flat,zone,selected,more=false;
- const idFor=()=>flat.project+' · '+label(flat)+' · '+selected;
+ let active=3,flat,zone,selected,more=false;
+ const idFor=()=>flat.project+(flat.group.phase?' · '+L(flat.group.phase):'')+' · '+label(flat)+' · '+selected;
  function draw(mode,large){
    if(more)return extraSketch(flat,zone-5,format());
    if(mode===1)return viewOf(flat,zone,format());
@@ -110,15 +114,15 @@ export function sketchPanel({$,L,showDialog,label}) {
  }
  box.onclick=()=>{modal(active);showDialog(dlg)};
  function render(){
-   const style=active===2&&!more;
-   photo.hidden=sample.hidden=!style;box.hidden=note.hidden=style;bar.hidden=more;
-   [...bar.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===active)));
-   if(style)return;
+   const style=active===2&&!more, is3d=active===3;
+   photo.hidden=sample.hidden=!style;box.hidden=style||is3d;note.hidden=style;bar.hidden=false;
+   [...bar.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(order[i]===active)));
+   if(style){scene(false);return}
    const d=flat.span[zone],unfold=zone===0&&['parallel','corner','island'].includes(flat.kitchenShape);
    const brief=more?L(['Mebel eskizi','Эскиз мебели']):active===1?L(['Yuqoridan köriniş','Вид сверху']):unfold?L(['Modullar yoyilmasi','Развёртка модулей']):L(['Old köriniş','Вид спереди']);
    const header=selected+' · '+brief;
    top.replaceChildren(el('span','',header),enlarge);
-   art.innerHTML=draw(active,false);
+   if(!is3d)art.innerHTML=draw(active,false);
    let intro=unfold?L(['Modullar jami','Сумма модулей']):L(['Umumiy en','Общая ширина']);
    if(zone===1&&flat.sofa)intro=L(['Yotoq eni','Ширина спального места']);
    if(zone===3)intro=L(['TV tumbasi','ТВ-тумба']);
@@ -126,18 +130,21 @@ export function sketchPanel({$,L,showDialog,label}) {
    const value=more?(extraSize||flat.area)+(flat.unmeasured&&!extraSize?'':L([' m²',' м²'])):d.reduce((s,v)=>s+v,0)+' '+format();
    if(more)intro=flat.project+' · '+(extraSize?selected:L(['Xonadon','Квартира']));
    foot.replaceChildren(el('span','',intro),el('strong','',value));
+   scene(is3d,flat,zone,selected,idFor(),intro,value);
    box.setAttribute('aria-label',L(['Eskizni kattalaştiriş','Увеличить эскиз'])+' · '+header+' · '+value);
    const specific=!flat.external&&(flat.sizes[zone]||zone>=5&&flat.moreSizes?.[zone-5]);
    note.textContent=L(specific?['Mebel ölçamlari taxminiy. Buyurtmadan oldin xonani ölçaymiz.','Размеры мебели предварительные. Перед заказом сделаем замер комнаты.']:
      ['Mebel ölçamlari taxminiy. Ularni xona va eşiklar joyiga qarab aniqlaymiz.','Размеры мебели ориентировочные. Уточним их после замера комнаты и проёмов.']);
  }
  return function show(f,z,name){
-   if(flat!==f||z>=5||zone>=5)active=0;
+   if(flat!==f||zone!==z)active=3;
    flat=f;zone=z;selected=name(z);more=z>=5;
    bar.replaceChildren();bar.setAttribute('aria-label',L(['Körinişni tanlang','Выберите вид']));
-   if(!more)modes.forEach((pair,i)=>{
+   (more?[3,0]:order).forEach(i=>{
+     const pair=modes[i];
      const button=el('button');
-     if(i<2)button.innerHTML=i===0?frontIcon:planIcon;
+     if(i===3)button.innerHTML=cube;
+     else if(i<2)button.innerHTML=i===0?frontIcon:planIcon;
      else {const im=el('img');im.src=photo.querySelector('img').src;im.alt='';button.append(im)}
      button.append(el('span','',L(pair)));button.onclick=()=>{active=i;render()};bar.append(button);
    });

@@ -7,7 +7,7 @@ const photos={...existingPhotos,...examples};
 export const apartmentCopy = {
   line1:['Butun uy uçun','Мебель под ключ'],
   line2:['mebel','для квартиры'],
-  intro:['Topşirilgan uylardan xonadoningizni tanlang. Çizmaga mos mebel eskizlarini köring. Mebelni tayyorlaymiz va örnatamiz.','Выберите жилой комплекс и посмотрите мебель по плану вашей квартиры. Мы изготовим и установим весь комплект.'],
+  intro:['Topşirilgan uylardan xonadoningizni tanlang. Mebelni 3D da aylantirib köring va rangini tanlang. Mebelni tayyorlaymiz va örnatamiz.','Выберите жилой комплекс и посмотрите мебель по плану вашей квартиры. Мы изготовим и установим весь комплект.'],
   title:['GIOMETRIE — Toşkentda butun xonadon uçun mebel','GIOMETRIE — мебель под ключ в Ташкенте'],
   apNav:['Xonadonlar','Квартиры'],
   apChoose:['Xonadonni tanlaş','Выбрать квартиру'],apHeroQuote:['Narxni biliş','Узнать цену'],
@@ -73,7 +73,7 @@ export function createApartments({$, $$, local, t, showDialog, goToSection, sign
  const title=f=>project(f)+(f.area?' · '+label(f):'');
  const name=(i,f=flat)=>i>=5?local(f.extraPieces[i-5][0]):i===1&&f.catalog&&f.rooms===1?local(['Uyqu joyi','Зона сна']):i===1&&f.id==='nigorxonim'?local(['Divan','Диван']):local(roomNames[i]);
  const planInfo=!catalogMode&&bindPlanInfo({$,local,label,showDialog});
- const directory=!catalogMode&&bindNrg({$,local,choose:changeFlat,ask,label,goToSection,showDialog,icons,selectRoom});
+ const directory=!catalogMode&&bindNrg({$,local,choose:changeFlat,ask,label,goToSection,showDialog,icons,selectRoom,signal});
  const quote=$('#ap-quote'), viewer=$('#ap-zoom'), form=$('#ap-form');
  const diagram=$('.ap-drawing'), home=$('#ap-home'), what=$('#ap-what');
  const setText=(sel,str)=>{$(sel).textContent=str};

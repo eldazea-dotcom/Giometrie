@@ -225,7 +225,7 @@ const make=(tag,cl='',text='')=>{const a=document.createElement(tag);if(cl)a.cla
 function action(text,fn,cl=''){const b=make('button',cl,text);b.type='button';b.onclick=fn;return b}
 function link(text,url){const a=make('a','',text);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a}
 const stamp='<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="6" height="6" rx="1"/><rect x="12" y="2" width="6" height="6" rx="1"/><rect x="2" y="12" width="6" height="6" rx="1"/><rect x="12" y="12" width="6" height="6" rx="1"/></svg>';
-export function bindNrg({$,local:L,choose,ask,label,goToSection,showDialog,icons,selectRoom}){
+export function bindNrg({$,local:L,choose,ask,label,goToSection,showDialog,icons,selectRoom,signal}){
  const line=$('.ap-line'),content=$('.ap-interior'),below=$('.ap-below'),devs=$('.ap-devs');
  line.id='nrg-plan'; const box=make('div');box.id='nrg-projects';devs.before(make('style','',css),box);const message=make('div','pr-unavailable'),ready=make('p','pr-delivered');
  message.id='ap-unavailable';message.hidden=true;message.setAttribute('role','status');
@@ -239,7 +239,7 @@ export function bindNrg({$,local:L,choose,ask,label,goToSection,showDialog,icons
  const shortcut=action('',()=>goToSection('#nrg-projects',true),'bi-link');shortcut.innerHTML=stamp+'<span></span>';$('.hero-copy').append(shortcut);
  const credit=make('div','pr-credit'),empty=make('section','pr-above'),example=make('div','pr-image-label'),kit=make('details','pr-kit');
  const tip=make('div','pr-specific');tip.hidden=true;$('.ap-help').after(credit,tip);line.after(empty);$('.ap-image').after(example);$('.ap-details p').after(kit);
- const showSketch=sketchPanel({$,L,showDialog,label});
+ const showSketch=sketchPanel({$,L,showDialog,label,signal});
  const dialog=make('dialog','pr-source-dialog'),close=make('button','circle dismiss'),zoom=make('button','pr-zoom-toggle'),wrap=make('div','pr-zoom-wrap'),big=make('img'),caption=make('div','pr-caption');
  close.type='button';close.dataset.close='';close.dataset.aria='close';close.innerHTML='<svg aria-hidden="true"><use href="#close"/></svg>';
  dialog.append(close,zoom,wrap,caption);wrap.append(big);below.after(dialog);big.referrerPolicy='no-referrer';
@@ -326,7 +326,7 @@ export function bindNrg({$,local:L,choose,ask,label,goToSection,showDialog,icons
   select.replaceChildren(...choices.map(x=>new Option((x.unmeasured?L(['Maydon körsatilmagan','Площадь не указана']):x.area+L([' m²',' м²']))+(x.variant||'')+' · '+(x.studio?L(['Studiya','Студия']):(x.suite||x.overhead)&&!x.rooms?L(['Mebel','Мебель']):fmtRooms(x.rooms)),x.id)));
   select.value=f.id;select.onchange=()=>choose(choices[select.selectedIndex]);
   linehint.replaceChildren(make('span','',L(['Variant ','Вариант '])+(select.selectedIndex+1)+' / '+choices.length+' · '+numbers(count(p))));
-  if(f.span)linehint.append(action(L(['Mebel eskizlari','Эскизы мебели'])+' ('+(5+(f.extraPieces?.length||0))+')',()=>goToSection('#furniture-sketches',true)));
+  if(f.span)linehint.append(action(L(['3D mebel loyihalari','3D-проекты мебели'])+' ('+(5+(f.extraPieces?.length||0))+')',()=>goToSection('#furniture-sketches',true)));
   if(f.span)linehint.append(action(L(['Mebel tarkibi','Состав мебели']),()=>{kit.open=true;goToSection('#pr-kit',true)}));
   if(f.dims?.read&&f.dims.open&&f.dims.l) f.sizes[3]=String(f.dims.l).replace('.',',');
  }
