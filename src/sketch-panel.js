@@ -15,6 +15,7 @@ const css=`
 #apartments .ap-whole .sk-extra{margin-bottom:.6rem}
 #apartments .ap-whole .ap-tabs{margin-bottom:.63rem}
 #apartments .ap-whole .ap-left{align-self:start}
+.whole-warning button{font:inherit;font-weight:600;color:inherit;text-decoration:underline;text-underline-offset:.18em;min-height:32px}
 .whole-warning{margin:.45rem 0 .7rem;border-radius:6px;background:#fff1d9;padding:.53rem .72rem;color:#6c410f;line-height:1.45;font-size:.91rem}
 @media(min-width:801px){
  #apartments .ap-whole{grid-template-columns:minmax(0,.87fr) minmax(0,1.26fr);gap:clamp(1.15rem,2.7vw,3rem)}
@@ -89,7 +90,7 @@ const icon=id=>'<svg aria-hidden="true"><use href="#'+id+'"/></svg>';
 const frontIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v18H3zM3 13h18M9 3v10m6-10v10M3 16h18M12 16v5"/></svg>';
 const planIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v18H3zM3 9h18M10 3v6M7 13h10v5H7z"/></svg>';
 
-export function sketchPanel({$,L,showDialog,label,signal,selectRoom}) {
+export function sketchPanel({$,L,showDialog,label,signal,selectRoom,openPlan}) {
  const right=$('.ap-right'),photo=$('.ap-image'),sample=$('.pr-image-label');
  right.id='furniture-sketches';
  const bar=el('div','sk-bar'),box=el('button','sk-box'),note=el('div','sk-note');
@@ -142,14 +143,17 @@ export function sketchPanel({$,L,showDialog,label,signal,selectRoom}) {
    home.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 10 10-8 10 8v11H2zM9 21V11h6v10M2 14h7m6-2h7"/></svg>';
    home.append(el('span','',L(meta.part?['Çizmadagi qavat · 3D','Этаж на плане · 3D']:['Butun xonadon · 3D','Вся квартира · 3D'])));
    home.setAttribute('aria-pressed',String(whole));
+   warning.replaceChildren();
    warning.hidden=!(meta.part||meta.cropped||meta.printed||meta.upper);
    if(meta.printed)warning.textContent=L(['Katalogda '+flat.area+' m², çizmada '+meta.printed+' m². 3D loyiha çizmaga asoslangan. Maydonni aniqlashtiriş kerak.','В каталоге '+flat.area+' м², на плане '+meta.printed+' м². Модель построена по рисунку. Площадь нужно уточнить.']);
    if(meta.upper){
-    warning.textContent=L(['Yuqori qavat qo‘şimça manba asosida tiklangan. Katalog maydoni aniqlashtiriladi. ','Верхний этаж восстановлен по дополнительному источнику. Площадь из каталога требует уточнения. ']);
-    const source=el('a','',L(['Yuqori qavat çizmasi ↗','План верхнего этажа ↗']));
-    source.href=meta.upper;source.target='_blank';source.rel='noopener noreferrer';source.style.textDecoration='underline';warning.append(source);
+    warning.textContent=L(['Yuqori qavat rejasi taxminiy. Katalogdagi maydonni aniqlaştiriş kerak. ','План верхнего этажа ориентировочный. Площадь по каталогу требует уточнения. ']);
+    const upper=el('button','',L(['Yuqori qavat çizmasi','План верхнего этажа']));
+    upper.setAttribute('aria-haspopup','dialog');
+    upper.onclick=()=>openPlan(meta.upper,flat.project+' · '+upper.textContent);
+    warning.append(upper);
    }
-   if(meta.part)warning.textContent=L(['Manbada faqat bitta qavat çizmasi bor. 3D da faqat şu qavat körsatilgan.','В источнике есть план только одного этажа. В 3D показан этот этаж.']);
+   if(meta.part)warning.textContent=L(['Faqat bitta qavat çizmasi mavjud. 3D da şu qavat körsatilgan.','Есть план только одного этажа. В 3D показан этот этаж.']);
    if(meta.cropped)warning.textContent=L(['Çizmaning pastki qismi kesilgan. Kiriş va hammom chegaralari taxminiy.','Нижний край чертежа обрезан. Границы прихожей и санузла приблизительные.']);
    if(whole){
     box.hidden=bar.hidden=photo.hidden=sample.hidden=true;
@@ -158,7 +162,7 @@ export function sketchPanel({$,L,showDialog,label,signal,selectRoom}) {
     const caption=L(meta.part||meta.upper||meta.rounded?['Katalogdagi jami maydon','Общая площадь по каталогу']:meta.printed?['Çizmadagi maydon','Площадь на плане']:['Xonadon maydoni','Площадь квартиры']);
     const area=(meta.printed||flat.area)+L([' m²',' м²']);
     note.hidden=false;
-    note.textContent=L(meta.perspective?['3D loyiha manbadagi tasvirdan tiklandi. Xonalar nisbati va mebel joylaşuvi taxminiy.','Модель воссоздана по объёмной иллюстрации. Пропорции комнат и расстановка приблизительные.']:['GIOMETRIE taklifi. Devorlar, eşik va deraza örinlari, mebel ölçamlari taxminiy. Aniq ölçamlar joyida tekşiriladi.','Предложение GIOMETRIE. Стены, проёмы и габариты мебели показаны ориентировочно. Размеры уточняются на замере.']);
+    note.textContent=L(meta.perspective?['3D loyiha hajmli tasvir asosida tayyorlangan. Xonalar nisbati va mebel joylaşuvi taxminiy.','Модель воссоздана по объёмной иллюстрации. Пропорции комнат и расстановка приблизительные.']:['GIOMETRIE taklifi. Devorlar, eşik va deraza örinlari, mebel ölçamlari taxminiy. Aniq ölçamlar joyida tekşiriladi.','Предложение GIOMETRIE. Стены, проёмы и габариты мебели показаны ориентировочно. Размеры уточняются на замере.']);
     scene(true,flat,zone,flat.project+' · '+(meta.part||meta.multi?title:area),flat.project+' · '+area+' · '+title,caption,area);
     return;
    }

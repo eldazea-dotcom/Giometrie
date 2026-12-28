@@ -1,5 +1,5 @@
 // Information for the interactive BI layouts. The only SVGs used below are the
-// site's own sprites. Text and links come from the reviewed local catalogue.
+// site's own sprites. Room dimensions come from the reviewed local catalogue.
 const labels={
  kitchen:['Oshxona','Кухня'], living:['Mehmonxona','Гостиная'], bed:['Yotoqxona','Спальня'],
  child:['Bolalar xonasi','Детская'], family:['Umumiy xona','Общая комната'],
@@ -20,9 +20,7 @@ const infoCss=`
  #bi-info dl div{display:flex;justify-content:space-between;border-bottom:1px solid #e3dfd8;padding:.52rem 0;gap:.7rem}
  #bi-info dt,#bi-info dd{margin:0;font-size:.96rem;line-height:1.35}
  #bi-info dd{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
- #bi-info p,#bi-info a{font-size:.92rem;line-height:1.5;overflow-wrap:anywhere;color:#635649}
- #bi-info .bi-src{margin:.8rem 0 0}
- #bi-info a{display:block;margin:.65rem 0 0;text-decoration:underline;text-underline-offset:.18em;color:#754b28}
+ #bi-info p{font-size:.92rem;line-height:1.5;overflow-wrap:anywhere;color:#635649}
  @media(max-width:540px){.ap-name .bi-more{font-size:.84rem;min-height:30px}.ap-name:has(.bi-more:not([hidden])){row-gap:.15rem}}
 `;
 export function bindPlanInfo({$,local,label,showDialog}){
@@ -33,7 +31,7 @@ export function bindPlanInfo({$,local,label,showDialog}){
    host.append(n);
    return n;
  };
- const header=$('.ap-name'),source=$('a',header),below=$('.ap-below');
+ const header=$('.ap-name'),below=$('.ap-below');
  const trigger=make(header,'button','bi-more');
  trigger.type='button';trigger.setAttribute('aria-haspopup','dialog');
  const dlg=document.createElement('dialog');
@@ -44,20 +42,12 @@ export function bindPlanInfo({$,local,label,showDialog}){
  close.type='button';close.dataset.close='';close.dataset.aria='close';
  close.innerHTML='<svg aria-hidden="true"><use href="#close"/></svg>';
  const info=make(dlg,'div');
- const external=(url,title)=>{
-   const anchor=make(info,'a','',title+' ↗');
-   anchor.href=url;anchor.rel='noopener noreferrer';anchor.target='_blank';
- };
  return f=>{
-   const hasInfo=!!f.details;
-   trigger.hidden=!hasInfo;
-   source.hidden=hasInfo;
-   if(!hasInfo){
-     source.href=f.source;
-     return;
-   }
-   source.removeAttribute('href');
-   trigger.textContent=local(['Maydonlar va manba','Площади и источник']);
+   trigger.hidden=!f.details;
+   trigger.onclick=null;
+   info.replaceChildren();
+   if(!f.details)return;
+   trigger.textContent=local(['Xonalar maydoni','Площади комнат']);
    trigger.onclick=()=>{
      info.replaceChildren();
      make(info,'h3','',f.project+(f.city?' · '+local(f.city):'')).id='bi-plan-name';
@@ -68,14 +58,10 @@ export function bindPlanInfo({$,local,label,showDialog}){
         make(row,'dt','',local(labels[key]));
         make(row,'dd','',value+local([' m²',' м²']));
      }
-     if(f.note)make(info,'p','',local(f.note));
-     make(info,'p','bi-src',local(['Manbada ko‘rsatilgan maydonlardan tanlab olindi.','Приведены отдельные площади из опубликованного плана.']));
-     if(f.source)external(f.source,local(f.sourceLabel));
-     if(f.archive){
-       make(info,'p','bi-src',local(['NRG arxividagi manba','Источник в архиве NRG']));
-       make(info,'p','',f.archive);
-     }
-     if(f.secondary)external(f.secondary,local(['NRG · xonalar maydoni','NRG · площади комнат']));
+     // Never render catalogue citations as room details.
+     if(f.id==='oybek')make(info,'p','',local(['Eshiklarning ochilish tomoni shartli.','Направление открывания дверей показано условно.']));
+     if(f.id==='u-tower'&&f.note)make(info,'p','',local(f.note));
+     make(info,'p','',local(['Ro‘yxatda ayrim xonalarning maydoni ko‘rsatilgan.','Указаны площади отдельных помещений.']));
      showDialog(dlg);
    };
  };

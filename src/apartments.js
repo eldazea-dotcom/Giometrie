@@ -13,7 +13,6 @@ export const apartmentCopy = {
   apChoose:['Xonadonni tanlaş','Выбрать квартиру'],apHeroQuote:['Narxni biliş','Узнать цену'],
   apTitle:['Xonadoningizni tanlang','Выберите квартиру'],
   apBuilder:['Quruvçi kompaniya','Застройщик'],
-  apSource:['Asl çizma','Исходный план'],
   apShare:['Havolani nusxalaş','Скопировать ссылку'],
   apHelp:['Mebelni köriş uçun çizmadagi belgini bosing.','Нажмите на значок на плане, чтобы увидеть мебель.'],
   apConcept:['Bu GIOMETRIE mustaqil tayyorlagan dizayn namunasi. Mebelning aniq ölçamlarini joyida tekşiramiz.','Схема и интерьеры — самостоятельная концепция GIOMETRIE по опубликованной планировке. Размеры уточним на замере.'],
@@ -193,7 +192,6 @@ export function createApartments({$, $$, local, t, showDialog, goToSection, sign
    planInfo(f);
    if(f.catalog||f.sketch){directory.draw(f);selectRoom(room,false,update);return}
    setText('.ap-help',t('apHelp'));
-   setText('.ap-name a',t('apSource'));
    diagram.innerHTML=f.svg;
    const drawing=$('svg',diagram);
    drawing.setAttribute('aria-hidden','true');

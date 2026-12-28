@@ -73,7 +73,7 @@ const css=`
 #apartments .ap-stage{min-width:0}
 #apartments .ap-left .ap-name{gap:.6rem}
 #apartments .ap-left .ap-name strong{min-width:0;overflow-wrap:anywhere}
-#apartments .ap-left .ap-name a{flex-shrink:0}
+#apartments .ap-left .ap-name .bi-more{flex-shrink:0}
 .pr-study{background:white;border-radius:7px;width:100%;padding:.98rem;color:#42362d;text-align:left}
 .pr-study header{position:static;text-shadow:none;background:none;display:block;padding:0;border:0;height:auto}
 .pr-study header strong{font-weight:700;font-size:1.02rem}
@@ -240,11 +240,18 @@ export function bindNrg({$,local:L,choose,ask,label,goToSection,showDialog,icons
  const shortcut=action('',()=>goToSection('#nrg-projects',true),'bi-link');shortcut.innerHTML=stamp+'<span></span>';$('.hero-copy').append(shortcut);
  const credit=make('div','pr-credit'),empty=make('section','pr-above'),example=make('div','pr-image-label'),kit=make('details','pr-kit');
  const tip=make('div','pr-specific');tip.hidden=true;$('.ap-help').after(credit,tip);line.after(empty);$('.ap-image').after(example);$('.ap-details p').after(kit);
- const showSketch=sketchPanel({$,L,showDialog,label,signal,selectRoom});
+ const showSketch=sketchPanel({$,L,showDialog,label,signal,selectRoom,openPlan});
  const dialog=make('dialog','pr-source-dialog'),close=make('button','circle dismiss'),zoom=make('button','pr-zoom-toggle'),wrap=make('div','pr-zoom-wrap'),big=make('img'),caption=make('div','pr-caption');
  close.type='button';close.dataset.close='';close.dataset.aria='close';close.innerHTML='<svg aria-hidden="true"><use href="#close"/></svg>';
  dialog.append(close,zoom,wrap,caption);wrap.append(big);below.after(dialog);big.referrerPolicy='no-referrer';
  function zoomed(on){wrap.classList.toggle('large',on);zoom.textContent=on?L(['Asl holat','Вписать']):L(['Kattalaştiriş','Увеличить']);zoom.setAttribute('aria-pressed',String(on))}
+ function openPlan(url,text){
+  zoomed(false);
+  big.alt=caption.textContent=text;
+  dialog.setAttribute('aria-label',text);
+  big.src=url;
+  showDialog(dialog);
+ }
  zoom.onclick=()=>zoomed(!wrap.classList.contains('large'));big.onclick=zoom.onclick;
  let current,filter='*',expanded=false;
  const count=p=>p.list.filter(f=>!f.empty&&!f.external).length;
@@ -294,9 +301,10 @@ export function bindNrg({$,local:L,choose,ask,label,goToSection,showDialog,icons
   search.placeholder=L(['Majmua yoki tuman nomi','Название ЖК или района']);search.setAttribute('aria-label',search.placeholder);
   shortcut.lastChild.textContent=developerCount+L([' ta quruvçi · ',' застройщиков · '])+projects.length+L([' ta majmua',' ЖК']);
   back.lastChild.textContent=L(['Majmualar','Все ЖК']);renderGrid();
-  const status=link(L(['Topşirilgan · Manba ↗','Сдано · Источник ↗']),p.delivery);
+  const status=link(L(['Topşirilgan ↗','Сдано ↗']),p.delivery);
   status.className='pr-status';
   status.title=L(['Uy topşirilgani haqida ma’lumot','Сведения о сдаче дома']);
+  status.setAttribute('aria-label',status.textContent+' · '+status.title);
   id.replaceChildren(make('h3','',homeName(p)),make('span','pr-location',L(p.district)),status);
   empty.hidden=!f.empty;content.hidden=below.hidden=!!f.empty;ctrl.hidden=linehint.hidden=!!f.empty;
   const custom=!!(f.catalog||f.sketch);
@@ -333,12 +341,11 @@ export function bindNrg({$,local:L,choose,ask,label,goToSection,showDialog,icons
   if(f.dims?.read&&f.dims.open&&f.dims.l) f.sizes[3]=String(f.dims.l).replace('.',',');
  }
  function draw(f){
-  const canvas=$('.ap-drawing'),help=$('.ap-help'),source=$('.ap-name a');
+  const canvas=$('.ap-drawing'),help=$('.ap-help');
   help.textContent=L(['Mebelni köriş uçun xonani tanlang.','Выберите зону, чтобы посмотреть мебель.']);
   canvas.replaceChildren();canvas.style.removeProperty('--ar');
   const text=f.project+' · '+label(f);
   if(f.sketch){
-   source.textContent=L(['Manba','Источник']);
    canvas.innerHTML=f.svg;
    const svg=$('svg',canvas),bb=svg.viewBox.baseVal;canvas.style.setProperty('--ar',bb.width/bb.height);
    const legend=[0,3,1,2];
@@ -354,12 +361,12 @@ export function bindNrg({$,local:L,choose,ask,label,goToSection,showDialog,icons
    }
    help.textContent=L(f.notes);return;
   }
-  source.textContent=L(['Manba','Источник']);
   const foot=[],info=captions[f.credit||f.conflict];
   if(info)foot.push(L(info)+(f.terrace?' · '+String(f.terrace).replace('.',',')+L([' m²',' м²']):''));
   if(f.planCode)foot.push(f.planCode,L(f.planCaption));
-  if(f.verified)foot.push(L(f.verified));
-  if(f.pack&&!info&&!f.planCode&&!f.verified)foot.push(f.pack==='xon'?L(['Xon Saroy · arxiv','Архив Xon Saroy']):['sebzor','estate'].includes(f.pack)?'Invest in Uzbekistan · '+L(['arxiv','архив']):'Golden House · '+L(['arxiv','архив']));
+  // Keep apartment identifiers separate from the catalogue's verification notes.
+  if(f.id==='dc-gardens-g2-13')foot.push(L(['G2 · 5-qavat · 13-xonadon','G2 · 5-й этаж · кв. 13']));
+  if(f.id==='park')foot.push(L(['Çizmada 3 xona','На плане 3 комнаты']));
   if(f.diff)foot.push(L(['Çizmada 23 m², saytdagi kartada 28,1 m². Maydonni aniqlashtiramiz.','На плане 23 м², в карточке 28,1 м². Площадь требует уточнения.']));
   if(f.project==='Mufarrah')foot.push(L(['Nilufar Pulatova · 2019 yilgi interyer loyihasi.','Интерьерный проект Нилуфар Пулатовой, 2019 г.']));
   if(f.project==='Highland'&&!f.verified)foot.push(L(['Qavat rejasi','План этажа']));
@@ -376,7 +383,7 @@ export function bindNrg({$,local:L,choose,ask,label,goToSection,showDialog,icons
    study.querySelectorAll('[data-study]').forEach(b=>b.setAttribute('aria-pressed',tabs[Number(b.dataset.study)].getAttribute('aria-pressed')||'false'));
   }
 
-  const frame=make('div','pr-frame'),img=make('img'),open=action('',()=>{zoomed(false);big.src=img.src;big.alt=caption.textContent=text;dialog.setAttribute('aria-label',text);showDialog(dialog)},'pr-enlarge');
+  const frame=make('div','pr-frame'),img=make('img'),open=action('',()=>openPlan(img.src,text),'pr-enlarge');
   open.setAttribute('aria-label',L(['Çizmani kattalaştiriş','Увеличить план'])+' · '+text);img.alt=text;img.referrerPolicy='no-referrer';img.decoding='async';open.append(img);frame.append(open);canvas.append(frame);
   let retried=false;
   img.onerror=()=>{if(f.altImage&&!retried){retried=true;img.src=f.altImage}else instead()};
@@ -408,7 +415,7 @@ export function bindNrg({$,local:L,choose,ask,label,goToSection,showDialog,icons
         const controls=make('div','pr-replace');
         const swap=action('3D',()=>{
           const show3D=swap.textContent==='3D';
-          swap.textContent=show3D?'2D':'3D';source.href=show3D?f.otherView:f.source;
+          swap.textContent=show3D?'2D':'3D';
           frame.querySelectorAll('.ap-pin').forEach(el=>el.remove());
           frame.dataset.model=String(show3D);
           img.src=m.default[f.id+(show3D?'-3d':'')];
