@@ -1,6 +1,30 @@
 import {renderer} from './studio3d.js';
 // Keep the 3D scene independent from the room photography, plan, and original dimensioned drawings.
 const css=`
+.v3 .v3-plan-view,.v3 .v3-walls{font-size:.86rem;font-weight:600;line-height:1.2;padding:.42rem .66rem}
+.v3 .v3-plan-view[aria-pressed=true],.v3 .v3-walls[aria-pressed=true]{background:#e8dbc9;color:#54351c;border-color:#baa385}
+.v3 button.v3-pan{min-width:36px}
+.v3 .v3-pan[aria-pressed=true]{background:#e8dbc9;border-color:#baa385}
+.v3[data-whole=true] .v3-stage{aspect-ratio:1.32}
+.v3[data-whole=true] .v3-label{min-width:125px}
+.v3-full .v3[data-whole=true] .v3-stage{aspect-ratio:auto}
+@media(max-width:650px){
+ .v3[data-whole=true] .v3-label{flex:1 0 74%;order:0}
+ .v3[data-whole=true] .v3-head button:not(.v3-plan-view):not(.v3-walls){order:1}
+ .v3[data-whole=true] .v3-plan-view,.v3[data-whole=true] .v3-walls{order:2;flex-grow:1}
+ .v3[data-whole=true] .v3-stage{aspect-ratio:1.04}
+ .v3-full .v3[data-whole=true] .v3-stage{height:clamp(214px,calc(94dvh - 284px),117vw);aspect-ratio:auto}
+ .v3[data-whole=true] .v3-nav{justify-content:center}
+ .v3[data-whole=true] .v3-nav span{min-width:90%;text-align:center;line-height:1.1}
+}
+@media(max-height:515px) and (orientation:landscape){
+ .v3[data-whole=true] .v3-head{flex-wrap:nowrap}
+ .v3[data-whole=true] .v3-label{flex:1 1 auto;min-width:0;font-size:.8rem}
+ .v3[data-whole=true] .v3-head button{font-size:.75rem;padding:.28rem}
+ .v3-full .v3[data-whole=true] .v3-stage{height:calc(95dvh - 70px)}
+ .v3-full .v3[data-whole=true] .v3-row{flex-wrap:wrap;justify-content:center}
+}
+
 .v3{background:#faf8f4;color:#453b30;width:100%;border-radius:9px;border:1px solid #e1dace;overflow:hidden;text-align:left;--ink3:#463629}
 .v3-head,.v3-nav,.v3-options,.v3-row{display:flex;align-items:center;gap:.52rem;flex-wrap:wrap}
 .v3-head{justify-content:space-between;background:#faf8f4;padding:.55rem .78rem .5rem;min-height:3.28rem}
@@ -57,6 +81,7 @@ const css=`
 `;
 const svg=d=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+d+'"/></svg>';
 const glyph={
+ pan:'M12 2v20m-3-3 3 3 3-3M9 5l3-3 3 3M2 12h20M5 9l-3 3 3 3m14-6 3 3-3 3',
  plus:'M4 12h16M12 4v16',minus:'M4 12h16',reset:'M3 4v6h6 M3.5 10a8.6 8.6 0 1 1 2.4 8',
  left:'M8 6 3 11 8 16 M3 11c1-8 18-6 18 1 0 4-4 6-10 6',
  right:'M16 6 21 11 16 16 M21 11C20 3 3 5 3 12c0 4 4 6 10 6',
@@ -72,7 +97,7 @@ const finishes=[
  ['Zaytun','Оливковый','linear-gradient(120deg,#9aa696,#506656)'],
  ['Grafit','Графит','linear-gradient(120deg,#62676b,#2b3035)']
 ];
-const dataFields='dineElsewhere extraPieces horizontal id kitchenRight kitchenShape longAcross overhead roundTable sharedRun sofa span suite swapFixtures upperCorner'.split(' ');
+const dataFields='dims dineElsewhere extraPieces horizontal id kitchenRight kitchenShape longAcross overhead roundTable sharedRun sofa span suite swapFixtures upperCorner'.split(' ');
 export function viewer3d({L,showDialog,signal,host,onError}){
  const root=node('div','v3'),head=node('div','v3-head'),label=node('div','v3-label'),slot=node('div'),dlg=node('dialog','v3-full');
  const stage=node('div','v3-stage'),canvas=node('canvas'),loading=node('span','v3-loading');
@@ -80,7 +105,8 @@ export function viewer3d({L,showDialog,signal,host,onError}){
  const options=node('div','v3-options'),tone=node('strong'),row=node('div','v3-row'),size=node('div','v3-size');
  const ctx=canvas.getContext('2d',{alpha:false});
  const pointers=new Map();
- const cam={turn:0,tilt:0,zoom:1,panX:0,panY:0,finish:0};
+ let panning=false;
+ const cam={top:false,turn:0,tilt:0,zoom:1,panX:0,panY:0,finish:0};
  const local=renderer();
  let data,zone,key=0,frame=0,open=false,enabled=false,started=false;
  let pending=null,inFlight=null,worker=null,bad=false,timer,deadline,seq=0,drag,touch,subject,full;
@@ -151,17 +177,21 @@ export function viewer3d({L,showDialog,signal,host,onError}){
   canvas.style.visibility='hidden';loading.hidden=false;request();
  }
  function reset(){
-  Object.assign(cam,{turn:0,tilt:0,zoom:1,panX:0,panY:0});updateZoom();request();
+  panning=false;Object.assign(cam,{top:false,turn:0,tilt:0,zoom:1,panX:0,panY:0});updateZoom();labels();request();
  }
  function updateZoom(){
-  plus.disabled=cam.zoom>=2.79;minus.disabled=cam.zoom<=.681;
+  plus.disabled=cam.zoom>=(zone===-1?3.99:2.79);minus.disabled=cam.zoom<=.681;
   const edge=max(0,(cam.zoom-1)*.49);
   for(const a of ['panX','panY'])cam[a]=min(edge,max(-edge,cam[a]));
  }
- function scale(k){cam.zoom=max(.68,min(2.8,k));updateZoom();request()}
- function rotate(x,y=0){cam.turn+=x;cam.tilt=max(-.56,min(1.32,cam.tilt+y));request()}
+ function scale(k){cam.zoom=max(.68,min(zone===-1?4:2.8,k));updateZoom();request()}
+ function rotate(x,y=0){if(cam.top){cam.top=false;labels()}cam.turn+=x;cam.tilt=max(-.56,min(1.32,cam.tilt+y));request()}
  const plus=button('plus',()=>scale(cam.zoom*1.22)),minus=button('minus',()=>scale(cam.zoom/1.22));
  const left=button('left',()=>rotate(-Math.PI/6)),right=button('right',()=>rotate(Math.PI/6)),home=button('reset',reset);
+ const top=button('',()=>{cam.top=!cam.top;panning=false;Object.assign(cam,{turn:0,tilt:0,zoom:1,panX:0,panY:0});updateZoom();labels();request()});
+ top.className='v3-plan-view';
+ const walls=button('',()=>{open=!open;labels();change()});walls.className='v3-walls';
+ const pan=button('pan',()=>{panning=!panning;if(panning&&cam.zoom<=1.02)scale(1.48);labels()});pan.className='v3-pan';
  const inside=button('',()=>{open=!open;labels();change()});inside.className='v3-inside';
  const enlarge=button('expand',()=>{
   if(dlg.open){dlg.close();return}
@@ -188,7 +218,7 @@ export function viewer3d({L,showDialog,signal,host,onError}){
   if(e.button!==0&&e.button!==2)return;
   canvas.setPointerCapture(e.pointerId);
   pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  drag=e.shiftKey||e.button===2;
+  drag=panning||e.shiftKey||e.button===2;
   gesture();
  };
  canvas.oncontextmenu=e=>e.preventDefault();
@@ -221,6 +251,12 @@ export function viewer3d({L,showDialog,signal,host,onError}){
   label.textContent=dlg.open?full:subject;
   canvas.setAttribute('aria-label',full+' · '+L(['3D model. Aylantiriş uçun strelka tugmalarini bosing.','3D-модель. Для вращения используйте стрелки.']));
   dlg.setAttribute('aria-label','3D · '+full);
+  root.dataset.whole=String(zone===-1);
+  top.hidden=walls.hidden=pan.hidden=zone!==-1;
+  top.setAttribute('aria-pressed',String(cam.top));walls.setAttribute('aria-pressed',String(open));pan.setAttribute('aria-pressed',String(panning));
+  top.textContent=L(cam.top?['3D ga qaytiş','Вернуть 3D']:['Yuqoridan','Вид сверху']);
+  walls.textContent=L(open?['Devorlarni kötariş','Поднять стены']:['Devorlarni pasaytiriş','Опустить стены']);
+  named(pan,L(['Tasvirni suriş','Переместить вид']));
   inside.hidden=zone!==4;
   inside.setAttribute('aria-pressed',String(open));
   inside.textContent=open?L(['Eşiklarni yopiş','Закрыть двери']):L(['Içini köriş','Посмотреть внутри']);
@@ -229,13 +265,13 @@ export function viewer3d({L,showDialog,signal,host,onError}){
   named(plus,L(['Yaqinlaştiriş','Приблизить']));named(minus,L(['Uzoqlaştiriş','Отдалить']));
   named(left,L(['Çapga buriş','Повернуть влево']));named(right,L(['Öngga buriş','Повернуть вправо']));
   named(home,L(['Asl köriniş','Исходный вид']));
-  hint.textContent=L(['Aylantiriş uçun suring','Потяните для вращения']);
+  hint.textContent=L(panning?['Surib joyini özgartiring','Потяните для перемещения']:['Aylantiriş uçun suring','Потяните для вращения']);
   loading.textContent=L(['3D loyiha yuklanmoqda…','Загрузка 3D-проекта…']);
   setTone(cam.finish);
   row.setAttribute('aria-label',L(['Rangni tanlang','Выберите цвет']));
  }
  row.setAttribute('role','group');
- head.append(label,inside,enlarge);stage.append(canvas,loading);controls.append(left,minus,home,plus,right);
+ head.append(label,inside,top,walls,enlarge);stage.append(canvas,loading);controls.append(left,minus,home,plus,right,pan);
  nav.append(hint,controls);options.append(tone,row);root.append(head,stage,nav,options,size);
  slot.append(root);host.before(node('style','',css),slot);host.after(dlg);
  const dismiss=button('',()=>dlg.close());dismiss.hidden=true;dismiss.dataset.close='';dlg.append(dismiss);

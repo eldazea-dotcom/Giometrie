@@ -1,5 +1,6 @@
 // Orthographic product renderer. Depth and normals are computed in world space.
 // Works in browsers without a GPU or a WebGL context. No external textures or requests.
+import {house} from './house3d.js';
 import {geometry} from './geometry3d.js';
 import {kitchen} from './kitchen3d.js';
 import {storage} from './storage3d.js';
@@ -39,7 +40,7 @@ function projection(g,w,h,yaw,pitch,zoom,shadow=false,panX=0,panY=0){
   p[i]=u;p[i+1]=v;p[i+2]=ground*t+b*y;
   lo=min(lo,u);hi=max(hi,u);top=min(top,v);bottom=max(bottom,v);
  }
- const k=min(w/(hi-lo),h/(bottom-top))*(shadow?.94:.871)*zoom;
+ const k=min(w/(hi-lo),h/(bottom-top))*(shadow?.94:g.apartment?.93:.871)*zoom;
  const ox=w*(.5+panX)-k*(lo+hi)*.5,oy=h*((shadow?.5:.485)+panY)-k*(top+bottom)*.5;
  for(let i=0;i<p.length;i+=3){p[i]=ox+p[i]*k;p[i+1]=oy+p[i+1]*k}
  return {p,c,s,b,t,k,ox,oy,w,h};
@@ -86,10 +87,11 @@ function map(g,yaw,pitch,size){
 }
 export function buildModel(f,z,open=false){
  const s=geometry(open);
- if(!z)kitchen(s,f);
+ if(z===-1)house(s,f,open);else if(!z)kitchen(s,f);
  else if(z===1||z>=5)sleep(s,f,z);
  else storage(s,f,z);
  const g=s.finish();
+ g.apartment=z===-1;
  g.sun=map(g,g.yaw-.95,.97,768);
  return g;
 }
@@ -207,6 +209,7 @@ export function pixels(g,w,h,cam={},fast=false){
      spec+=kind===6?26*rim+22*max(0,bands):15+20*rim+8*max(0,bands);
     }
     light*=1-ao;
+    if(g.apartment)light*=ny>.75?.834:.94;
     const fade=kind===7?1:light;
     r=mat[0]*fade+spec;gr=mat[1]*fade+spec;bl=mat[2]*fade+spec*.96;
     if(kind===7){r=255;gr=232;bl=170}
@@ -225,7 +228,7 @@ export function renderer(){
  let g,modelKey;
  return function render({key,frame,data,z,open,cam,width,height,fast}){
   if(key!==modelKey){g=buildModel(data,z,open);modelKey=key}
-  const view={...cam,yaw:g.yaw+cam.turn,pitch:min(1.53,max(.055,g.pitch+cam.tilt))};
+  const view=z===-1&&cam.top?{...cam,yaw:0,pitch:Math.PI/2}:{...cam,yaw:g.yaw+cam.turn,pitch:min(1.53,max(.055,g.pitch+cam.tilt))};
   return {key,frame,width,height,fast,rgba:pixels(g,width,height,view,fast)};
  };
 }

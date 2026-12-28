@@ -1,3 +1,4 @@
+import {housePlans} from './house-plans.js';
 import {delivered,packs} from './ready-homes.js';
 import {offer} from './furniture.js';
 import {sketchPanel} from './sketch-panel.js';
@@ -239,7 +240,7 @@ export function bindNrg({$,local:L,choose,ask,label,goToSection,showDialog,icons
  const shortcut=action('',()=>goToSection('#nrg-projects',true),'bi-link');shortcut.innerHTML=stamp+'<span></span>';$('.hero-copy').append(shortcut);
  const credit=make('div','pr-credit'),empty=make('section','pr-above'),example=make('div','pr-image-label'),kit=make('details','pr-kit');
  const tip=make('div','pr-specific');tip.hidden=true;$('.ap-help').after(credit,tip);line.after(empty);$('.ap-image').after(example);$('.ap-details p').after(kit);
- const showSketch=sketchPanel({$,L,showDialog,label,signal});
+ const showSketch=sketchPanel({$,L,showDialog,label,signal,selectRoom});
  const dialog=make('dialog','pr-source-dialog'),close=make('button','circle dismiss'),zoom=make('button','pr-zoom-toggle'),wrap=make('div','pr-zoom-wrap'),big=make('img'),caption=make('div','pr-caption');
  close.type='button';close.dataset.close='';close.dataset.aria='close';close.innerHTML='<svg aria-hidden="true"><use href="#close"/></svg>';
  dialog.append(close,zoom,wrap,caption);wrap.append(big);below.after(dialog);big.referrerPolicy='no-referrer';
@@ -326,7 +327,8 @@ export function bindNrg({$,local:L,choose,ask,label,goToSection,showDialog,icons
   select.replaceChildren(...choices.map(x=>new Option((x.unmeasured?L(['Maydon körsatilmagan','Площадь не указана']):x.area+L([' m²',' м²']))+(x.variant||'')+' · '+(x.studio?L(['Studiya','Студия']):(x.suite||x.overhead)&&!x.rooms?L(['Mebel','Мебель']):fmtRooms(x.rooms)),x.id)));
   select.value=f.id;select.onchange=()=>choose(choices[select.selectedIndex]);
   linehint.replaceChildren(make('span','',L(['Variant ','Вариант '])+(select.selectedIndex+1)+' / '+choices.length+' · '+numbers(count(p))));
-  if(f.span)linehint.append(action(L(['3D mebel loyihalari','3D-проекты мебели'])+' ('+(5+(f.extraPieces?.length||0))+')',()=>goToSection('#furniture-sketches',true)));
+  if(f.span)linehint.append(action(L(housePlans[f.id].part?['Qavat 3D','Этаж в 3D']:['Butun xonadon 3D','Вся квартира в 3D']),()=>{selectRoom(-1);goToSection('#furniture-sketches',true)},'pr-home3d'));
+  if(f.span)linehint.append(action(L(['Xonalar böyiça','По зонам'])+' ('+(5+(f.extraPieces?.length||0))+')',()=>{selectRoom(0);goToSection('#furniture-sketches',true)}));
   if(f.span)linehint.append(action(L(['Mebel tarkibi','Состав мебели']),()=>{kit.open=true;goToSection('#pr-kit',true)}));
   if(f.dims?.read&&f.dims.open&&f.dims.l) f.sizes[3]=String(f.dims.l).replace('.',',');
  }
@@ -383,6 +385,11 @@ export function bindNrg({$,local:L,choose,ask,label,goToSection,showDialog,icons
    frame.style.width='min(100%, '+(img.naturalWidth/img.naturalHeight*510)+'px)';
    img.style.width='100%';img.style.height='auto';img.style.maxHeight='none';
    const points=frame.dataset.model==='true'?[]:Object.assign([...(f.pins||[])],f.extraAnchors||{});
+   if(frame.dataset.model!=='true'){
+    const corrected={'t-e032':{1:[85,76]},'t-e028':{3:[81,80]},'t-e033':{2:[23,80]},
+     't-m073':{1:[31,60],2:[52,29]},'t-d67':{0:[49,52],2:[52,30],1:[69,59]}};
+    Object.assign(points,corrected[f.id]||{});
+   }
    for(const [idx,pt] of points.entries()){
      if(!pt)continue;
      if(points.slice(0,idx).some(q=>q&&Math.hypot((q[0]-pt[0])*frame.clientWidth/100,(q[1]-pt[1])*frame.clientHeight/100)<34))continue;

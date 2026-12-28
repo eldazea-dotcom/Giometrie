@@ -1,9 +1,30 @@
+import {housePlans} from './house-plans.js';
 import {viewer3d} from './viewer3d.js';
 import {cabinet} from './cabinet.js';
 import {extraSketch} from './extra-sketch.js';
 import {viewOf} from './room-projects.js';
 
 const css=`
+#apartments .pr-line button.pr-home3d{background:#64472f;color:#fff;border:0;border-radius:6px;padding:.52rem .82rem;font-size:.94rem}
+#apartments .whole-choice{width:100%;justify-content:center;gap:.6rem;color:#785334;font-weight:650;letter-spacing:.005em;font-size:.99rem;background:#fbf7f1;border:1px solid #d6c4ae;min-height:44px;border-radius:8px;padding:.55rem .88rem;margin:0 0 .75rem}
+#apartments .whole-choice[aria-pressed=true]{background:#483525;border-color:#483525;color:#fff}
+.whole-choice svg{height:1.3rem;width:1.3rem;stroke-width:1.55;flex-shrink:0}
+#apartments .ap-whole .sk-note{font-size:.91rem;line-height:1.42}
+#apartments .ap-whole .ap-details{margin-top:.35rem}
+#apartments .ap-whole .pr-kit{margin-top:.65rem}
+#apartments .ap-whole .sk-extra{margin-bottom:.6rem}
+#apartments .ap-whole .ap-tabs{margin-bottom:.63rem}
+#apartments .ap-whole .ap-left{align-self:start}
+.whole-warning{margin:.45rem 0 .7rem;border-radius:6px;background:#fff1d9;padding:.53rem .72rem;color:#6c410f;line-height:1.45;font-size:.91rem}
+@media(min-width:801px){
+ #apartments .ap-whole{grid-template-columns:minmax(0,.87fr) minmax(0,1.26fr);gap:clamp(1.15rem,2.7vw,3rem)}
+}
+@media(max-width:800px){
+ #apartments .ap-whole .ap-right{order:-1;width:100%}
+ #apartments .ap-whole .ap-left{width:100%}
+ #apartments .whole-choice{font-size:.92rem;margin-bottom:.62rem}
+}
+
 #furniture-sketches{min-width:0;scroll-margin-top:14px}
 #furniture-sketches:focus{outline:0}
 #apartments .ap-tabs{margin-bottom:0}
@@ -68,7 +89,7 @@ const icon=id=>'<svg aria-hidden="true"><use href="#'+id+'"/></svg>';
 const frontIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v18H3zM3 13h18M9 3v10m6-10v10M3 16h18M12 16v5"/></svg>';
 const planIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v18H3zM3 9h18M10 3v6M7 13h10v5H7z"/></svg>';
 
-export function sketchPanel({$,L,showDialog,label,signal}) {
+export function sketchPanel({$,L,showDialog,label,signal,selectRoom}) {
  const right=$('.ap-right'),photo=$('.ap-image'),sample=$('.pr-image-label');
  right.id='furniture-sketches';
  const bar=el('div','sk-bar'),box=el('button','sk-box'),note=el('div','sk-note');
@@ -81,7 +102,10 @@ export function sketchPanel({$,L,showDialog,label,signal}) {
  dlg.append(close,title,zoom,menu);right.after(dlg);
  const modes=[['Eskiz','Эскиз'],['Yuqoridan','Вид сверху'],['Interyer','Интерьер'],['3D loyiha','3D-проект']];
  const cube='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5"/></svg>';
- const scene=viewer3d({L,showDialog,signal,host:box,onError:()=>{active=0;render()}});
+ const home=el('button','whole-choice'),warning=el('div','whole-warning');
+ home.onclick=()=>selectRoom(-1,true);
+ $('.ap-tabs').before(home);bar.before(warning);warning.hidden=true;
+ const scene=viewer3d({L,showDialog,signal,host:box,onError:()=>{if(zone===-1){selectRoom(0);return}active=0;render()}});
  const order=[3,0,1,2];
  const format=()=>L(['mm','мм']);
  let active=3,flat,zone,selected,more=false;
@@ -114,6 +138,30 @@ export function sketchPanel({$,L,showDialog,label,signal}) {
  }
  box.onclick=()=>{modal(active);showDialog(dlg)};
  function render(){
+   const whole=zone===-1,meta=housePlans[flat.id];
+   home.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 10 10-8 10 8v11H2zM9 21V11h6v10M2 14h7m6-2h7"/></svg>';
+   home.append(el('span','',L(meta.part?['Çizmadagi qavat · 3D','Этаж на плане · 3D']:['Butun xonadon · 3D','Вся квартира · 3D'])));
+   home.setAttribute('aria-pressed',String(whole));
+   warning.hidden=!(meta.part||meta.cropped||meta.printed||meta.upper);
+   if(meta.printed)warning.textContent=L(['Katalogda '+flat.area+' m², çizmada '+meta.printed+' m². 3D loyiha çizmaga asoslangan. Maydonni aniqlashtiriş kerak.','В каталоге '+flat.area+' м², на плане '+meta.printed+' м². Модель построена по рисунку. Площадь нужно уточнить.']);
+   if(meta.upper){
+    warning.textContent=L(['Yuqori qavat qo‘şimça manba asosida tiklangan. Katalog maydoni aniqlashtiriladi. ','Верхний этаж восстановлен по дополнительному источнику. Площадь из каталога требует уточнения. ']);
+    const source=el('a','',L(['Yuqori qavat çizmasi ↗','План верхнего этажа ↗']));
+    source.href=meta.upper;source.target='_blank';source.rel='noopener noreferrer';source.style.textDecoration='underline';warning.append(source);
+   }
+   if(meta.part)warning.textContent=L(['Manbada faqat bitta qavat çizmasi bor. 3D da faqat şu qavat körsatilgan.','В источнике есть план только одного этажа. В 3D показан этот этаж.']);
+   if(meta.cropped)warning.textContent=L(['Çizmaning pastki qismi kesilgan. Kiriş va hammom chegaralari taxminiy.','Нижний край чертежа обрезан. Границы прихожей и санузла приблизительные.']);
+   if(whole){
+    box.hidden=bar.hidden=photo.hidden=sample.hidden=true;
+    const msg=meta.multi?['Ikkala qavat yonma-yon','Два этажа рядом']:meta.part?['Çizmadagi qavat','Этаж на плане']:['Butun xonadon','Вся квартира'];
+    const title=L(msg);
+    const caption=L(meta.part||meta.upper||meta.rounded?['Katalogdagi jami maydon','Общая площадь по каталогу']:meta.printed?['Çizmadagi maydon','Площадь на плане']:['Xonadon maydoni','Площадь квартиры']);
+    const area=(meta.printed||flat.area)+L([' m²',' м²']);
+    note.hidden=false;
+    note.textContent=L(meta.perspective?['3D loyiha manbadagi tasvirdan tiklandi. Xonalar nisbati va mebel joylaşuvi taxminiy.','Модель воссоздана по объёмной иллюстрации. Пропорции комнат и расстановка приблизительные.']:['GIOMETRIE taklifi. Devorlar, eşik va deraza örinlari, mebel ölçamlari taxminiy. Aniq ölçamlar joyida tekşiriladi.','Предложение GIOMETRIE. Стены, проёмы и габариты мебели показаны ориентировочно. Размеры уточняются на замере.']);
+    scene(true,flat,zone,flat.project+' · '+(meta.part||meta.multi?title:area),flat.project+' · '+area+' · '+title,caption,area);
+    return;
+   }
    const style=active===2&&!more, is3d=active===3;
    photo.hidden=sample.hidden=!style;box.hidden=style||is3d;note.hidden=style;bar.hidden=false;
    [...bar.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(order[i]===active)));
@@ -140,7 +188,7 @@ export function sketchPanel({$,L,showDialog,label,signal}) {
    if(flat!==f||zone!==z)active=3;
    flat=f;zone=z;selected=name(z);more=z>=5;
    bar.replaceChildren();bar.setAttribute('aria-label',L(['Körinişni tanlang','Выберите вид']));
-   (more?[3,0]:order).forEach(i=>{
+   (zone===-1?[]:more?[3,0]:order).forEach(i=>{
      const pair=modes[i];
      const button=el('button');
      if(i===3)button.innerHTML=cube;

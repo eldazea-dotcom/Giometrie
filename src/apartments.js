@@ -7,7 +7,7 @@ const photos={...existingPhotos,...examples};
 export const apartmentCopy = {
   line1:['Butun uy uçun','Мебель под ключ'],
   line2:['mebel','для квартиры'],
-  intro:['Topşirilgan uylardan xonadoningizni tanlang. Mebelni 3D da aylantirib köring va rangini tanlang. Mebelni tayyorlaymiz va örnatamiz.','Выберите жилой комплекс и посмотрите мебель по плану вашей квартиры. Мы изготовим и установим весь комплект.'],
+  intro:['Topşirilgan uylardan xonadoningizni tanlang. Butun xonadoningizni mebellari bilan 3D da köring. Mebelni tayyorlaymiz va örnatamiz.','Выберите жилой комплекс и посмотрите всю квартиру с мебелью в 3D. Мы изготовим и установим весь комплект.'],
   title:['GIOMETRIE — Toşkentda butun xonadon uçun mebel','GIOMETRIE — мебель под ключ в Ташкенте'],
   apNav:['Xonadonlar','Квартиры'],
   apChoose:['Xonadonni tanlaş','Выбрать квартиру'],apHeroQuote:['Narxni biliş','Узнать цену'],
@@ -65,13 +65,13 @@ export function createApartments({$, $$, local, t, showDialog, goToSection, sign
  const {target:knownHome,zone:requested}=readSelection();
  let flat=knownHome||homes[0];
  const countZones=f=>5+(f?.extraPieces?.length||0);
- const parseZone=(f,v)=>/^([0-9]|10)$/.test(v)&&Number(v)<countZones(f)?Number(v):0;
+ const parseZone=(f,v)=>v==='all'||v===null?-1:/^([0-9]|10)$/.test(v)&&Number(v)<countZones(f)?Number(v):0;
  let room=parseZone(flat,requested);
  const unit=()=>local(['m²','м²']);
  const label=f=>(f.studio&&f.rooms===1?local(['Studiya · ','Студия · ']):f.rooms?f.rooms+local([' xonali','-комн.'])+' · ':'')+(f.unmeasured?local(['Maydon körsatilmagan','Площадь не указана']):f.area+' '+unit())+(f.variant||'');
  const project=f=>f.project+(f.group.phase?' · '+local(f.group.phase):'')+(f.city?' · '+local(f.city):'');
  const title=f=>project(f)+(f.area?' · '+label(f):'');
- const name=(i,f=flat)=>i>=5?local(f.extraPieces[i-5][0]):i===1&&f.catalog&&f.rooms===1?local(['Uyqu joyi','Зона сна']):i===1&&f.id==='nigorxonim'?local(['Divan','Диван']):local(roomNames[i]);
+ const name=(i,f=flat)=>i===-1?t('apAll'):i>=5?local(f.extraPieces[i-5][0]):i===1&&f.catalog&&f.rooms===1?local(['Uyqu joyi','Зона сна']):i===1&&f.id==='nigorxonim'?local(['Divan','Диван']):local(roomNames[i]);
  const planInfo=!catalogMode&&bindPlanInfo({$,local,label,showDialog});
  const directory=!catalogMode&&bindNrg({$,local,choose:changeFlat,ask,label,goToSection,showDialog,icons,selectRoom,signal});
  const quote=$('#ap-quote'), viewer=$('#ap-zoom'), form=$('#ap-form');
@@ -96,7 +96,7 @@ export function createApartments({$, $$, local, t, showDialog, goToSection, sign
      const b=document.createElement('button');b.type='button';b.dataset.zone=5+i;
      const office=['Кабинет','Библиотека'].includes(title[1]);
      b.innerHTML=office?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h20M4 12v9m16-9v9M7 3h10v6H7zM12 9v3M15 17h5"/></svg>':icons[1];
-     b.append(document.createTextNode(local(title)));b.onclick=()=>selectRoom(i+5);
+     b.append(document.createTextNode(local(title)));b.onclick=()=>selectRoom(i+5,room===-1);
      return b;
    }));
  }
@@ -115,7 +115,7 @@ export function createApartments({$, $$, local, t, showDialog, goToSection, sign
    const url=new URL(location.href);
    url.pathname='/';
    url.searchParams.set('flat',target.id);
-   url.searchParams.set('zone',zone);
+   url.searchParams.set('zone',zone===-1?'all':zone);
    url.hash='apartments';
    return url;
  };
@@ -132,11 +132,20 @@ export function createApartments({$, $$, local, t, showDialog, goToSection, sign
  }
  function selectRoom(n,scroll=false,update=true){
    if(flat.extra)return;
-   room=viewer.open?(n+5)%5:(n>=0&&n<countZones(flat)?n:0);
+   room=n===-1?-1:viewer.open?(n+5)%5:(n>=0&&n<countZones(flat)?n:0);
    if(update)syncURL();
    updateLinks();
    pressed('[data-zone]',room);
    $$('.ap-pin').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.pin===room)));
+   const all=room===-1;
+   $('.ap-interior').classList.toggle('ap-whole',all);
+   $('[data-by-zone]').hidden=all;
+   $('.ap-details h3').hidden=$('.ap-details p').hidden=all;
+   if(all){
+     directory.updateKit(flat,room,name);
+     if(scroll)revealRoom();
+     return;
+   }
    const size=room>=5?flat.moreSizes?.[room-5]:flat.sizes[room];
    const shared=!!(flat.dims?.open&&size&&(room===3||room===0));
    const text=name(room)+(shared?local([' · Oşxona-mehmonxona',' · Кухня-гостиная']):'')+(size?' · '+size+' '+unit():'');
@@ -163,7 +172,7 @@ export function createApartments({$, $$, local, t, showDialog, goToSection, sign
    $('#ap-unavailable').hidden=!retired;
    $('#nrg-plan').hidden=retired;
 
-   if(room>=5&&flat!==f)room=0;
+   if(update&&flat!==f)room=-1;
    flat=f;
    moreButtons(f);
    directory.refresh(f);
@@ -210,7 +219,7 @@ export function createApartments({$, $$, local, t, showDialog, goToSection, sign
      label.textContent=b.textContent;
      b.replaceChildren(mark,label);
    });
-   buttons('.ap-tabs',roomNames.map((r,i)=>icons[i]+'<span>'+local(r)+'</span>'),'data-zone',i=>selectRoom(i));
+   buttons('.ap-tabs',roomNames.map((r,i)=>icons[i]+'<span>'+local(r)+'</span>'),'data-zone',i=>selectRoom(i,room===-1));
 
    zoneOptions(flat);
    changeFlat(flat,false);
@@ -220,7 +229,7 @@ export function createApartments({$, $$, local, t, showDialog, goToSection, sign
    home.closest('label').hidden=!f;
    home.replaceChildren(...(f?f.group.list:[]).map(p=>new Option(p.developer+' · '+title(p),p.id)));
    if(f)home.value=f.id;
-   zoneOptions(f||flat);what.value=zone;
+   zoneOptions(f||flat);what.value=zone===-1?'all':zone;
    form.elements.tel.setCustomValidity('');
    showDialog(quote);
  }
@@ -233,7 +242,7 @@ export function createApartments({$, $$, local, t, showDialog, goToSection, sign
      tel.setCustomValidity(t('apPhoneErr'));tel.reportValidity();return;
    }
    const f=homes.find(p=>p.id===home.value);
-   const all=what.value==='all', zone=all?(flat===f?room:0):Number(what.value);
+   const all=what.value==='all', zone=all?'all':Number(what.value);
    if(!f&&!catalogMode)return;
    const allZones=!f||f.catalog||f.empty||f.extraPieces?t('apAll'):f.id==='nigorxonim'?local(['Butun xonadon · oshxona, mehmonxona, dahliz, TV zona va shkaflar','Вся квартира · кухня, гостиная, прихожая, ТВ-зона и шкафы']):t('apFull');
    const lines=[t('hello'),t('apAsk')];
@@ -286,7 +295,8 @@ export function createApartments({$, $$, local, t, showDialog, goToSection, sign
  });
  let reset;
  $('.ap-copy').onclick=async()=>{
-   const link=address();link.search='?flat='+flat.id+'&zone='+room+'&lang='+local(['uz','ru']);const url=link.href;
+   const link=address();link.search='?flat='+flat.id+'&zone='+(room===-1?'all':room)+'&lang='+local(['uz','ru']);
+   link.hash='furniture-sketches';const url=link.href;
    try{
      await navigator.clipboard.writeText(url);
      setText('.ap-copy span',t('copied'));
@@ -318,7 +328,7 @@ export function createApartments({$, $$, local, t, showDialog, goToSection, sign
  }
  function advance(delta){
    const next=galleries[(Math.max(0,galleries.findIndex(p=>p.group===flat.group))+delta+galleries.length)%galleries.length];
-   room=next.hero??heroRooms[next.id]??0;
+   room=-1;
    changeFlat(next);
  }
  window.addEventListener('popstate',()=>{
