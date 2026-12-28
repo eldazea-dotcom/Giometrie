@@ -16,10 +16,10 @@ export default function StudioHome({ catalog = false }: { catalog?: boolean }) {
     description: 'Mebel korpusi va fasadlari uçun 113 ta Timber Zone dekori. Rangni tanlang, namunani köring va narxni sörang.'
   } : language === 'ru' ? {
     title: 'GIOMETRIE — мебель под ключ в Ташкенте',
-    description: 'Мебель для квартир NRG-BI, Golden House, Murad Buildings, Xon Saroy, Dream City и Bashkent Development. Выберите планировку, посмотрите проекты по комнатам и запросите расчёт.'
+    description: 'Мебель для квартир в сданных домах Ташкента и окрестностей. Выберите планировку, посмотрите проекты по комнатам и запросите расчёт.'
   } : {
     title: 'GIOMETRIE — Toşkentda butun xonadon uçun mebel',
-    description: 'NRG-BI, Golden House, Murad Buildings, Xon Saroy, Dream City va Bashkent Development xonadonlari uçun mebel. Çizmangizni tanlang, dizayn va ranglarni köring, narxini sörang.'
+    description: 'Toşkent va uning atrofida foydalanişga topşirilgan uylardagi xonadonlar uçun mebel. Çizmangizni tanlang, dizayn va ranglarni köring, narxini sörang.'
   };
   useSEO({ title: head.title, description: head.description, ogTitle: head.title,
     ogDescription: head.description, ogImage: new URL('/giometrie-zamon.webp', window.location.origin).href });

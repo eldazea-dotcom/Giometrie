@@ -1,23 +1,14 @@
-import {projects as originalProjects} from './home-catalog.js';
-import {bashkentProjects,bashkentPacks} from './bashkent.js';
+import {delivered,packs} from './ready-homes.js';
 import {offer} from './furniture.js';
 import {sketchPanel} from './sketch-panel.js';
 import {completeSet,proposalGrid} from './room-projects.js';
-import {verifiedPlans,verifiedPacks,newUnits} from './verified-plans.js';
-const projects=[...originalProjects,...bashkentProjects];
+
+// The browser only receives released plans. A new or incomplete row is not public by default.
+const projects=delivered.filter(p=>p.delivery?.startsWith('https://')).map(p=>({
+ ...p,units:p.units.filter(f=>!f.external&&!f.empty&&!f.conflict&&!f.diff&&!f.unmeasured&&
+ f.source?.startsWith('https://')&&f.area&&(f.image||f.svg||packs[f.pack]))
+})).filter(p=>p.units.length);
 const developerCount=new Set(projects.map(p=>p.developer)).size;
-const packs={
-  ...bashkentPacks,
-  ...verifiedPacks,
-  historic:()=>import('./plans-mb-archive.js'),
-  golden:()=>import('./plans-golden.js'),
-  sagbon:()=>import('./plans-sagbon.js'),
-  xon:()=>import('./plans-xon.js'),
-  estate:()=>import('./plans-estate.js'),
-  dynasty:()=>import('./plans-dynasty.js'),
-  sebzor:()=>import('./plans-sebzor.js'),
-  murad:()=>import('./plans-murad.js')
-};
 const captions={
  salePlan:['Stroyka.uz · 2018 yilgi sotuv e’loni. Xonalar çizma böyiça sanaldi.','Stroyka.uz · Объявление 2018 года. Количество комнат определено по плану.'],
  saleNoArea:['Stroyka.uz · 2018. Çizmada maydon yozilmagan. Xonalar çizma böyiça sanaldi.','Stroyka.uz · 2018 г. Площадь не подписана. Комнаты подсчитаны по плану.'],
@@ -39,55 +30,35 @@ const captions={
  summer:['Yozgi ayvon alohida','Отдельно летняя терраса'],
  balcony:['Balkon alohida','Отдельно балкон']
 };
-const sorted=(a,b)=>Number(!!a.external)-Number(!!b.external)||(a.rooms||99)-(b.rooms||99)||quantity(a)-quantity(b);
 const quantity=f=>f.unmeasured?Number.MAX_SAFE_INTEGER:Number(String(f.area).replace(',','.'));
 const matchKey=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f’‘'`\s.\-]/g,'').replace(/sh/g,'s').replace(/ch/g,'c');
-export function catalogue(existing){
- const homes=[...existing];
+export function catalogue(){
+ const homes=[];
  for(const p of projects){
-  const orig=existing.filter(x=>x.project===p.name),group=[...orig];
-  for(const f of orig){
-   if(f.extra){
-    f.sketch=true;f.extra=false;
-    f.source=f.url||f.page;
-    f.dims=({'botanika-saroyi':{k:10.71},'flagman-tashkent':{k:7.9,l:19.17},meros:{k:9.75},park:{k:16},sanat:{k:11.48},yunusobod:{k:17.96,l:24.81}})[f.id]||{};
-    if(verifiedPlans[f.id]){
-     Object.assign(f,verifiedPlans[f.id],{sketch:false,catalog:true});
-    }
-    Object.assign(f,offer(f));
-   }
-  }
-  const added=[];
-  for(const item of [...p.units,...(newUnits[p.name]||[])]){
-   // The archived two-room Park record refers to the existing three-room plan.
-   if(item.id==='t-p112')continue;
-   const row=verifiedPlans[item.id]?{...item,...verifiedPlans[item.id]}:item;
-   const f={...row,developer:p.developer,project:p.name,area:row.unmeasured?'—':String(row.area).replace('.',','),catalog:true};
-   const same=orig.find(x=>quantity(x)===row.area&&x.rooms===row.rooms);
-   if(same){if(row.image)same.original=row.image;continue}
-   Object.assign(f,offer(f));
-   if(f.source?.includes(' ; rewritten summary'))f.source=p.url;
-   added.push(f);
-  }
-  added.sort(sorted);
-  const featured=added.find(f=>f.pins)||added.find(f=>!f.external);
-  if(!orig.length&&featured)added.unshift(...added.splice(added.indexOf(featured),1));
-  if(!orig.length&&!added.length)added.push({developer:p.developer,project:p.name,id:'project-'+p.code,empty:true,source:p.url,extra:true});
-  homes.push(...added);group.push(...added);
-  p.list=group;p.selected=group[0];
-  for(const f of group){
+  const group=p.units.map(row=>{
+   const f={...row,developer:p.developer,project:p.name,area:String(row.area).replace('.',',')};
+   if(f.catalog||f.sketch)Object.assign(f,offer(f));
    completeSet(f);
    f.group=p;
+   return f;
+  });
+  p.list=group;p.selected=group[0];
+  for(const f of group){
    const same=group.filter(m=>quantity(f)===quantity(m)&&m.rooms===f.rooms);
    if(same.length>1) f.variant=' · '+String.fromCharCode(65+same.indexOf(f));
   }
+  homes.push(...group);
  }
  return homes;
 }
 const css=`
 #nrg-projects,#nrg-plan{scroll-margin-top:12px}#nrg-projects:focus,#nrg-plan:focus,#pr-kit:focus{outline:none}
 #nrg-projects{margin:1.35rem 0 0}
-#nrg-projects .ap-devs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.62rem;border:0;overflow:visible;height:auto;align-items:stretch}
+#nrg-projects .ap-devs{display:grid;grid-template-columns:repeat(${developerCount},minmax(0,1fr));gap:.62rem;border:0;overflow:visible;height:auto;align-items:stretch}
+.pr-delivered{display:flex;align-items:center;gap:.58rem;margin:.25rem 0 1rem;color:#46604e;font-size:.96rem;line-height:1.46}
+.pr-delivered:before{content:'';display:block;width:.54rem;height:.54rem;background:#51725a;border-radius:50%;flex:none}
+.pr-unavailable{padding:.9rem 1rem;color:#573d27;background:#f7f1e7;border-left:3px solid #a17447;line-height:1.5;margin-bottom:1rem}
+.pr-id a.pr-status{color:#365742;background:#eef3eb;border-radius:4px;padding:.31rem .65rem;font-weight:500;text-decoration-color:#a9bba4}
 #nrg-projects .ap-devs button{border:1px solid #e1dbd2;background:#fff;display:grid;grid-template-rows:52px auto;align-content:center;justify-items:center;justify-content:stretch;gap:.56rem;min-width:0;padding:.9rem .55rem .78rem;border-radius:9px;font-size:clamp(.74rem,.96vw,.98rem);font-weight:600;color:#4b443d;line-height:1.22;transition:border-color .16s,box-shadow .16s}
 #nrg-projects .ap-devs button::after{display:none}
 #nrg-projects .ap-devs img{display:block;max-width:100%;width:100%;height:100%;object-fit:contain;align-self:center;padding:0 6%}
@@ -256,7 +227,9 @@ function link(text,url){const a=make('a','',text);a.href=url;a.target='_blank';a
 const stamp='<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="6" height="6" rx="1"/><rect x="12" y="2" width="6" height="6" rx="1"/><rect x="2" y="12" width="6" height="6" rx="1"/><rect x="12" y="12" width="6" height="6" rx="1"/></svg>';
 export function bindNrg({$,local:L,choose,ask,label,goToSection,showDialog,icons,selectRoom}){
  const line=$('.ap-line'),content=$('.ap-interior'),below=$('.ap-below'),devs=$('.ap-devs');
- line.id='nrg-plan'; const box=make('div');box.id='nrg-projects';devs.before(make('style','',css),box);box.append(devs);
+ line.id='nrg-plan'; const box=make('div');box.id='nrg-projects';devs.before(make('style','',css),box);const message=make('div','pr-unavailable'),ready=make('p','pr-delivered');
+ message.id='ap-unavailable';message.hidden=true;message.setAttribute('role','status');
+ box.append(message,ready,devs);
  const filters=make('div','pr-filters'),searchBox=make('label'),search=make('input'),grid=make('div','pr-grid'),sub=make('div','pr-more'),total=make('span');
  search.type='search';search.autocomplete='off';searchBox.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>';searchBox.append(search);filters.append(searchBox,total);devs.after(filters,grid,sub);filters.style.marginTop='1rem';
  const id=make('div','pr-id'),top=make('div','pr-lead'),ctrl=make('div','pr-choice'),rooms=make('div','pr-rooms'),nav=make('div','pr-nav'),linehint=make('div','pr-line');
@@ -272,33 +245,36 @@ export function bindNrg({$,local:L,choose,ask,label,goToSection,showDialog,icons
  dialog.append(close,zoom,wrap,caption);wrap.append(big);below.after(dialog);big.referrerPolicy='no-referrer';
  function zoomed(on){wrap.classList.toggle('large',on);zoom.textContent=on?L(['Asl holat','Вписать']):L(['Kattalaştiriş','Увеличить']);zoom.setAttribute('aria-pressed',String(on))}
  zoom.onclick=()=>zoomed(!wrap.classList.contains('large'));big.onclick=zoom.onclick;
- let current,filter='*',visibleOnly=false, expanded=false;
+ let current,filter='*',expanded=false;
  const count=p=>p.list.filter(f=>!f.empty&&!f.external).length;
  const numbers=n=>L([n+' ta çizma',n+' '+(n%10===1&&n%100!==11?'планировка':n%10>1&&n%10<5&&(n%100<11||n%100>14)?'планировки':'планировок')]);
  const fmtRooms=r=>r?L([r+' xonali',r+'-комн.']):L(['Maydon böyiça','По площади']);
- const studies=n=>L([n+' ta mebel eskizi',n+' '+(n%10===1&&n%100!==11?'эскиз':n%10>1&&n%10<5&&(n%100<11||n%100>14)?'эскиза':'эскизов')+' мебели без плана']);
  const coverage=group=>{
   const plans=group.reduce((sum,p)=>sum+count(p),0);
-  const drafts=group.reduce((sum,p)=>sum+p.list.filter(f=>f.external).length,0);
-  return [plans?numbers(plans):'',drafts?studies(drafts):''].filter(Boolean).join(' · ')||numbers(0);
+  return numbers(plans);
  };
  const own=()=>L(['Öz çizmangiz','Свой план']);
- const homeName=p=>p.name;
+ const homeName=p=>p.name+(p.phase?' · '+L(p.phase):'');
  function renderGrid(){
   const query=matchKey(search.value),all=projects.filter(p=>p.developer===current.developer);
-  const shown=query?projects.filter(p=>matchKey([p.name,p.developer,...p.district,p.aliases||''].join(' ')).includes(query)):all;
+  const shown=query?projects.filter(p=>matchKey([homeName(p),p.developer,...p.district,p.aliases||''].join(' ')).includes(query)):all;
   const first=innerWidth<801?9:18,active=shown.indexOf(current.group);
   let items=expanded||query?shown:shown.slice(0,first);
   if(active>=first&&!expanded&&!query)items[items.length-1]=current.group;
   const heading=query?L(['Qidiruv natijasi','Результаты поиска']):current.developer==='NRG-BI'?'BI Group':current.developer;
+  if(!message.hidden || (query&&!shown.includes(current.group))){
+   line.hidden=content.hidden=below.hidden=true;
+  }else{
+   line.hidden=content.hidden=below.hidden=false;
+  }
   const brief=heading+' · '+shown.length+L([' ta majmua',' ЖК']);
   $('.ap-count').textContent=brief;total.textContent=coverage(shown);
   grid.setAttribute('role','group');grid.setAttribute('aria-label',brief);
   grid.replaceChildren(...items.map(p=>{
-   const b=action('',()=>{search.value='';filter='*';visibleOnly=false;choose(p.selected);goToSection('#nrg-plan',true)});
+   const b=action('',()=>{search.value='';filter='*';choose(p.selected);goToSection('#nrg-plan',true)});
    const hint=p.region!=='city'?L(p.district).split(' · ').pop():p.list[0].empty?own():coverage([p]);
    b.append(make('strong','',homeName(p)),make('span','',hint));
-   b.setAttribute('aria-pressed',String(p===current.group));b.title=p.name+' · '+L(p.district);b.setAttribute('aria-label',p.name+' · '+hint+(query?' · '+p.developer:''));return b;
+   b.setAttribute('aria-pressed',String(p===current.group));b.title=homeName(p)+' · '+L(p.district);b.setAttribute('aria-label',homeName(p)+' · '+hint+(query?' · '+p.developer:''));return b;
   }));
   sub.replaceChildren();sub.hidden=false;
   if(query){sub.append(make('span','pr-count',!shown.length?L(['Majmua topilmadi','Комплекс не найден']):brief),action(L(['Tozalaş','Сбросить']),()=>{search.value='';renderGrid();search.focus()}))}
@@ -308,14 +284,19 @@ export function bindNrg({$,local:L,choose,ask,label,goToSection,showDialog,icons
  }
  search.oninput=renderGrid;
  function refresh(f){
-  if(current?.group!==f.group){filter='*';visibleOnly=false;search.value='';if(current?.developer!==f.developer)expanded=false}
+  if(current?.group!==f.group||search.value){filter='*';search.value='';if(current?.developer!==f.developer)expanded=false}
   current=f;const p=f.group;p.selected=f;
+  ready.textContent=L(['Katalogda faqat foydalanişga topşirilgan uylar va quriliş bosqiçlari körsatilgan.','В каталоге только сданные дома и очереди жилых комплексов.']);
+  message.textContent=L(['Bu havoladagi xonadon katalogda yöq. Quyidan uyingizni tanlang.','Планировки по этой ссылке больше нет в каталоге. Выберите свой дом ниже.']);
   tip.hidden=!f.planTip;
   tip.textContent=f.planTip?L(f.planTip):'';
   search.placeholder=L(['Majmua yoki tuman nomi','Название ЖК или района']);search.setAttribute('aria-label',search.placeholder);
   shortcut.lastChild.textContent=developerCount+L([' ta quruvçi · ',' застройщиков · '])+projects.length+L([' ta majmua',' ЖК']);
   back.lastChild.textContent=L(['Majmualar','Все ЖК']);renderGrid();
-  id.replaceChildren(make('h3','',p.name),make('span','pr-location',L(p.district)),link(L(['Majmua haqida','О комплексе']),p.url));
+  const status=link(L(['Topşirilgan · Manba ↗','Сдано · Источник ↗']),p.delivery);
+  status.className='pr-status';
+  status.title=L(['Uy topşirilgani haqida ma’lumot','Сведения о сдаче дома']);
+  id.replaceChildren(make('h3','',homeName(p)),make('span','pr-location',L(p.district)),status);
   empty.hidden=!f.empty;content.hidden=below.hidden=!!f.empty;ctrl.hidden=linehint.hidden=!!f.empty;
   const custom=!!(f.catalog||f.sketch);
   content.classList.toggle('pr-zone',!!f.catalog);content.classList.toggle('pr-view-sketch',!!f.sketch);credit.replaceChildren();example.hidden=!custom;kit.hidden=!f.span;
@@ -327,8 +308,7 @@ export function bindNrg({$,local:L,choose,ask,label,goToSection,showDialog,icons
   empty.replaceChildren();
   const list=p.list,all=[...list].sort((a,b)=>quantity(a)-quantity(b));
   if(filter!=='*'&&f.rooms!==filter)filter='*';
-  if(f.external)visibleOnly=false;
-  const base=visibleOnly?all.filter(x=>!x.external):all;
+  const base=all;
   const choices=base.filter(x=>filter==='*'||x.rooms===filter);
   const counts=[...new Set(base.map(x=>x.rooms))].sort((a,b)=>(a||99)-(b||99));
   rooms.replaceChildren(make('span','',L(['Xonalar','Комнаты'])));
@@ -343,10 +323,9 @@ export function bindNrg({$,local:L,choose,ask,label,goToSection,showDialog,icons
   prev.setAttribute('aria-label',L(['Oldingi xonadon','Предыдущая квартира']));next.setAttribute('aria-label',L(['Keyingi xonadon','Следующая квартира']));
   prev.disabled=next.disabled=choices.length<2;
   select.setAttribute('aria-label',L(['Maydon va xonalar','Площадь и комнаты']));
-  select.replaceChildren(...choices.map(x=>new Option((x.unmeasured?L(['Maydon körsatilmagan','Площадь не указана']):x.area+L([' m²',' м²']))+(x.variant||'')+' · '+(x.studio?L(['Studiya','Студия']):(x.suite||x.overhead)&&!x.rooms?L(['Mebel','Мебель']):fmtRooms(x.rooms))+(x.external?L([' · Mebel eskizi',' · Эскиз мебели']):''),x.id)));
+  select.replaceChildren(...choices.map(x=>new Option((x.unmeasured?L(['Maydon körsatilmagan','Площадь не указана']):x.area+L([' m²',' м²']))+(x.variant||'')+' · '+(x.studio?L(['Studiya','Студия']):(x.suite||x.overhead)&&!x.rooms?L(['Mebel','Мебель']):fmtRooms(x.rooms)),x.id)));
   select.value=f.id;select.onchange=()=>choose(choices[select.selectedIndex]);
-  linehint.replaceChildren(make('span','',L(['Variant ','Вариант '])+(select.selectedIndex+1)+' / '+choices.length+' · '+(f.external?L(['Mebel rejasi','План меблировки']):numbers(count(p)))));
-  if(count(p)&&list.some(x=>x.external))linehint.append(action(visibleOnly?L(['Barça variantlar','Все варианты']):L(['Faqat çizmalar','Только с планом']),()=>{visibleOnly=!visibleOnly;filter='*';choose(visibleOnly&&f.external?list.find(x=>!x.external):f)}));
+  linehint.replaceChildren(make('span','',L(['Variant ','Вариант '])+(select.selectedIndex+1)+' / '+choices.length+' · '+numbers(count(p))));
   if(f.span)linehint.append(action(L(['Mebel eskizlari','Эскизы мебели'])+' ('+(5+(f.extraPieces?.length||0))+')',()=>goToSection('#furniture-sketches',true)));
   if(f.span)linehint.append(action(L(['Mebel tarkibi','Состав мебели']),()=>{kit.open=true;goToSection('#pr-kit',true)}));
   if(f.dims?.read&&f.dims.open&&f.dims.l) f.sizes[3]=String(f.dims.l).replace('.',',');
@@ -357,6 +336,7 @@ export function bindNrg({$,local:L,choose,ask,label,goToSection,showDialog,icons
   canvas.replaceChildren();canvas.style.removeProperty('--ar');
   const text=f.project+' · '+label(f);
   if(f.sketch){
+   source.textContent=L(['Manba','Источник']);
    canvas.innerHTML=f.svg;
    const svg=$('svg',canvas),bb=svg.viewBox.baseVal;canvas.style.setProperty('--ar',bb.width/bb.height);
    const legend=[0,3,1,2];
@@ -393,7 +373,7 @@ export function bindNrg({$,local:L,choose,ask,label,goToSection,showDialog,icons
    help.textContent=L(['Mebel tafsilotlari uçun zonani tanlang.','Выберите зону, чтобы посмотреть мебель подробнее.']);
    study.querySelectorAll('[data-study]').forEach(b=>b.setAttribute('aria-pressed',tabs[Number(b.dataset.study)].getAttribute('aria-pressed')||'false'));
   }
-  if(f.external){instead();return}
+
   const frame=make('div','pr-frame'),img=make('img'),open=action('',()=>{zoomed(false);big.src=img.src;big.alt=caption.textContent=text;dialog.setAttribute('aria-label',text);showDialog(dialog)},'pr-enlarge');
   open.setAttribute('aria-label',L(['Çizmani kattalaştiriş','Увеличить план'])+' · '+text);img.alt=text;img.referrerPolicy='no-referrer';img.decoding='async';open.append(img);frame.append(open);canvas.append(frame);
   let retried=false;
@@ -429,7 +409,6 @@ export function bindNrg({$,local:L,choose,ask,label,goToSection,showDialog,icons
       }
     }).catch(saved);
   }
-  else if(f.draw)import('./gh-drawings.js').then(m=>{if(current===f&&m.default[f.draw])img.src=m.default[f.draw];else instead()}).catch(instead);
   else img.src=f.image;
  }
  kit.id='pr-kit';
