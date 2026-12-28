@@ -31,7 +31,7 @@ function floor(s,c){
 function boundaries(s,e,cutaway){
  if(e.flow)return;
  const {p,a,b,l,r,cut}=e, outside=!b;
- const cross=[a.z,a.x1,a.z1,a.x][p], terrace=a.t==='t'&&(!b||b.t==='t');
+ const cross=[a.z,a.x1,a.z1,a.x][p], terrace=(a.t==='t'&&(!b||b.t==='t'))||e.voidEdge&&('rs'.includes(a.t)||'rs'.includes(b.t));
  const width=outside?166:117;
  const height=cutaway?110:terrace?592:outside?1100:915;
  const box=(from,to,y,h,d,material)=>{
@@ -83,7 +83,7 @@ function boundaries(s,e,cutaway){
 export function house(s,f,cutaway){
  const {cells,edges,levels}=arrange(f);
  const move=(c,fn)=>s.at(c.tx||0,0,c.tz||0,0,fn);
- for(const c of cells)move(c,()=>floor(s,c));
+ for(const c of cells)if(c.t!=='v')move(c,()=>floor(s,c));
  for(const e of edges)move(e.a,()=>boundaries(s,e,cutaway));
  for(const c of cells)move(c,()=>{
   for(const item of c.pieces){

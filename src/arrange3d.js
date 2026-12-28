@@ -19,11 +19,11 @@ function hit(a,b,gap=0){
 function footprint(plan){
  const cells=plan.layout.split(';').map((q,id)=>{
   const [t,x,y,u,v,b]=q.trim().split(/\s+/);
-  return {id,t,x:+x,z:+y,x1:+u,z1:+v,back:'TRBL'.indexOf(b),root:id,
+  return {id,t:plan.void===id?"v":t,x:+x,z:+y,x1:+u,z1:+v,back:'TRBL'.indexOf(b),root:id,
     ports:[],pieces:[],barriers:[],edges:[[],[],[],[]]};
  });
  const area=c=>plan.r*(c.x1-c.x)*(c.z1-c.z);
- const sum=cells.reduce((n,c)=>n+area(c)*(c.t==='t'?(plan.terrace?0:.55):1),0);
+ const sum=cells.reduce((n,c)=>n+(c.t==='v'?0:area(c))*(c.t==='t'?(plan.terrace?0:.55):1),0);
  const mm=plan.mm||sqrt(plan.a*1e6/sum);
  for(const c of cells){
   c.x=round(c.x*mm*plan.r);c.x1=round(c.x1*mm*plan.r);
@@ -36,11 +36,13 @@ function network(cells,f){
  const connect=(a,b,p,l,r)=>{
   if(r<=l)return;
   const kinds=[a.t,b.t].sort().join('');
-  const flow=common(a)&&common(b)||kinds==='tt'||kinds==='ss';
+  const pair=[min(a.id,b.id),max(a.id,b.id)].join('-');
+  const flow=housePlans[f.id].joins?.includes(pair)||common(a)&&common(b)||kinds==='tt'||kinds==='ss';
   const hall=common(a)||common(b),open=kinds==='kr'&&(f.dims?.open||f.sofa||min(sized(a,0),sized(a,1),sized(b,0),sized(b,1))<2260);
   const rank=(flow?90:open?65:hall?48:kinds==='kr'?36:kinds.includes('w')?5:kinds.includes('t')?8:20)
    +min(3,(r-l)/1200)-(r-l<690?40:0)-(a.back===p||b.back===across[p]?8:0);
-  const edge={a,b,p,l,r,rank,flow,open};
+  const voidEdge=kinds.includes('v');
+  const edge={a,b,p,l,r,rank:voidEdge?-200:rank,flow,open,voidEdge};
   a.edges[p].push(edge);b.edges[across[p]].push(edge);links.push(edge);
  };
  for(const a of cells)for(const b of cells){
@@ -62,7 +64,7 @@ function network(cells,f){
   if(a.root!==b.root){
    const old=b.root;
    for(const c of cells)if(c.root===old)c.root=a.root;
-   e.join=true;
+   e.join=!e.voidEdge;
   }
   if(e.open)e.join=true;
  }
@@ -187,12 +189,13 @@ function furnish(cells,f){
       choose('D',1270,1220,{sides:order(across[p]),away:140,sMin:.7,space:85});
    }
   }else if(t==='r'||t==='b'&&f.sofa&&!cells.some(q=>q.t==='r')){
-   const sofa=main('S',f.sofa?2010:2460,895,.53);
+   const shared=housePlans[f.id].dining===c.id;
+   const sofa=main('S',f.sofa?2010:2460,895,shared?.05:.53);
    if(!sofa)continue;
    const p=sofa.p,op=across[p];
-   choose('T',modules[3],348,{sides:[op],sMin:.7})||choose('T',1200,316,{sides:order(op),sMin:.72});
-   choose('L',1460,900,{sides:[p],away:sofa.d+205,space:55,sMin:.7,at:.53});
-   if((c.x1-c.x)*(c.z1-c.z)>17e6)choose('A',810,790,{sides:[(p+1)%4,(p+3)%4],sMin:.84,space:110});
+   choose('T',modules[3],348,{sides:[op],at:shared?.15:.5,sMin:.7})||choose('T',1200,316,{sides:order(op),sMin:.72});
+   choose('L',1460,900,{sides:[p],away:sofa.d+205,space:55,sMin:.7,at:shared?.18:.53});
+   if(!shared&&(c.x1-c.x)*(c.z1-c.z)>17e6)choose('A',810,790,{sides:[(p+1)%4,(p+3)%4],sMin:.84,space:110});
    plant();
   }else if('bnc'.includes(t)){
    const single=t==='c',twin=single&&housePlans[f.id].twins,w=twin?960:single?1060:t==='b'&&!f.sofa?modules[1]:2230;
@@ -219,6 +222,24 @@ function furnish(cells,f){
    plant();
   }
  }
+ const plan=housePlans[f.id];
+ if(plan.dining!=null||plan.nook){
+  const c=cells[plan.dining??plan.nook[0]],d=plan.nook?cells[plan.nook[1]]:c;
+  const x=max(c.x,d.x)+115,x1=min(c.x1,d.x1)-115,z=min(c.z,d.z)+115,z1=max(c.z1,d.z1)-115;
+  const w=min(2130,x1-x),depth=min(1670,z1-z);
+  // A table can span both parts of an open dining bay, never its bounding walls.
+  if(w>920&&depth>920)for(const k of [1,.85,.74]){
+   const size=w*k,deep=depth*k;
+   let done=false;
+   for(const u of [.5,0,1])for(const v of [.5,0,1]){
+    const q=rect(c,0,x+size/2+u*(x1-x-size),size,deep,z-c.z+v*(z1-z-deep));
+    if(done||[...c.ports,...d.ports,...c.pieces,...d.pieces].some(p=>hit(q,p,12)))continue;
+    for(const a of cells)a.pieces=a.pieces.filter(p=>p.type!=='D');
+    c.pieces.push({...q,type:'D',bay:d.id});done=true;
+   }
+   if(done)break;
+  }
+ }
  const has=(ty,arr=cells)=>arr.some(c=>c.pieces.some(i=>i.type===ty));
  function addTo(arr,type,w,d,gap=80){
   for(const a of arr){
@@ -234,6 +255,8 @@ function furnish(cells,f){
    }
   }
  }
+ if(f.id==='t-u2-47')addTo([cells[17]],'P',1770,1200);
+ if(f.id==='t-p417')addTo([cells[0]],'A',900,800);
  if(!has('H'))addTo(hall,'H',modules[2],modules[2]>960?510:380)||addTo(hall,'H',760,312,25);
  if(!has('W'))addTo([...rooms,...hall,...cells.filter(c=>c.t==='r')],'W',modules[4],560);
  if(!has('D')){
