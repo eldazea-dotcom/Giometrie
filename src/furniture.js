@@ -63,7 +63,8 @@ export function offer(f){
  't-d91':['Nonuşta uçun ensiz stol, kiçik xonada deraza yonida yozuv stoli taklif qilamiz.','Предлагаем узкий стол для завтрака и рабочее место у окна в меньшей комнате.'],
  't-d100':['Bolalar xonasida deraza yoniga ikki kişilik yozuv stoli taklif qilamiz.','Для детской предлагаем письменный стол на двоих у окна.']
  };
- const tail=f.advice||guidance[f.tip]||kitchenNotes[f.id]||sit;
+ const tail=f.advice||guidance[f.tip]||kitchenNotes[f.id]||(f.planCode?
+ ['Texnika va quvurlar joyini ölçab, modullarni devorga moslaymiz.','Привяжем модули к стенам после замера и проверки коммуникаций.']:sit);
  const ideas=[
  [`Modullar eni ${mod} mm. Jami ${width} mm. Moyka va plita orasida tayyorlaş joyi qoladi. ${tail[0]}`,`Ширина модулей ${mod} мм. Всего ${width} мм. Между мойкой и плитой оставляем рабочую поверхность. ${tail[1]}`],
  studio?['Kunduzi divan, keçasi 1 400 × 2 000 mm yotoq. Yoniga yig‘ma stol va devorga ixçam tokça taklif qilamiz.','Диван со спальным местом 1 400 × 2 000 мм освободит комнату днём. Рядом предлагаем откидной стол и настенную полку.']:
@@ -75,7 +76,7 @@ export function offer(f){
  ];
  const span=[kich,studio?[1400]:[side,bed,side],hall<1000?[hall]:[hall-600,600],[tv/3,tv/3,tv/3],Array(wn).fill(door)];
  const sizes=[d.k,d.b,d.h,d.l,null].map(v=>size(v,'').trim());
- const photos=look[band].slice();
+ const photos=look[f.planCode?f.palette%look.length:band].slice();
  if(studio&&f.pack) photos[1]='nigor-sofa';
  return {ideas,sizes,span,photos,sofa:studio};
 }
@@ -160,7 +161,7 @@ export function furnitureView(f,z,mm){
  let art='',x=0;
  if(z===0){
   for(const [i,b]of mods.entries()){
-   const mid=x+b/2,tall=i===0||i===mods.length-1;
+   const mid=x+b/2,tall=i===0||(i===mods.length-1&&(!f.overhead||mods.length>=5&&b===600));
    art+=rect(x,0,b,600,tall?oak:pale,18);
    if(tall)art+=path(`M${x+20} 20l${b-40} 560m0 -560l-${b-40} 560`);
    if(i===1)art+=rect(x+65,75,470,440,ivory,54)+dot(mid,275,32,oak)+path(`M${mid} 45v147`);
@@ -179,6 +180,11 @@ export function furnitureView(f,z,mm){
    if(seats>4)for(const a of [1,-1])art+=seat(cx+a*(table/2+166),cy,-90*a);
   }
   art+=rect(cx-table/2,cy-depth/2,table,depth,oak,circle?table/2:90)+dot(cx,cy,119,pale)+dot(cx,cy,70,accent);
+ }else if(z===1&&f.sofa&&f.overhead){
+  art+=rect(0,0,bed,2000,pale,64)+rect(0,0,bed,230,accent,50);
+  for(const x of [0,bed-145])art+=rect(x,100,145,810,oak,48);
+  for(const x of [175,bed/2+20])art+=rect(x,255,bed/2-195,310,ivory,55);
+  art+=rect(0,910,bed,1090,ivory,52)+rect(0,1490,bed,320,accent,23);
  }else if(z===1){
   art+=rect(side,65,bed,2000,ivory,55)+rect(side,0,bed,95,oak,26);
   for(const a of [0,1]){

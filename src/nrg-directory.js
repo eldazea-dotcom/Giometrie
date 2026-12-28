@@ -1,6 +1,10 @@
-import {projects} from './home-catalog.js';
+import {projects as originalProjects} from './home-catalog.js';
+import {bashkentProjects,bashkentPacks} from './bashkent.js';
 import {offer,elevation,furnitureView} from './furniture.js';
+const projects=[...originalProjects,...bashkentProjects];
+const developerCount=new Set(projects.map(p=>p.developer)).size;
 const packs={
+  ...bashkentPacks,
   historic:()=>import('./plans-mb-archive.js'),
   golden:()=>import('./plans-golden.js'),
   sagbon:()=>import('./plans-sagbon.js'),
@@ -52,6 +56,14 @@ export function catalogue(existing){
    const same=orig.find(x=>quantity(x)===row.area&&x.rooms===row.rooms);
    if(same){if(row.image)same.original=row.image;continue}
    Object.assign(f,offer(f));
+   if(f.planCode) {
+    // Use the same furniture modules in both views. No wall measurements are inferred.
+    const [k,b,h,t,w]=f.span;
+    const sum=values=>values.reduce((a,b)=>a+b,0);
+    const compact=sum(k)<2700||(f.dims?.k&&f.dims.k<=8);
+    f.overhead=[sum(k),b[1]||b[0],b[1]?b[0]:0,sum(h),sum(t),w.length,w[0],compact?760:sum(k)<3300?1100:1400,compact?2:4];
+    f.roundTable=compact;
+   }
    added.push(f);
   }
   added.sort(sorted);
@@ -71,6 +83,13 @@ export function catalogue(existing){
 const css=`
 #nrg-projects,#nrg-plan{scroll-margin-top:12px}#nrg-projects:focus,#nrg-plan:focus,#pr-kit:focus{outline:none}
 #nrg-projects{margin:1.35rem 0 0}
+#nrg-projects .ap-devs{flex-wrap:wrap;row-gap:0;overflow:visible}
+#nrg-projects .ap-devs button{max-width:100%}
+#nrg-projects .pr-grid:has(>button:nth-child(5):last-child){grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:830px){#nrg-projects .pr-grid:has(>button:nth-child(5):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:365px){#nrg-projects .pr-grid:has(>button:nth-child(5):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pr-specific{font-size:.95rem;line-height:1.5;color:#514336;margin:.75rem auto 0;padding:.72rem 1rem;background:#fffcf7;border-left:3px solid #b2875c;text-align:left;max-width:36rem}
+.pr-specific[hidden]{display:none}
 #nrg-projects .pr-filters,#nrg-plan .pr-lead,.pr-choice,.pr-more,.pr-floor-link,.pr-kit summary,.pr-id{display:flex;align-items:center;justify-content:space-between;gap:.8rem}
 .pr-filters{margin-bottom:1rem;flex-wrap:wrap}
 .pr-filters label{display:flex;align-items:center;border:1px solid #cfc8bb;border-radius:5px;padding:0 .82rem;background:#fff;gap:.52rem;flex:1 1 260px;max-width:480px}
@@ -212,7 +231,7 @@ export function bindNrg({$,local:L,choose,ask,label,goToSection,showDialog,icons
  const prev=action('',()=>skip(-1)),next=action('',()=>skip(1));prev.innerHTML='<svg aria-hidden="true"><use href="#prev"/></svg>';next.innerHTML='<svg aria-hidden="true"><use href="#next"/></svg>';nav.append(prev,select,next);
  const shortcut=action('',()=>goToSection('#nrg-projects',true),'bi-link');shortcut.innerHTML=stamp+'<span></span>';$('.hero-copy').append(shortcut);
  const credit=make('div','pr-credit'),empty=make('section','pr-above'),example=make('div','pr-image-label'),kit=make('details','pr-kit');
- $('.ap-help').after(credit);line.after(empty);$('.ap-image').after(example);$('.ap-details p').after(kit);
+ const tip=make('div','pr-specific');tip.hidden=true;$('.ap-help').after(credit,tip);line.after(empty);$('.ap-image').after(example);$('.ap-details p').after(kit);
  const dialog=make('dialog','pr-source-dialog'),close=make('button','circle dismiss'),zoom=make('button','pr-zoom-toggle'),wrap=make('div','pr-zoom-wrap'),big=make('img'),caption=make('div','pr-caption');
  close.type='button';close.dataset.close='';close.dataset.aria='close';close.innerHTML='<svg aria-hidden="true"><use href="#close"/></svg>';
  dialog.append(close,zoom,wrap,caption);wrap.append(big);below.after(dialog);big.referrerPolicy='no-referrer';
@@ -227,7 +246,7 @@ export function bindNrg({$,local:L,choose,ask,label,goToSection,showDialog,icons
  const homeName=p=>p.name;
  function renderGrid(){
   const query=matchKey(search.value),all=projects.filter(p=>p.developer===current.developer);
-  const shown=query?projects.filter(p=>matchKey([p.name,p.developer,...p.district].join(' ')).includes(query)):all;
+  const shown=query?projects.filter(p=>matchKey([p.name,p.developer,...p.district,p.aliases||''].join(' ')).includes(query)):all;
   const first=innerWidth<801?9:18,active=shown.indexOf(current.group);
   let items=expanded||query?shown:shown.slice(0,first);
   if(active>=first&&!expanded&&!query)items[items.length-1]=current.group;
@@ -251,8 +270,10 @@ export function bindNrg({$,local:L,choose,ask,label,goToSection,showDialog,icons
  function refresh(f){
   if(current?.group!==f.group){filter='*';visibleOnly=false;search.value='';if(current?.developer!==f.developer)expanded=false}
   current=f;const p=f.group;p.selected=f;
+  tip.hidden=!f.planTip;
+  tip.textContent=f.planTip?L(f.planTip):'';
   search.placeholder=L(['Majmua yoki tuman nomi','Название ЖК или района']);search.setAttribute('aria-label',search.placeholder);
-  shortcut.lastChild.textContent=L(['5 ta quruvçi · ','5 застройщиков · '])+projects.length+L([' ta majmua',' ЖК']);
+  shortcut.lastChild.textContent=developerCount+L([' ta quruvçi · ',' застройщиков · '])+projects.length+L([' ta majmua',' ЖК']);
   back.lastChild.textContent=L(['Majmualar','Все ЖК']);renderGrid();
   id.replaceChildren(make('h3','',p.name),make('span','pr-location',L(p.district)),link(L(['Majmua haqida','О комплексе']),p.url));
   empty.hidden=!f.empty;content.hidden=below.hidden=!!f.empty;ctrl.hidden=linehint.hidden=!!f.empty;
@@ -307,7 +328,8 @@ export function bindNrg({$,local:L,choose,ask,label,goToSection,showDialog,icons
   source.textContent=L(['Manba','Источник']);
   const foot=[],info=captions[f.credit||f.conflict];
   if(info)foot.push(L(info)+(f.terrace?' · '+String(f.terrace).replace('.',',')+L([' m²',' м²']):''));
-  if(f.pack&&!info)foot.push(f.pack==='xon'?L(['Xon Saroy · arxiv','Архив Xon Saroy']):['sebzor','estate'].includes(f.pack)?'Invest in Uzbekistan · '+L(['arxiv','архив']):'Golden House · '+L(['arxiv','архив']));
+  if(f.planCode)foot.push(f.planCode,L(f.planCaption));
+  if(f.pack&&!info&&!f.planCode)foot.push(f.pack==='xon'?L(['Xon Saroy · arxiv','Архив Xon Saroy']):['sebzor','estate'].includes(f.pack)?'Invest in Uzbekistan · '+L(['arxiv','архив']):'Golden House · '+L(['arxiv','архив']));
   if(f.diff)foot.push(L(['Çizmada 23 m², saytdagi kartada 28,1 m². Maydonni aniqlashtiramiz.','На плане 23 м², в карточке 28,1 м². Площадь требует уточнения.']));
   if(f.project==='Mufarrah')foot.push(L(['Nilufar Pulatova · 2019 yilgi interyer loyihasi.','Интерьерный проект Нилуфар Пулатовой, 2019 г.']));
   if(f.project==='Highland')foot.push(L(['Qavat rejasi','План этажа']));
@@ -384,9 +406,9 @@ export function bindNrg({$,local:L,choose,ask,label,goToSection,showDialog,icons
    if(!f.span)return;
    const units=L(['mm','мм']),parts=f.span[zone],head=make('summary','',L(['Mebel eskizi va tarkibi','Эскиз и состав мебели']));
    const fig=make('figure');fig.innerHTML=elevation(parts,zone,f.sofa,units);
-   if(f.suite){
+   if(f.suite||f.overhead){
     const box=$('.ap-drawing .pr-sample');
-    const view=furnitureView(f,zone,units);
+    const view=furnitureView(f.overhead?{...f,suite:f.overhead}:f,zone,units);
     const caption=name(zone)+' · '+L(['Yuqoridan köriniş','Вид сверху']);
     if(box){
       box.querySelector('h4').textContent=caption;

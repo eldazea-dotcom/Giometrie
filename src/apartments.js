@@ -45,8 +45,9 @@ const icons=[
 ].map(d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>');
 const homes=catalogue([...flats,...additional]);
 
-const galleries=homes.filter(f=>!f.extra&&!f.catalog&&!f.sketch);
-const builders=[...new Set(flats.map(a=>a.developer))];
+const galleries=homes.filter(f=>(!f.extra&&!f.catalog&&!f.sketch)||f.showcase);
+const builders=[...new Set(homes.map(a=>a.developer))];
+const firstHome=new Map(builders.map(d=>[d,homes.find(f=>f.developer===d)]));
 const heroRooms={zamon:3,four:0,family:1,sohil:3,regnum:0,ramazon:1,boulevard:3};
 
 export function createApartments({$, $$, local, t, showDialog, goToSection, signal, selectedDecor, catalogMode=false, updateLinks}) {
@@ -159,7 +160,7 @@ export function createApartments({$, $$, local, t, showDialog, goToSection, sign
    selectRoom(room,false,update);
  }
  function render(){
-   buttons('.ap-devs',builders.map(d=>d==='NRG-BI'?'NRG-BI · BI Group':d),'data-builder',i=>{changeFlat(flats.find(p=>p.developer===builders[i]));goToSection('#nrg-projects',false)});
+   buttons('.ap-devs',builders.map(d=>d==='NRG-BI'?'NRG-BI · BI Group':d),'data-builder',i=>{changeFlat(firstHome.get(builders[i]));goToSection('#nrg-projects',false)});
    buttons('.ap-tabs',roomNames.map((r,i)=>icons[i]+'<span>'+local(r)+'</span>'),'data-zone',i=>selectRoom(i));
 
    zoneOptions(flat);
@@ -186,7 +187,7 @@ export function createApartments({$, $$, local, t, showDialog, goToSection, sign
    if(!f&&!catalogMode)return;
    const allZones=!f||f.catalog||f.empty?t('apAll'):f.id==='nigorxonim'?local(['Butun xonadon · oshxona, mehmonxona, dahliz, TV zona va shkaflar','Вся квартира · кухня, гостиная, прихожая, ТВ-зона и шкафы']):t('apFull');
    const lines=[t('hello'),t('apAsk')];
-   if(f)lines.push(f.developer+' · '+title(f));
+   if(f)lines.push(f.developer+' · '+title(f)+(f.planCode?' · '+f.planCode:''));
    lines.push(all?allZones:name(zone,f||flat));
    if(f?.span){
      const parts=all?f.span.map((v,i)=>name(i,f)+' '+v.join('+')):[f.span[zone].join('+')];
@@ -231,7 +232,9 @@ export function createApartments({$, $$, local, t, showDialog, goToSection, sign
  };
  signal.addEventListener('abort',()=>clearTimeout(reset),{once:true});
  function showCover(){
-   const f=galleries.includes(flat)?flat:flats.find(p=>p.developer===flat.developer)||flats[0], zone=f.hero??heroRooms[f.id], current=galleries.indexOf(f);
+   const coverHome=galleries.find(p=>p.group===flat.group&&p.showcase);
+   const f=coverHome?flat:galleries.includes(flat)?flat:firstHome.get(flat.developer)||flats[0];
+   const zone=f.hero??heroRooms[f.id]??0, current=galleries.indexOf(coverHome||f);
    const cover=$('.hero-scene img');
    const src=f.id==='zamon'?'/giometrie-zamon.webp':photos[f.photos[zone]];
    if(cover.getAttribute('src')!==src)cover.src=src;
@@ -251,7 +254,7 @@ export function createApartments({$, $$, local, t, showDialog, goToSection, sign
    };
  }
  function advance(delta){
-   const next=galleries[(Math.max(0,galleries.indexOf(flat))+delta+galleries.length)%galleries.length];
+   const next=galleries[(Math.max(0,galleries.findIndex(p=>p===flat||(p.showcase&&p.group===flat.group)))+delta+galleries.length)%galleries.length];
    room=next.hero??heroRooms[next.id];
    changeFlat(next);
  }

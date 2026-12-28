@@ -31,7 +31,7 @@ const copy = {
  samples:['Ranglar katalogi','Каталог цветов'],
  paletteTitle:['Ranglar katalogi — GIOMETRIE','Каталог цветов — GIOMETRIE'],
  apBack:['Xonadonlarga qaytiş','К планировкам'],
- apCount:['5 ta quruvçi · 7 ta çizma','5 застройщиков · 7 планировок'],
+ apCount:['Turar joy majmualari','Жилые комплексы'],
  pdf:['113 ta dekor · PDF','113 декоров · PDF'],classes:['Dekor toifasi','Категория декора'],search:['Dekor nomi böyiça qidiriş','Поиск по названию декора'],
  boardIntro:['Korpus va fasadlar uçun laminatlangan DSP (LDSP) va MDF (LMDF) variantlarini taklif qilamiz. Dekorni tanlang, biz uning qaysi materialda mavjudligini aniqlaymiz.','Для корпуса и фасадов предлагаем ламинированные ДСП и МДФ. Выберите декор, и мы уточним, на каком материале он доступен.'],
  confirmColor:['Ekranda rang farq qilişi mumkin. Yakuniy tanlovni asl namuna bilan soliştiring.','Цвет на экране может отличаться. Перед заказом сверьте оттенок с образцом материала.'],
