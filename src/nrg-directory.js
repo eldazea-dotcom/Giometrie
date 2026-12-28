@@ -1,4 +1,5 @@
 import {housePlans} from './house-plans.js';
+import {logos} from './developer-logos.js';
 import {delivered,packs} from './ready-homes.js';
 import {offer} from './furniture.js';
 import {sketchPanel} from './sketch-panel.js';
@@ -9,7 +10,13 @@ const projects=delivered.filter(p=>p.delivery?.startsWith('https://')).map(p=>({
  ...p,units:p.units.filter(f=>!f.external&&!f.empty&&!f.conflict&&!f.diff&&!f.unmeasured&&
  f.source?.startsWith('https://')&&f.area&&(f.image||f.svg||packs[f.pack]))
 })).filter(p=>p.units.length);
-const developerCount=new Set(projects.map(p=>p.developer)).size;
+// The company directory stays available even when a builder has no released plans.
+const withPlans=new Set(projects.map(p=>p.developer));
+export const builders=[...new Set([...withPlans,...Object.keys(logos)])];
+const developerCount=builders.length;
+const byRequest=builders.filter(d=>!withPlans.has(d));
+export const builderKey=d=>d==='Bashkent Development'?'bashkent':d.toLowerCase().replace(/\s+/g,'-');
+const searchAliases={'Bashkent Development':'Башкент Девелопмент Başkent Mening Orzuyim Менинг Орзуйим'};
 const captions={
  salePlan:['Stroyka.uz · 2018 yilgi sotuv e’loni. Xonalar çizma böyiça sanaldi.','Stroyka.uz · Объявление 2018 года. Количество комнат определено по плану.'],
  saleNoArea:['Stroyka.uz · 2018. Çizmada maydon yozilmagan. Xonalar çizma böyiça sanaldi.','Stroyka.uz · 2018 г. Площадь не подписана. Комнаты подсчитаны по плану.'],
@@ -63,7 +70,13 @@ const css=`
 #nrg-projects .ap-devs button{border:1px solid #e1dbd2;background:#fff;display:grid;grid-template-rows:52px auto;align-content:center;justify-items:center;justify-content:stretch;gap:.56rem;min-width:0;padding:.9rem .55rem .78rem;border-radius:9px;font-size:clamp(.74rem,.96vw,.98rem);font-weight:600;color:#4b443d;line-height:1.22;transition:border-color .16s,box-shadow .16s}
 #nrg-projects .ap-devs button::after{display:none}
 #nrg-projects .ap-devs img{display:block;max-width:100%;width:100%;height:100%;object-fit:contain;align-self:center;padding:0 6%}
-#nrg-projects .ap-devs button span{align-self:end;max-width:100%;text-wrap:balance}
+#nrg-projects .ap-devs button span{align-self:end;min-width:0;max-width:100%;text-wrap:balance;overflow-wrap:anywhere}
+.pr-personal{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1.25rem 2rem;padding:clamp(1.1rem,3vw,2rem);background:#fff;border:1px solid var(--line);border-radius:9px}
+.pr-personal div{flex:1 1 28rem;min-width:0}
+.pr-personal h3{margin-bottom:.6rem;line-height:1.08}
+.pr-personal p{color:#59544d;max-width:62ch;line-height:1.55}
+.pr-personal .btn{padding:.72rem 1.3rem;max-width:100%}
+@media(max-width:620px){.pr-personal .btn{width:100%}}
 #nrg-projects .ap-devs button[aria-pressed=true]{border-color:#98623b;box-shadow:inset 0 0 0 1px #98623b,0 4px 13px #634b2e0d;color:#77431c}
 #nrg-projects .ap-devs button:hover{border-color:#976c48}
 #nrg-projects .ap-devs button:focus-visible,.pr-studies button:focus-visible{outline:2px solid #955d2c;outline-offset:3px}
@@ -226,7 +239,7 @@ const make=(tag,cl='',text='')=>{const a=document.createElement(tag);if(cl)a.cla
 function action(text,fn,cl=''){const b=make('button',cl,text);b.type='button';b.onclick=fn;return b}
 function link(text,url){const a=make('a','',text);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a}
 const stamp='<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="6" height="6" rx="1"/><rect x="12" y="2" width="6" height="6" rx="1"/><rect x="2" y="12" width="6" height="6" rx="1"/><rect x="12" y="12" width="6" height="6" rx="1"/></svg>';
-export function bindNrg({$,local:L,choose,ask,label,goToSection,showDialog,icons,selectRoom,signal}){
+export function bindNrg({$,local:L,choose,chooseBuilder,ask,label,goToSection,showDialog,icons,selectRoom,signal}){
  const line=$('.ap-line'),content=$('.ap-interior'),below=$('.ap-below'),devs=$('.ap-devs');
  line.id='nrg-plan'; const box=make('div');box.id='nrg-projects';devs.before(make('style','',css),box);const message=make('div','pr-unavailable'),ready=make('p','pr-delivered');
  message.id='ap-unavailable';message.hidden=true;message.setAttribute('role','status');
@@ -253,7 +266,11 @@ export function bindNrg({$,local:L,choose,ask,label,goToSection,showDialog,icons
   showDialog(dialog);
  }
  zoom.onclick=()=>zoomed(!wrap.classList.contains('large'));big.onclick=zoom.onclick;
- let current,filter='*',expanded=false;
+ const personal=make('div','pr-personal');
+ personal.hidden=true;
+ personal.setAttribute('aria-live','polite');
+ sub.after(personal);
+ let current,developer,filter='*',expanded=false;
  const count=p=>p.list.filter(f=>!f.empty&&!f.external).length;
  const numbers=n=>L([n+' ta çizma',n+' '+(n%10===1&&n%100!==11?'планировка':n%10>1&&n%10<5&&(n%100<11||n%100>14)?'планировки':'планировок')]);
  const fmtRooms=r=>r?L([r+' xonali',r+'-комн.']):L(['Maydon böyiça','По площади']);
@@ -264,43 +281,58 @@ export function bindNrg({$,local:L,choose,ask,label,goToSection,showDialog,icons
  const own=()=>L(['Öz çizmangiz','Свой план']);
  const homeName=p=>p.name+(p.phase?' · '+L(p.phase):'');
  function renderGrid(){
-  const query=matchKey(search.value),all=projects.filter(p=>p.developer===current.developer);
+  const query=matchKey(search.value),all=projects.filter(p=>p.developer===developer);
   const shown=query?projects.filter(p=>matchKey([homeName(p),p.developer,...p.district,p.aliases||''].join(' ')).includes(query)):all;
-  const first=innerWidth<801?9:18,active=shown.indexOf(current.group);
+  const matches=query?byRequest.filter(d=>matchKey(d+' '+(searchAliases[d]||'')).includes(query)):[];
+  const first=innerWidth<801?9:18,active=shown.indexOf(current?.group);
   let items=expanded||query?shown:shown.slice(0,first);
   if(active>=first&&!expanded&&!query)items[items.length-1]=current.group;
-  const heading=query?L(['Qidiruv natijasi','Результаты поиска']):current.developer==='NRG-BI'?'BI Group':current.developer;
-  if(!message.hidden || (query&&!shown.includes(current.group))){
-   line.hidden=content.hidden=below.hidden=true;
-  }else{
-   line.hidden=content.hidden=below.hidden=false;
-  }
-  const brief=heading+' · '+shown.length+L([' ta majmua',' ЖК']);
+  const heading=query?L(['Qidiruv natijasi','Результаты поиска']):developer==='NRG-BI'?'BI Group':developer;
+  line.hidden=content.hidden=below.hidden=!current||!message.hidden||active===-1;
+  personal.hidden=!!current||!!query;
+  ready.hidden=!shown.length;
+  grid.hidden=!shown.length&&!matches.length;
+  total.hidden=grid.hidden||!shown.length;
+  const brief=shown.length?heading+' · '+shown.length+L([' ta majmua',' ЖК']):heading;
   $('.ap-count').textContent=brief;total.textContent=coverage(shown);
   grid.setAttribute('role','group');grid.setAttribute('aria-label',brief);
   grid.replaceChildren(...items.map(p=>{
    const b=action('',()=>{search.value='';filter='*';choose(p.selected);goToSection('#nrg-plan',true)});
    const hint=p.region!=='city'?L(p.district).split(' · ').pop():p.list[0].empty?own():coverage([p]);
    b.append(make('strong','',homeName(p)),make('span','',hint));
-   b.setAttribute('aria-pressed',String(p===current.group));b.title=homeName(p)+' · '+L(p.district);b.setAttribute('aria-label',homeName(p)+' · '+hint+(query?' · '+p.developer:''));return b;
+   b.setAttribute('aria-pressed',String(p===current?.group));b.title=homeName(p)+' · '+L(p.district);b.setAttribute('aria-label',homeName(p)+' · '+hint+(query?' · '+p.developer:''));return b;
   }));
+  for(const d of matches){
+   const b=action('',()=>chooseBuilder(d));
+   b.append(make('strong','',d),make('span','',L(['Öz çizmangiz böyiça','По вашему плану'])));
+   grid.append(b);
+  }
   sub.replaceChildren();sub.hidden=false;
-  if(query){sub.append(make('span','pr-count',!shown.length?L(['Majmua topilmadi','Комплекс не найден']):brief),action(L(['Tozalaş','Сбросить']),()=>{search.value='';renderGrid();search.focus()}))}
+  if(query){sub.append(make('span','pr-count',grid.hidden?L(['Majmua topilmadi','Комплекс не найден']):brief),action(L(['Tozalaş','Сбросить']),()=>{search.value='';renderGrid();search.focus()}))}
   else if(shown.length>first){
    sub.append(action(expanded?L(['Kamroq körsatiş','Свернуть']):L(['Barça majmualar','Показать все ЖК'])+' ('+shown.length+')',()=>{expanded=!expanded;renderGrid();if(!expanded)goToSection('#nrg-projects',true)}),make('span','pr-count',L(['Tanlangan majmua','Выбран ЖК'])+' · '+current.project));
   }else sub.hidden=true;
  }
  search.oninput=renderGrid;
- function refresh(f){
-  if(current?.group!==f.group||search.value){filter='*';search.value='';if(current?.developer!==f.developer)expanded=false}
-  current=f;const p=f.group;p.selected=f;
+ function refresh(f,builder=f.developer){
+  if(current?.group!==f?.group||search.value){filter='*';search.value='';if(developer!==builder)expanded=false}
+  current=f;developer=builder;
   ready.textContent=L(['Katalogda faqat foydalanişga topşirilgan uylar va quriliş bosqiçlari körsatilgan.','В каталоге только сданные дома и очереди жилых комплексов.']);
   message.textContent=L(['Bu havoladagi xonadon katalogda yöq. Quyidan uyingizni tanlang.','Планировки по этой ссылке больше нет в каталоге. Выберите свой дом ниже.']);
-  tip.hidden=!f.planTip;
-  tip.textContent=f.planTip?L(f.planTip):'';
   search.placeholder=L(['Majmua yoki tuman nomi','Название ЖК или района']);search.setAttribute('aria-label',search.placeholder);
   shortcut.lastChild.textContent=developerCount+L([' ta quruvçi · ',' застройщиков · '])+projects.length+L([' ta majmua',' ЖК']);
   back.lastChild.textContent=L(['Majmualar','Все ЖК']);renderGrid();
+  if(!f){
+   empty.hidden=true;
+   const copy=make('div');
+   copy.append(make('h3','',L(['Xonadoningiz çizmasi böyiça mebel','Мебель по вашему плану'])),
+    make('p','',L(['Bu kompaniya uylarining tasdiqlangan çizmalari hozirça katalogda yöq. Majmua nomi va blok raqamini yozing, Telegramda xonadon çizmasini yuboring. Mebel narxini hisoblab beramiz.','Подтверждённых планировок этого застройщика пока нет в каталоге. Укажите название ЖК и номер блока, затем приложите план квартиры в Telegram. Мы рассчитаем стоимость мебели.'])));
+   personal.replaceChildren(copy,action(L(['Narxni biliş','Получить расчёт']),()=>ask(null),'btn dark'));
+   return;
+  }
+  const p=f.group;p.selected=f;
+  tip.hidden=!f.planTip;
+  tip.textContent=f.planTip?L(f.planTip):'';
   const status=link(L(['Topşirilgan ↗','Сдано ↗']),p.delivery);
   status.className='pr-status';
   status.title=L(['Uy topşirilgani haqida ma’lumot','Сведения о сдаче дома']);
