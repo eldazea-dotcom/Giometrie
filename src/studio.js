@@ -1,3 +1,4 @@
+import { decorateNewYear } from './new-year.js';
 import { apartmentCopy, createApartments } from './apartments.js';
 import { finishes } from './studio-collections.js';
 
@@ -232,6 +233,7 @@ $$('[data-language]').forEach(btn=>btn.onclick=()=>{
 });
 const showBar=()=>{$('.mobile-bar').hidden=!mobile.matches||mast.getBoundingClientRect().bottom>0||$('footer').getBoundingClientRect().top<window.innerHeight};
 window.addEventListener('scroll',showBar,{passive:true,signal});window.addEventListener('resize',showBar,{signal});
+decorateNewYear({ mast, footer: $('footer'), copy, t, signal });
 render();
 if(language!==initialLanguage)syncLanguage(language);
 if(location.hash)requestAnimationFrame(()=>requestAnimationFrame(()=>{
