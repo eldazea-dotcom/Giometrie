@@ -27,7 +27,7 @@ const copy = {
  menu:['Menyu','Меню'],close:['Yopiş','Закрыть'],
  next:['Keyingi loyiha','Следующий проект'],previous:['Oldingi loyiha','Предыдущий проект'],
  all:['Barçasi','Все'],contact:['Xonadoningizga mebel tanlaymizmi?','Подберём мебель для вашей квартиры?'],
- city:['Shourum · Toshkent, Olmazor tumani, Yangi Olmazor ko‘chasi','Шоурум · Ташкент, Алмазарский район, улица Янги Олмазор'],call:['Qönğiroq','Позвонить'],
+ city:['Shourum · Toshkent, Olmazor tumani, Yangi Olmazor ko‘chasi, 47','Шоурум · Ташкент, Алмазарский район, улица Янги Олмазор, 47'],call:['Qönğiroq','Позвонить'],
  copied:['Nusxa olindi','Скопировано'],hello:['Assalomu alaykum, GIOMETRIE!','Здравствуйте, GIOMETRIE!'],
  send:['Telegramni oçiş','Открыть Telegram'],terms:['Şartnoma · PDF','Договор · PDF'],
  samples:['Ranglar katalogi','Каталог цветов'],
