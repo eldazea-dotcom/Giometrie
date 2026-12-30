@@ -45,8 +45,8 @@ nav a:hover,.phone:hover,.social a:hover{opacity:.73}
 .tools{gap:clamp(1rem,2.15vw,2.8rem)}
 .langs{font-size:.875rem;letter-spacing:.02em}
 .langs span{width:1px;height:.94rem;background:#fff6;transform:rotate(17deg);margin:0 5px}
-.langs button{opacity:.68;min-height:44px;min-width:29px}
-.langs button[aria-pressed=true]{opacity:1;font-weight:700}
+.langs a{display:inline-flex;opacity:.68;min-height:44px;min-width:29px}
+.langs a[aria-current=true]{opacity:1;font-weight:700}
 .phone{font-size:clamp(.94rem,1.18vw,1.18rem);gap:.63rem;letter-spacing:.01em;white-space:nowrap;font-weight:700;font-variant-numeric:lining-nums}
 .phone svg{width:1.18rem;height:1.18rem}
 .hamb,.mobile-bar{display:none}
@@ -221,7 +221,7 @@ input,textarea{background:#fff;border:1px solid #d4cfc6;font:inherit;color:inher
   .brand{width:clamp(132px,34vw,175px)}
   .phone span{display:none}
   .phone{width:36px;height:44px}
-  .langs{font-size:.84rem}.langs button{min-width:24px}
+  .langs{font-size:.84rem}.langs a{min-width:24px}
   .tools{gap:.75rem}.hamb{width:36px;margin-right:-5px}
   .scene.first{object-position:78% 50%}
   .scene:not(.first){width:100%;mask-image:none}
@@ -606,7 +606,7 @@ input,textarea{background:#fff;border:1px solid #d4cfc6;font:inherit;color:inher
 @media(min-width:991px) and (max-width:1199px){.phone span{display:none}.brand{width:160px}.tools{gap:.75rem}}
 @media(min-width:741px) and (max-width:990px){.tools{gap:1.2rem}}
 @media(max-width:740px){.tools{gap:.48rem}.bag{min-width:30px}.bag svg{width:20px}.store-search{margin-top:1.6rem}}
-@media(max-width:410px){.brand{width:clamp(109px,32vw,132px)}.tools{gap:.22rem}.phone{width:29px}.hamb{width:32px}.langs button{min-width:23px}}
+@media(max-width:410px){.brand{width:clamp(109px,32vw,132px)}.tools{gap:.22rem}.phone{width:29px}.hamb{width:32px}.langs a{min-width:23px}}
 @media(max-width:350px){.tools .phone{display:none}}
 @media(max-width:740px){
  .point.kitchen-point{top:clamp(105px,calc(var(--copy-start, 350px) - 82px),45%)}
@@ -876,3 +876,21 @@ section[tabindex="-1"]:focus,footer[tabindex="-1"]:focus{outline:none}
  #materials #classes span{font-size:.75rem}
 }
 @media(max-width:370px){.palette-top .eyebrow{font-size:.61rem}.palette-back{font-size:.8rem}}
+
+
+/* Made-to-measure services, directly after the apartment planner. */
+#showroom{font-style:normal;max-width:27rem;text-wrap:pretty}
+#services{padding-block:clamp(2.5rem,4vw,5rem) var(--space);border-top:1px solid var(--line)}
+#services h2{font-size:clamp(2.45rem,4.2vw,5.75rem);max-width:100%;margin:0 0 clamp(1.7rem,3vw,3.4rem)}
+.service-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(1.25rem,2.75vw,3.8rem)}
+.service-list article{display:flex;flex-direction:column;align-items:flex-start;scroll-margin-top:1.5rem}
+.service-list img{width:100%;height:auto;aspect-ratio:1.62;object-fit:cover;background:var(--soft)}
+.service-list h3{margin:1.2rem 0 .75rem;line-height:1.08;text-wrap:balance}
+.service-list p{font-size:clamp(.96rem,1.06vw,1.14rem);line-height:1.64;color:var(--muted);margin-bottom:1.1rem}
+.service-list a{margin-top:auto;color:var(--caramel)}
+.service-list a:hover{color:var(--ink)}
+@media(max-width:860px){
+  .service-list{grid-template-columns:minmax(0,1fr);gap:2.4rem}
+  .service-list article{max-width:38rem}
+  .service-list h3{font-size:clamp(1.95rem,5.6vw,2.45rem)}
+}

@@ -25,7 +25,7 @@
       <a href="#contact" data-t="navContact">Aloqa</a>
     </nav>
     <div class="tools">
-      <div class="langs"><button type="button" lang="uz" data-language="uz" aria-label="Özbekça" aria-pressed="true">UZ</button><span></span><button type="button" lang="ru" data-language="ru" aria-label="Русский" aria-pressed="false">RU</button></div>
+      <div class="langs"><a href="/?lang=uz" lang="uz" hreflang="uz" data-language="uz" aria-label="O‘zbekcha">UZ</a><span></span><a href="/?lang=ru" lang="ru" hreflang="ru" data-language="ru" aria-label="Русский">RU</a></div>
       <a class="phone" href="tel:+998920248636" aria-label="+998 92 024 86 36"><svg><use href="#phone"/></svg><span>+998 92 024 86 36</span></a>
       <button class="hamb" aria-controls="nav" aria-expanded="false" data-aria="menu"><svg><use href="#menu"/></svg></button>
     </div>
@@ -84,6 +84,14 @@
     <button class="btn dark" data-package data-t="apPrice"></button>
   </div>
 </section>
+<section id="services" class="wrap" aria-labelledby="services-title">
+  <h2 id="services-title"></h2>
+  <div class="service-list">
+    <article id="kitchens"><img loading="lazy" decoding="async" src="/studio/kitchen-sm.webp" width="600" height="261" alt=""></article>
+    <article id="wardrobes"><img loading="lazy" decoding="async" src="/studio/walkin-sm.webp" width="760" height="507" alt=""></article>
+    <article id="turnkey"><img loading="lazy" decoding="async" src="/studio/hall-sm.webp" width="760" height="760" alt=""></article>
+  </div>
+</section>
 </template>
 <template data-view="catalog">
 <section id="materials" class="section" aria-labelledby="palette-title">
@@ -119,7 +127,7 @@
       <button class="btn light" data-t="ask" data-quote>Narxni biliş</button></div>
       <div class="address">
         <a href="tel:+998920248636">+998 92 024 86 36</a>
-        <span data-t="city">Toşkent, Çilonzor tumani</span>
+        <address id="showroom"><span data-t="city">Toshkent, Olmazor tumani, Yangi Olmazor ko‘chasi</span></address>
         <div class="social">
           <a href="#apartments" data-t="apNav"></a>
           <a href="/catalog" data-catalog data-t="samples"></a>

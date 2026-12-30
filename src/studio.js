@@ -1,5 +1,6 @@
 import { decorateNewYear } from './new-year.js';
 import { apartmentCopy, createApartments } from './apartments.js';
+import { studioSearch } from './studioSearch.ts';
 import { finishes } from './studio-collections.js';
 
 // All markup is a bundled, static template. User input is only used as text or encoded form values.
@@ -26,7 +27,7 @@ const copy = {
  menu:['Menyu','Меню'],close:['Yopiş','Закрыть'],
  next:['Keyingi loyiha','Следующий проект'],previous:['Oldingi loyiha','Предыдущий проект'],
  all:['Barçasi','Все'],contact:['Xonadoningizga mebel tanlaymizmi?','Подберём мебель для вашей квартиры?'],
- city:['Toşkent, Çilonzor tumani','Ташкент, Чиланзарский район'],call:['Qönğiroq','Позвонить'],
+ city:['Shourum · Toshkent, Olmazor tumani, Yangi Olmazor ko‘chasi','Шоурум · Ташкент, Алмазарский район, улица Янги Олмазор'],call:['Qönğiroq','Позвонить'],
  copied:['Nusxa olindi','Скопировано'],hello:['Assalomu alaykum, GIOMETRIE!','Здравствуйте, GIOMETRIE!'],
  send:['Telegramni oçiş','Открыть Telegram'],terms:['Şartnoma · PDF','Договор · PDF'],
  samples:['Ranglar katalogi','Каталог цветов'],
@@ -51,7 +52,14 @@ const htmlText=(selector,value)=>{$(selector).textContent=value};
 const catalogLinks=$$('[data-catalog]');
 const homeLinks=catalogMode?$$('a[href="#apartments"]'):[];
 const logos=catalogMode?$$('a.brand'):[];
+const languageLinks=$$('[data-language]');
 function updateLinks(){
+ for(const link of languageLinks){
+  const destination=new URL(location.href);
+  destination.searchParams.set('lang',link.dataset.language);
+  link.href=destination.href;
+  link.setAttribute('aria-current',String(language===link.dataset.language));
+ }
  const url=new URL(location.href);
  url.searchParams.set('lang',language);
  if(catalogMode){
@@ -215,18 +223,41 @@ $$('dialog').forEach(d=>{
  d.addEventListener('close',()=>{if(!$('dialog[open]'))document.documentElement.classList.remove('studio-modal')});
  d.addEventListener('click',e=>{if(e.target===d){const b=d.getBoundingClientRect();if(e.clientX<b.left||e.clientY<b.top||e.clientX>b.right||e.clientY>b.bottom)d.close()}})
 });
+const serviceCards=$$('.service-list article').map(card=>{
+ const name=document.createElement('h3');
+ const description=document.createElement('p');
+ const ask=document.createElement('a');
+ ask.className='text-link';
+ ask.target='_blank';ask.rel='noopener noreferrer';
+ card.append(name,description,ask);
+ return {name,description,ask,image:card.querySelector('img')};
+});
 function render(){
- scope.host.lang=language;document.documentElement.lang=language;document.title=t(catalogMode?'paletteTitle':'title');
+ const search=studioSearch[language];
+ scope.host.lang=language;document.documentElement.lang=language;
+ document.title=search[catalogMode?'catalog':'home'].title;
+ if(!catalogMode){
+  htmlText('#services-title',search.heading);
+  const alt=local([['Yog‘och rangidagi oshxona mebeli','Ochiq tokchali garderob','Dahliz uchun o‘rnatilgan shkaf'],['Кухня с фасадами под дерево','Гардеробная с открытыми полками','Встроенный шкаф в прихожей']]);
+  serviceCards.forEach(({name,description,ask,image},i)=>{
+   const [title,body]=search.services[i];
+   name.textContent=title;description.textContent=body;image.alt=alt[i];
+   ask.textContent=local(['Telegramda narxini so‘rash','Узнать цену в Telegram']);
+   ask.setAttribute('aria-label',title+' · '+ask.textContent);
+   ask.href='https://t.me/giometrieuz?text='+encodeURIComponent(t('hello')+' '+title+'. '+t('apAsk'));
+  });
+ }
  $$('[data-t]').forEach(n=>n.textContent=t(n.dataset.t));
  $$('[data-aria]').forEach(n=>n.setAttribute('aria-label',t(n.dataset.aria)));
  $$('[data-ph]').forEach(n=>n.placeholder=t(n.dataset.ph));
- $$('[data-language]').forEach(n=>n.setAttribute('aria-pressed',language===n.dataset.language));
  $('#terms-pdf').href='/studio/Giometrie-'+(language==='uz'?'Shartnoma':'Dogovor')+'.pdf';
  updateLinks();
  if(!catalogMode)apartments.render();
  materialText();
 }
-$$('[data-language]').forEach(btn=>btn.onclick=()=>{
+languageLinks.forEach(btn=>btn.onclick=event=>{
+ if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||event.button!==0)return;
+ event.preventDefault();
  language=btn.dataset.language;syncLanguage(language);
  const url=new URL(location.href);url.searchParams.set('lang',language);history.replaceState(history.state,'',url);
  render();

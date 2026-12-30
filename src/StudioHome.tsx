@@ -2,41 +2,41 @@ import { useEffect, useLayoutEffect, useRef } from 'react';
 import { useLanguage } from '@/hooks/useLanguage';
 import { useSystemSettings } from '@/hooks/useSystemSettings';
 import { useSEO } from '@/hooks/useSEO';
+import { site, studioSearch } from './studioSearch';
 import { mountStudio } from './studio.js';
 import template from './studio.html?raw';
 import css from './studio.css?raw';
 
 export default function StudioHome({ catalog = false }: { catalog?: boolean }) {
   const { language, setLanguage } = useLanguage();
-  const head = catalog ? language === 'ru' ? {
-    title: 'Каталог цветов — GIOMETRIE',
-    description: '113 декоров Timber Zone для корпусов и фасадов мебели. Выберите цвет, посмотрите образец и запросите расчёт.'
-  } : {
-    title: 'Ranglar katalogi — GIOMETRIE',
-    description: 'Mebel korpusi va fasadlari uçun 113 ta Timber Zone dekori. Rangni tanlang, namunani köring va narxni sörang.'
-  } : language === 'ru' ? {
-    title: 'GIOMETRIE — мебель под ключ в Ташкенте',
-    description: 'Мебель для квартир в сданных домах Ташкента и окрестностей. Выберите планировку, посмотрите проекты по комнатам и запросите расчёт.'
-  } : {
-    title: 'GIOMETRIE — Toşkentda butun xonadon uçun mebel',
-    description: 'Toşkent va uning atrofida foydalanişga topşirilgan uylardagi xonadonlar uçun mebel. Çizmangizni tanlang, dizayn va ranglarni köring, narxini sörang.'
-  };
-  useSEO({ title: head.title, description: head.description, ogTitle: head.title,
-    ogDescription: head.description, ogImage: new URL('/giometrie-zamon.webp', window.location.origin).href });
+  const lang = language === 'ru' ? 'ru' : 'uz';
+  const head = studioSearch[lang][catalog ? 'catalog' : 'home'];
+  const base = site + (catalog ? '/catalog' : '/');
+  const canonical = base + (lang === 'ru' ? '?lang=ru' : '');
+  useSEO({ ...head, canonical, ogTitle: head.title, ogDescription: head.description,
+    ogImage: site + '/giometrie-zamon.webp' });
 
-  // The settings provider sets a generic title when it finishes loading.
-  // Keep the localized project title after the provider's effects run.
+  // Keep the studio metadata aligned with the language and page, even when
+  // the settings provider resolves after the studio or the page carries UTM tags.
   const { settings, loading } = useSystemSettings();
   useEffect(() => {
-    if (loading) return;
     const frame = requestAnimationFrame(() => {
       document.title = head.title;
-      const url = new URL(catalog ? '/catalog' : '/', window.location.origin).href;
-      document.querySelector('link[rel="canonical"]')?.setAttribute('href', url);
-      document.querySelector('meta[property="og:url"]')?.setAttribute('content', url);
+      document.documentElement.lang = lang;
+      document.querySelector('link[rel="canonical"]')?.setAttribute('href', canonical);
+      document.querySelectorAll<HTMLLinkElement>('link[rel="alternate"][hreflang]').forEach(link => {
+        link.href = base + (link.hreflang === 'ru' ? '?lang=ru' : '');
+      });
+      for (const [selector, content] of [
+        ['meta[property="og:url"]', canonical],
+        ['meta[property="og:title"],meta[name="twitter:title"]', head.title],
+        ['meta[name="description"],meta[property="og:description"],meta[name="twitter:description"]', head.description],
+      ]) {
+        document.querySelectorAll(selector).forEach(tag => tag.setAttribute('content', content));
+      }
     });
     return () => cancelAnimationFrame(frame);
-  }, [catalog, settings, loading, head.title]);
+  }, [base, canonical, head, lang, settings, loading]);
 
   const host = useRef<HTMLDivElement>(null);
   const initial = useRef({ language, setLanguage });
