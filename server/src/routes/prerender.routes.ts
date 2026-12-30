@@ -78,7 +78,8 @@ function snapshot(view: View, lang: Language): string {
   const home = url('home', lang);
   const catalog = url('catalog', lang);
   const addressLocality = ru ? 'Ташкент' : 'Toshkent';
-  const streetAddress = ru ? 'Алмазарский район, улица Янги Олмазор' : 'Olmazor tumani, Yangi Olmazor ko‘chasi';
+  const hasMap = 'https://www.google.com/maps/search/?api=1&query=Yangi%20Olmazor%20Street%2047%2C%20Olmazor%20tumani%2C%20Toshkent%2C%20Uzbekistan';
+  const streetAddress = ru ? 'Алмазарский район, улица Янги Олмазор, 47' : 'Olmazor tumani, Yangi Olmazor ko‘chasi, 47';
   const catalogTitle = ru ? 'Каталог цветов' : 'Ranglar katalogi';
   const apartments = ru ? 'Выберите квартиру' : 'Xonadoningizni tanlang';
   const services = copy.services.map(([name, text], index) => ({
@@ -90,7 +91,7 @@ function snapshot(view: View, lang: Language): string {
     '@graph': [
       {
         '@type': 'FurnitureStore', '@id': site + '/#showroom', name: 'GIOMETRIE', url: site + '/',
-        logo: site + '/studio/logo.png', image, telephone: phone,
+        logo: site + '/studio/logo.png', image, telephone: phone, hasMap,
         address: { '@type': 'PostalAddress', streetAddress, addressLocality, addressCountry: 'UZ' },
         sameAs: ['https://www.instagram.com/giometrieuz/', 'https://t.me/giometrieuz'],
       },
@@ -165,7 +166,7 @@ ${structuredData(schema)}
 <main>${main}</main>
 <footer id="contact">
   <h2>${ru ? 'Шоурум GIOMETRIE' : 'GIOMETRIE shourumi'}</h2>
-  <address>${addressLocality}, ${streetAddress} · <a href="tel:${phone}">+998 92 024 86 36</a></address>
+  <address><a href="${escapeHtml(hasMap)}">${addressLocality}, ${streetAddress}</a> · <a href="tel:${phone}">+998 92 024 86 36</a></address>
   <a href="https://t.me/giometrieuz">Telegram</a>
   <a href="https://www.instagram.com/giometrieuz/">Instagram</a>
   <a href="${site}/studio/Giometrie-${ru ? 'Dogovor' : 'Shartnoma'}.pdf">${ru ? 'Договор' : 'Shartnoma'} · PDF</a>
