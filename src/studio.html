@@ -10,6 +10,20 @@
 <symbol id="doc" viewBox="0 0 24 24"><path d="M5 2h9l5 5v15H5zM14 2v6h5M9 12h6M9 16h6"/></symbol>
 <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
 </svg>
+<style>
+  /* Localized links in the studio's shadow root follow the language switch immediately. */
+  :host([lang="ru"]) .tg-uz, :host([lang="uz"]) .tg-ru { display:none }
+  #nav .tg-channel { display:inline-flex; justify-content:flex-start; gap:.38rem }
+  #nav .tg-channel svg { width:1.15rem; height:1.15rem }
+  @media (min-width:991px) and (max-width:1280px) {
+    header #nav { gap:clamp(.7rem,1.4vw,1.12rem); font-size:.89rem }
+    #nav .tg-channel svg { display:none }
+  }
+  .contact-actions { display:flex; flex-wrap:wrap; gap:.85rem }
+  .contact-actions .tg-channel { border:1px solid #d7c2a5; padding:.75rem 1.15rem; color:#ffecd4 }
+  .contact-actions .tg-channel:hover { background:#ffecd4; color:var(--ink) }
+  @media (max-width:520px) { .contact-actions .btn { width:100% } }
+</style>
 <main>
 <div id="top">
   <template data-view="home">
@@ -23,6 +37,7 @@
       <a href="#apartments" data-t="apNav">Xonadonlar</a>
       <a href="/catalog" data-catalog data-t="samples">Ranglar katalogi</a>
       <a href="#contact" data-t="navContact">Aloqa</a>
+      <a class="tg-channel" href="https://t.me/giometrie_official" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#tg"/></svg><span class="tg-uz" lang="uz">Telegram kanali</span><span class="tg-ru" lang="ru">Telegram-канал</span></a>
     </nav>
     <div class="tools">
       <div class="langs"><a href="/?lang=uz" lang="uz" hreflang="uz" data-language="uz" aria-label="O‘zbekcha">UZ</a><span></span><a href="/?lang=ru" lang="ru" hreflang="ru" data-language="ru" aria-label="Русский">RU</a></div>
@@ -124,7 +139,14 @@
   <div class="wrap">
     <div class="foot-main">
       <div><p class="eyebrow" data-t="navContact">Aloqa</p><h2 data-t="contact">Loyihangizni muhokama qilamizmi?</h2>
-      <button class="btn light" data-t="ask" data-quote>Narxni biliş</button></div>
+        <div class="contact-actions">
+          <button class="btn light" data-t="ask" data-quote>Narxni biliş</button>
+          <a class="btn tg-channel" href="https://t.me/giometrie_official" target="_blank" rel="noopener noreferrer">
+            <svg aria-hidden="true"><use href="#tg"/></svg>
+            <span class="tg-uz" lang="uz">Telegram kanaliga obuna</span><span class="tg-ru" lang="ru">Подписаться на Telegram-канал</span>
+          </a>
+        </div>
+      </div>
       <div class="address">
         <a href="tel:+998920248636">+998 92 024 86 36</a>
         <address id="showroom"><a href="https://www.google.com/maps/search/?api=1&amp;query=Yangi%20Olmazor%20Street%2047%2C%20Olmazor%20tumani%2C%20Toshkent%2C%20Uzbekistan" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;text-underline-offset:.2em"><span data-t="city">Toshkent, Olmazor tumani, Yangi Olmazor ko‘chasi, 47</span></a></address>
@@ -134,7 +156,7 @@
           <a id="terms-pdf" href="/studio/Giometrie-Shartnoma.pdf" data-t="terms" download></a>
         </div>
         <div class="social">
-          <a href="https://t.me/giometrieuz" target="_blank" rel="noopener">Telegram</a>
+          <a href="https://t.me/giometrieuz" target="_blank" rel="noopener"><span class="tg-uz" lang="uz">Telegramda yozing</span><span class="tg-ru" lang="ru">Написать в Telegram</span></a>
           <a href="https://www.instagram.com/giometrieuz/" target="_blank" rel="noopener">Instagram</a>
           <a href="https://www.facebook.com/people/Giometrieuz/61596258808171/" target="_blank" rel="noopener">Facebook</a>
         </div>
