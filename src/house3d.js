@@ -1,3 +1,4 @@
+import {goldenLayouts} from './golden-layouts.js';
 import {makonLayouts} from './oz-makon-layouts.js';
 import {layouts} from './celebrity-layouts.js';
 import {arrange} from './arrange3d.js';
@@ -83,7 +84,7 @@ function boundaries(s,e,cutaway){
  for(const m of [u+38,q,v-38])box(m-20,m+20,712,630,72,frame);
 }
 export function house(s,f,cutaway){
- const plan=makonLayouts[f.id]||layouts[f.id];
+ const plan=goldenLayouts[f.id]||makonLayouts[f.id]||layouts[f.id];
  if(plan)return residence(s,plan.levels,cutaway);
  const {cells,edges,levels}=arrange(f);
  const move=(c,fn)=>s.at(c.tx||0,0,c.tz||0,0,fn);
