@@ -1,4 +1,5 @@
-import {celebrity,crLogo,configureCelebrity} from './celebrity.js';
+import {makon,configureMakon} from './oz-makon.js';
+import {celebrity,crLogo,configurePlan} from './celebrity.js';
 import {housePlans} from './house-plans.js';
 import {logos} from './developer-logos.js';
 import {delivered,packs} from './ready-homes.js';
@@ -8,8 +9,8 @@ import {completeSet,proposalGrid} from './room-projects.js';
 
 // The browser only receives released plans. A new or incomplete row is not public by default.
 logos[celebrity.developer]=crLogo;
-for(const f of celebrity.units)housePlans[f.id]={a:f.area,multi:f.duplex};
-const projects=[...delivered,celebrity].filter(p=>p.delivery?.startsWith('https://')).map(p=>({
+for(const f of [...celebrity.units,...makon.units])housePlans[f.id]={a:f.area,multi:f.duplex};
+const projects=[...delivered,celebrity,makon].filter(p=>p.delivery?.startsWith('https://')).map(p=>({
  ...p,units:p.units.filter(f=>!f.external&&!f.empty&&!f.conflict&&!f.diff&&!f.unmeasured&&
  f.source?.startsWith('https://')&&f.area&&(f.image||f.svg||packs[f.pack]))
 })).filter(p=>p.units.length);
@@ -50,7 +51,8 @@ export function catalogue(){
    const f={...row,developer:p.developer,project:p.name,area:String(row.area).replace('.',',')};
    if(f.catalog||f.sketch)Object.assign(f,offer(f));
    completeSet(f);
-   if(f.celebrity)configureCelebrity(f);
+   if(f.celebrity)configurePlan(f);
+   if(f.makon)configureMakon(f);
    f.group=p;
    return f;
   });
@@ -341,7 +343,7 @@ export function bindNrg({$,local:L,choose,chooseBuilder,ask,label,goToSection,sh
   status.className='pr-status';
   status.title=L(['Uy topşirilgani haqida ma’lumot','Сведения о сдаче дома']);
   status.setAttribute('aria-label',status.textContent+' · '+status.title);
-  id.replaceChildren(make('h3','',homeName(p)),make('span','pr-location',L(p.district)),...(f.celebrity?[]:[status]));
+  id.replaceChildren(make('h3','',homeName(p)),make('span','pr-location',L(p.district)),...(f.celebrity||f.makon?[]:[status]));
   empty.hidden=!f.empty;content.hidden=below.hidden=!!f.empty;ctrl.hidden=linehint.hidden=!!f.empty;
   const custom=!!(f.catalog||f.sketch);
   content.classList.toggle('pr-zone',!!f.catalog);content.classList.toggle('pr-view-sketch',!!f.sketch);credit.replaceChildren();example.hidden=!custom;kit.hidden=!f.span;
@@ -374,7 +376,7 @@ export function bindNrg({$,local:L,choose,chooseBuilder,ask,label,goToSection,sh
   if(f.span)linehint.append(action(L(housePlans[f.id].part?['Qavat 3D','Этаж в 3D']:['Butun xonadon 3D','Вся квартира в 3D']),()=>{selectRoom(-1);goToSection('#furniture-sketches',true)},'pr-home3d'));
   if(f.span)linehint.append(action(L(['Xonalar böyiça','По зонам'])+' ('+(5+(f.extraPieces?.length||0))+')',()=>{selectRoom(0);goToSection('#furniture-sketches',true)}));
   if(f.span)linehint.append(action(L(['Mebel tarkibi','Состав мебели']),()=>{kit.open=true;goToSection('#pr-kit',true)}));
-  if(f.celebrity)linehint.append(action(L(['Öz çizmamni yuboriş','Отправить свой план']),()=>ask(f,'all')));
+  if(f.celebrity||f.makon)linehint.append(action(L(['Öz çizmamni yuboriş','Отправить свой план']),()=>ask(f,'all')));
   if(f.dims?.read&&f.dims.open&&f.dims.l) f.sizes[3]=String(f.dims.l).replace('.',',');
  }
  function draw(f){

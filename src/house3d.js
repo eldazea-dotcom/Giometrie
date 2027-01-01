@@ -1,3 +1,4 @@
+import {makonLayouts} from './oz-makon-layouts.js';
 import {layouts} from './celebrity-layouts.js';
 import {arrange} from './arrange3d.js';
 import {miniature} from './mini3d.js';
@@ -82,7 +83,8 @@ function boundaries(s,e,cutaway){
  for(const m of [u+38,q,v-38])box(m-20,m+20,712,630,72,frame);
 }
 export function house(s,f,cutaway){
- if(layouts[f.id])return residence(s,layouts[f.id].levels,cutaway);
+ const plan=makonLayouts[f.id]||layouts[f.id];
+ if(plan)return residence(s,plan.levels,cutaway);
  const {cells,edges,levels}=arrange(f);
  const move=(c,fn)=>s.at(c.tx||0,0,c.tz||0,0,fn);
  for(const c of cells)if(c.t!=='v')move(c,()=>floor(s,c));

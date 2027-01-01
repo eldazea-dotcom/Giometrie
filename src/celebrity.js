@@ -30,8 +30,8 @@ function modules(length,count){
  const unit=Math.floor(length/count/50)*50;
  return Array.from({length:count},(_,i)=>unit+(i<(length-count*unit)/50?50:0));
 }
-export function configureCelebrity(f){
- const {levels,beds,closet}=layouts[f.id],items=levels[0].items;
+export function configurePlan(f,plan=layouts[f.id]){
+ const {levels,beds,closet}=plan,items=levels[0].items;
  const first=a=>items.find(q=>q[0]===a);
  const k=first('K'),side=first('k'),run=span(k),back=k[5];
  const corner=!!side&&side[5]%2!==back%2;
@@ -52,7 +52,7 @@ export function configureCelebrity(f){
  const master=first('B'),widthBed=master?span(master):0;
  const mattress=widthBed>=2650?1800:1600;
  const night=Math.min(450,Math.floor((widthBed-mattress)/100)*50);
- const bed=f.studio?[1400]:[night,mattress,night];
+ const bed=f.sofa?[1400]:[night,mattress,night];
  const [,x,y,r,b]=first('D'),long=Math.max(r-x,b-y),cross=Math.min(r-x,b-y);
  const seats=long>=2250?6:4;
  f.roundTable=long<1630&&cross>long*.88;
@@ -62,7 +62,7 @@ export function configureCelebrity(f){
  f.ideas=[
   ['Asosiy oşxona qatori '+run+' mm.'+(side?' Qöşimça iş yuzasi '+span(side)+' mm.':'')+' Stol '+seats+' kişilik.',
    'Основной ряд кухни '+run+' мм.'+(side?' Дополнительная рабочая поверхность '+span(side)+' мм.':'')+' Стол на '+seats+(seats===6?' мест.':' места.')],
-  f.studio?['Kunduzi dam oliş uçun burçakli divan. Keçasi 1400 × 2000 mm yotoqqa aylanadi.','Угловой диван со спальным местом 1400 × 2000 мм.']:
+  f.sofa?['Kunduzi dam oliş uçun burçakli divan. Keçasi 1400 × 2000 mm yotoqqa aylanadi.','Угловой диван со спальным местом 1400 × 2000 мм.']:
     [mattress+' × 2000 mm karavot va ikki yonda '+night+' mm dan tumba.','Кровать '+mattress+' × 2000 мм и две тумбы по '+night+' мм.'],
   [hall+' mm dahliz mebeli. Oyoq kiyimlar uçun joy va közgu.','Прихожая шириной '+hall+' мм с зеркалом и местом для обуви.'],
   ['TV ostiga '+tv+' mm osma tumba. Simlar orqa panel ortidan ötadi.','Подвесная тумба под ТВ шириной '+tv+' мм. Провода пройдут за задней панелью.'],
