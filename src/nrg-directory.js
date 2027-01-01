@@ -131,6 +131,13 @@ const css=`
 }
 #nrg-projects .pr-grid:has(>button:nth-child(5):last-child){grid-template-columns:repeat(5,minmax(0,1fr))}
 @media(max-width:830px){#nrg-projects .pr-grid:has(>button:nth-child(5):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}}
+#apartments .pr-line button.pr-play{background:#233b37;color:#fff;border:0;border-radius:6px;min-height:40px;padding:.5rem .86rem;white-space:nowrap}
+#apartments .pr-line button.pr-play:hover{background:#365850}
+#apartments .pr-tour{margin:1.15rem 0 0;padding:0;scroll-margin-top:1rem;background:#1d302f;color:#fffaf3;border-radius:10px;overflow:hidden;width:100%;text-align:left}
+#apartments .pr-tour[hidden]{display:none}
+#apartments .pr-tour strong{display:block;font-size:.96rem;line-height:1.45;padding:.82rem 1rem .65rem;overflow-wrap:anywhere}
+#apartments .pr-tour video{width:100%;height:auto;display:block;object-fit:contain;aspect-ratio:16/9;background:#172728}
+#apartments .pr-tour p{color:#e4e9e4;font-size:.84rem;line-height:1.45;margin:0;padding:.65rem 1rem .8rem}
 @media(max-width:365px){#nrg-projects .pr-grid:has(>button:nth-child(5):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}}
 .pr-specific{font-size:.95rem;line-height:1.5;color:#514336;margin:.75rem auto 0;padding:.72rem 1rem;background:#fffcf7;border-left:3px solid #b2875c;text-align:left;max-width:36rem}
 .pr-specific[hidden]{display:none}
@@ -261,6 +268,45 @@ export function bindNrg({$,local:L,choose,chooseBuilder,ask,label,goToSection,sh
  const shortcut=action('',()=>goToSection('#nrg-projects',true),'bi-link');shortcut.innerHTML=stamp+'<span></span>';$('.hero-copy').append(shortcut);
  const credit=make('div','pr-credit'),empty=make('section','pr-above'),example=make('div','pr-image-label'),kit=make('details','pr-kit');
  const tip=make('div','pr-specific');tip.hidden=true;$('.ap-help').after(credit,tip);line.after(empty);$('.ap-image').after(example);$('.ap-details p').after(kit);
+ // Vite emits a separate, cacheable URL for each film. Node catalogue tests use no media.
+ const tours=import.meta.env ? import.meta.glob('./tour-*.mp4',{eager:true,query:'?url',import:'default'}) : {};
+ const tour=make('section','pr-tour');
+ tour.id='flat-tour';tour.hidden=true;tip.after(tour);
+ let releaseFilm;
+ signal?.addEventListener('abort',()=>releaseFilm?.(),{once:true});
+ function setTour(f){
+  releaseFilm?.();releaseFilm=null;tour.hidden=true;tour.replaceChildren();
+  const src=f&&tours['./tour-'+f.id+'.mp4'];
+  if(!src)return;
+  const clip=make('video'),title=L(['Videotur','Видеотур'])+' · '+f.project+' · '+label(f);
+  const heading=make('strong','',title);
+  const note=make('p','',L(['Interyer tasvirlari mebel uslubini ko‘rsatadi.','Интерьеры показывают пример оформления.']));
+  const button=action('▷  '+L(['Videotur','Видеотур'])+' · 14 '+L(['s','с']),()=>{
+   goToSection('#flat-tour',true);
+   if(!clip.hasAttribute('src'))clip.src=src;
+   clip.play().catch(()=>{});
+  },'pr-play');
+  linehint.append(button);
+  clip.muted=true;clip.defaultMuted=true;clip.playsInline=true;clip.loop=true;clip.controls=true;
+  clip.preload='none';clip.setAttribute('aria-label',title);
+  tour.setAttribute('aria-label',title);
+  tour.append(heading,clip,note);tour.hidden=false;
+  const auto=!matchMedia('(prefers-reduced-motion: reduce)').matches&&!navigator.connection?.saveData;
+  let io,resume=auto;
+  if('IntersectionObserver' in window){
+   io=new IntersectionObserver(([e])=>{
+    if(!clip.isConnected)return;
+    if(e.isIntersecting){
+     if(!clip.hasAttribute('src')){clip.preload='metadata';clip.src=src}
+     if(resume)clip.play().catch(()=>{});
+    }else if(clip.hasAttribute('src')){
+     resume=!clip.paused;clip.pause();
+    }
+   });
+   io.observe(clip);
+  }else clip.src=src;
+  releaseFilm=()=>{io?.disconnect();clip.pause();clip.removeAttribute('src');clip.load();button.remove()};
+ }
  const showSketch=sketchPanel({$,L,showDialog,label,signal,selectRoom,openPlan});
  const dialog=make('dialog','pr-source-dialog'),close=make('button','circle dismiss'),zoom=make('button','pr-zoom-toggle'),wrap=make('div','pr-zoom-wrap'),big=make('img'),caption=make('div','pr-caption');
  close.type='button';close.dataset.close='';close.dataset.aria='close';close.innerHTML='<svg aria-hidden="true"><use href="#close"/></svg>';
@@ -331,6 +377,7 @@ export function bindNrg({$,local:L,choose,chooseBuilder,ask,label,goToSection,sh
   shortcut.lastChild.textContent=developerCount+L([' ta quruvçi · ',' застройщиков · '])+projects.length+L([' ta majmua',' ЖК']);
   back.lastChild.textContent=L(['Majmualar','Все ЖК']);renderGrid();
   if(!f){
+   setTour(null);
    empty.hidden=true;
    const copy=make('div');
    copy.append(make('h3','',L(['Xonadoningiz çizmasi böyiça mebel','Мебель по вашему плану'])),
@@ -376,6 +423,7 @@ export function bindNrg({$,local:L,choose,chooseBuilder,ask,label,goToSection,sh
   select.value=f.id;select.onchange=()=>choose(choices[select.selectedIndex]);
   linehint.replaceChildren(make('span','',L(['Variant ','Вариант '])+(select.selectedIndex+1)+' / '+choices.length+' · '+numbers(count(p))));
   if(f.span)linehint.append(action(L(housePlans[f.id].part?['Qavat 3D','Этаж в 3D']:['Butun xonadon 3D','Вся квартира в 3D']),()=>{selectRoom(-1);goToSection('#furniture-sketches',true)},'pr-home3d'));
+  setTour(f);
   if(f.span)linehint.append(action(L(['Xonalar böyiça','По зонам'])+' ('+(5+(f.extraPieces?.length||0))+')',()=>{selectRoom(0);goToSection('#furniture-sketches',true)}));
   if(f.span)linehint.append(action(L(['Mebel tarkibi','Состав мебели']),()=>{kit.open=true;goToSection('#pr-kit',true)}));
   if(f.celebrity||f.makon||f.golden)linehint.append(action(L(['Öz çizmamni yuboriş','Отправить свой план']),()=>ask(f,'all')));
