@@ -1,3 +1,4 @@
+import {layouts} from './celebrity-layouts.js';
 import {arrange} from './arrange3d.js';
 import {miniature} from './mini3d.js';
 const {PI,ceil,min,max,abs}=Math;
@@ -81,6 +82,7 @@ function boundaries(s,e,cutaway){
  for(const m of [u+38,q,v-38])box(m-20,m+20,712,630,72,frame);
 }
 export function house(s,f,cutaway){
+ if(layouts[f.id])return residence(s,layouts[f.id].levels,cutaway);
  const {cells,edges,levels}=arrange(f);
  const move=(c,fn)=>s.at(c.tx||0,0,c.tz||0,0,fn);
  for(const c of cells)if(c.t!=='v')move(c,()=>floor(s,c));
@@ -94,3 +96,71 @@ export function house(s,f,cutaway){
  s.yaw=levels>1?.115:.265;s.pitch=levels>1?1.135:1.045;
 }
 
+// These plans have independent floor, wall and window outlines. Preserve their
+// openings and keep a common scale for the two levels of a duplex.
+function residence(s,levels,cutaway){
+ const {box,at}=s;
+ let offset=0;
+ for(const level of levels){
+  at(offset,0,0,0,()=>{
+   for(const [x,z,x1,z1] of level.floor)floor(s,{x,z,x1,z1,t:'r',id:Math.floor(x/255)});
+   for(const [x,z,r,b] of level.walls){
+    const cx=(x+r)/2,cz=(z+b)/2,w=r-x,d=b-z,h=cutaway?95:910;
+    box(cx,h/2,cz,w,h,d,'#f0e9dc');
+    box(cx,32,cz,w+8,64,d+8,trim);
+    box(cx,h+13,cz,w+6,26,d+6,'#776b60');
+   }
+   for(const [x,z,r,b] of level.windows){
+    const w=r-x,d=b-z,run=max(w,d),depth=min(w,d);
+    at((x+r)/2,0,(z+b)/2,w<d?PI/2:0,()=>{
+     box(0,37,0,run,74,depth,frame);
+     if(cutaway)return;
+     box(0,488,0,run,812,min(50,depth),'#accbcd');
+     box(0,894,0,run,48,depth,frame);
+     const n=ceil(run/1100);
+     for(let i=0;i<=n;i++)box((run-40)*(i/n-.5),485,0,40,826,depth,frame);
+    });
+   }
+   for(const [x,z,r,b] of level.green){
+    const w=r-x,d=b-z;
+    box((x+r)/2,169,(z+b)/2,w,338,d,'stone');
+    box((x+r)/2,347,(z+b)/2,w-45,24,d-45,'#688256');
+    const n=ceil(max(w,d)/360),radius=min(w,d,max(w,d)/n)*.43;
+    for(let k=0;k<n;k++){
+     const t=(k+.5)/n;
+     s.cyl(x+w*(w>d?t:.5),395,z+d*(w>d?.5:t),radius,120+35*(k%3),k%2?'leaf':'#819463',radius*.67,8);
+    }
+   }
+   for(const [type,l,t,r,b,p] of level.items){
+    const w=p%2?b-t:r-l,d=p%2?r-l:b-t;
+    at((l+r)/2,1,(t+b)/2,-p*PI/2,()=>{
+     if(type==='J'){
+      const run=max(w,d),a=min(w,d)/2,step=run/10;
+      at(0,0,0,w>d?PI/2:0,()=>{
+       box(0,225,-run*.4,2*a,450,4*step,'oak');
+       for(let i=0;i<8;i++)for(const j of [-1,1]){
+        const z=run*.5-step*(i+.5),h=450+j*(8-i)*52;
+        box(j*a/2,h/2,z,a-14,h,step,'cream');
+        box(j*a/2,h,z,a-10,24,step-8,'oak');
+       }
+      });
+     }else if(type==='pool'){
+      box(0,190,0,w,380,d,'stone');
+      box(0,383,0,w-188,18,d-188,'#488d99');
+      const n=ceil(d/320);
+      for(let i=0;i<n;i++)box(0,395,(d-206)*((i+.5)/n-.5),w-204,12,(d-206)/n-6,i%2?'#83c1c2':'#88c6cb');
+     }else if(type==='sun'){
+      box(0,146,0,w-144,292,d-144,'walnut');
+      box(0,310,0,w,60,d,'oak');
+      box(0,387,d*.16,w-34,94,d*.66,'linen',12);
+      s.tilt(0,490,-d*.325,.38,0,0,()=>box(0,0,0,w-34,104,d*.33,'linen',12));
+      box(0,442,d*.25,w-32,22,d*.2,'accent');
+     }else miniature(s,type,w,d);
+    });
+   }
+  });
+  offset+=level.w+1150;
+ }
+ s.yaw=levels.length>1?.10:.205;
+ s.pitch=levels.length>1?1.17:1.09;
+}
