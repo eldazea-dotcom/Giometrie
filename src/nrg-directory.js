@@ -254,6 +254,40 @@ const make=(tag,cl='',text='')=>{const a=document.createElement(tag);if(cl)a.cla
 function action(text,fn,cl=''){const b=make('button',cl,text);b.type='button';b.onclick=fn;return b}
 function link(text,url){const a=make('a','',text);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a}
 const stamp='<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="6" height="6" rx="1"/><rect x="12" y="2" width="6" height="6" rx="1"/><rect x="2" y="12" width="6" height="6" rx="1"/><rect x="12" y="12" width="6" height="6" rx="1"/></svg>';
+const filmOffsets={
+ "maftun-makon":["01", 51, 232428],
+ "t-p720":["01", 232524, 218074],
+ "t-p787":["01", 450643, 212192],
+ "sanat":["01", 662879, 228926],
+ "flagman-tashkent":["01", 891860, 232718],
+ "t-p88":["01", 1124622, 223392],
+ "t-p90":["01", 1348058, 236150],
+ "t-p1114":["01", 1584254, 228608],
+ "t-p920":["01", 1812907, 233618],
+ "t-p92":["01", 2046569, 237093],
+ "t-p1115":["01", 2283708, 239165],
+ "t-p921":["01", 2522918, 237912],
+ "t-p93":["01", 2760874, 240078],
+ "t-p94":["01", 3000996, 238972],
+ "t-p95":["01", 3240012, 239766],
+ "t-p1116":["01", 3479824, 238873],
+ "t-p96":["02", 44, 239658],
+ "t-p97":["02", 239746, 240024],
+ "t-p98":["02", 479814, 239519],
+ "t-p99":["02", 719377, 238785],
+ "t-p100":["02", 958207, 238820],
+ "t-p101":["02", 1197072, 236296],
+ "qorasuv":["02", 1433414, 231561],
+ "t-p102":["02", 1665020, 215625],
+ "t-p104":["02", 1880690, 229981],
+ "t-p106":["02", 2110716, 224079],
+ "t-p109":["02", 2334840, 227575],
+ "t-e001":["02", 2562460, 233040],
+ "t-e005":["02", 2795545, 231161],
+ "t-e004":["02", 3026751, 232193],
+ "t-e006":["02", 3258989, 216630],
+ "t-e002":["02", 3475664, 226828]
+};
 export function bindNrg({$,local:L,choose,chooseBuilder,ask,label,goToSection,showDialog,icons,selectRoom,signal}){
  const line=$('.ap-line'),content=$('.ap-interior'),below=$('.ap-below'),devs=$('.ap-devs');
  line.id='nrg-plan'; const box=make('div');box.id='nrg-projects';devs.before(make('style','',css),box);const message=make('div','pr-unavailable'),ready=make('p','pr-delivered');
@@ -270,6 +304,18 @@ export function bindNrg({$,local:L,choose,chooseBuilder,ask,label,goToSection,sh
  const tip=make('div','pr-specific');tip.hidden=true;$('.ap-help').after(credit,tip);line.after(empty);$('.ap-image').after(example);$('.ap-details p').after(kit);
  // Vite emits a separate, cacheable URL for each film. Node catalogue tests use no media.
  const tours=import.meta.env ? import.meta.glob('./tour-*.mp4',{eager:true,query:'?url',import:'default'}) : {};
+ // Keep films independently playable. The range index is generated with the stored ZIPs.
+ const packed=import.meta.env ? import.meta.glob('./reels-*.zip',{eager:true,query:'?url',import:'default'}) : {};
+ async function movieURL([part,start,size],signal){
+  const pack=packed['./reels-'+part+'.zip'];
+  const response=await fetch(pack,{headers:{Range:'bytes='+start+'-'+(start+size-1)},signal});
+  if(!response.ok)throw new Error('Tour download failed');
+  const body=await response.blob();
+  const offset=response.status===206?0:start;
+  const film=body.slice(offset,offset+size,'video/mp4');
+  if(film.size!==size||await film.slice(4,8).text()!=='ftyp')throw new Error('Invalid tour data');
+  return URL.createObjectURL(film);
+ }
  const tour=make('section','pr-tour');
  tour.id='flat-tour';tour.hidden=true;tip.after(tour);
  let releaseFilm;
@@ -277,14 +323,15 @@ export function bindNrg({$,local:L,choose,chooseBuilder,ask,label,goToSection,sh
  function setTour(f){
   releaseFilm?.();releaseFilm=null;tour.hidden=true;tour.replaceChildren();
   const src=f&&tours['./tour-'+f.id+'.mp4'];
-  if(!src)return;
+  const item=f&&filmOffsets[f.id];
+  if(!src&&(!item||!packed['./reels-'+item[0]+'.zip']))return;
   const clip=make('video'),title=L(['Videotur','Видеотур'])+' · '+f.project+' · '+label(f);
   const heading=make('strong','',title);
-  const note=make('p','',L(['Interyer tasvirlari mebel uslubini ko‘rsatadi.','Интерьеры показывают пример оформления.']));
+  const note=make('p','',L(['Interyer tasvirlari mebel uslubini körsatadi.','Интерьеры показывают пример оформления.']));
+  const exampleText=note.textContent;
   const button=action('▷  '+L(['Videotur','Видеотур'])+' · 14 '+L(['s','с']),()=>{
    goToSection('#flat-tour',true);
-   if(!clip.hasAttribute('src'))clip.src=src;
-   clip.play().catch(()=>{});
+   loadFilm(true);
   },'pr-play');
   linehint.append(button);
   clip.muted=true;clip.defaultMuted=true;clip.playsInline=true;clip.loop=true;clip.controls=true;
@@ -292,20 +339,40 @@ export function bindNrg({$,local:L,choose,chooseBuilder,ask,label,goToSection,sh
   tour.setAttribute('aria-label',title);
   tour.append(heading,clip,note);tour.hidden=false;
   const auto=!matchMedia('(prefers-reduced-motion: reduce)').matches&&!navigator.connection?.saveData;
-  let io,resume=auto;
+  const request=new AbortController();
+  let io,resume=auto,pending=null,objectURL=null;
+  function loadFilm(play){
+   resume=play;
+   if(clip.hasAttribute('src')){
+    if(play)clip.play().catch(()=>{});
+    return;
+   }
+   if(pending)return;
+   tour.setAttribute('aria-busy','true');
+   pending=(src?Promise.resolve(src):movieURL(item,request.signal)).then(url=>{
+    if(request.signal.aborted){if(!src)URL.revokeObjectURL(url);return}
+    if(!src)objectURL=url;
+    clip.preload='metadata';clip.src=url;
+    note.textContent=exampleText;
+    if(resume)clip.play().catch(()=>{});
+   }).catch(()=>{
+    if(!request.signal.aborted)note.replaceChildren(action(L(['Videoni qayta yuklaş','Загрузить видео снова']),()=>loadFilm(true)));
+   }).finally(()=>{if(!request.signal.aborted)tour.removeAttribute('aria-busy');pending=null});
+  }
   if('IntersectionObserver' in window){
    io=new IntersectionObserver(([e])=>{
     if(!clip.isConnected)return;
-    if(e.isIntersecting){
-     if(!clip.hasAttribute('src')){clip.preload='metadata';clip.src=src}
-     if(resume)clip.play().catch(()=>{});
-    }else if(clip.hasAttribute('src')){
-     resume=!clip.paused;clip.pause();
-    }
+    if(e.isIntersecting)loadFilm(resume);
+    else if(clip.hasAttribute('src')){resume=!clip.paused;clip.pause()}
+    else if(pending)resume=false;
    });
    io.observe(clip);
-  }else clip.src=src;
-  releaseFilm=()=>{io?.disconnect();clip.pause();clip.removeAttribute('src');clip.load();button.remove()};
+  }else loadFilm(false);
+  releaseFilm=()=>{
+   request.abort();io?.disconnect();clip.pause();clip.removeAttribute('src');clip.load();
+   if(objectURL)URL.revokeObjectURL(objectURL);
+   tour.removeAttribute('aria-busy');button.remove();
+  };
  }
  const showSketch=sketchPanel({$,L,showDialog,label,signal,selectRoom,openPlan});
  const dialog=make('dialog','pr-source-dialog'),close=make('button','circle dismiss'),zoom=make('button','pr-zoom-toggle'),wrap=make('div','pr-zoom-wrap'),big=make('img'),caption=make('div','pr-caption');
