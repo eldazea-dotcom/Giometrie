@@ -23,10 +23,10 @@ const copy = {
  ...apartmentCopy,
  navContact:['Aloqa','Контакты'],
  kicker:['Toşkent · Mebel fabrikasi','Ташкент · Мебельная фабрика'],
- ask:['Narxni biliş','Узнать стоимость'],
+ ask:['Narxni söraş','Узнать стоимость'],
  menu:['Menyu','Меню'],close:['Yopiş','Закрыть'],
  next:['Keyingi loyiha','Следующий проект'],previous:['Oldingi loyiha','Предыдущий проект'],
- all:['Barçasi','Все'],contact:['Xonadoningizga mebel tanlaymizmi?','Подберём мебель для вашей квартиры?'],
+ all:['Barçasi','Все'],contact:['Loyihangizni muhokama qilamizmi?','Обсудим ваш проект?'],
  city:['Shourum · Toshkent, Olmazor tumani, Yangi Olmazor ko‘chasi, 47','Шоурум · Ташкент, Алмазарский район, улица Янги Олмазор, 47'],call:['Qönğiroq','Позвонить'],
  copied:['Nusxa olindi','Скопировано'],hello:['Assalomu alaykum, GIOMETRIE!','Здравствуйте, GIOMETRIE!'],
  send:['Telegramni oçiş','Открыть Telegram'],terms:['Şartnoma · PDF','Договор · PDF'],
@@ -51,6 +51,7 @@ const htmlText=(selector,value)=>{$(selector).textContent=value};
 // Cross-page links reflect the latest selection, even if opened in a new tab.
 const catalogLinks=$$('[data-catalog]');
 const homeLinks=catalogMode?$$('a[href="#apartments"]'):[];
+const serviceLinks=$$('[data-home]');
 const logos=catalogMode?$$('a.brand'):[];
 const languageLinks=$$('[data-language]');
 function updateLinks(){
@@ -62,6 +63,9 @@ function updateLinks(){
  }
  const url=new URL(location.href);
  url.searchParams.set('lang',language);
+ for(const link of serviceLinks){
+  link.href=catalogMode?'/?lang='+language+'#'+link.dataset.home:'#'+link.dataset.home;
+ }
  if(catalogMode){
   url.pathname='/';url.hash='apartments';
   homeLinks.forEach(a=>a.href=url.href);
@@ -78,6 +82,17 @@ const apartments=createApartments({$, $$, local, t, showDialog, goToSection, sig
 function showSlide(delta){ apartments.advance(delta) }
 if(!catalogMode){
 $$('[data-slide]').forEach(b=>b.onclick=()=>showSlide(Number(b.dataset.slide)));
+$('#living img').src=new URL('./bi-oybek-tv.webp',import.meta.url).href;
+$('.project-invite img').src=new URL('./home-layout.jpg',import.meta.url).href;
+// Move the developer shortcut into the plan directory.
+$('.directory-top').prepend($('.bi-link'));
+$('[data-collapse]').onclick=()=>{
+ const url=new URL(location.href);
+ for(const key of ['flat','zone','builder'])url.searchParams.delete(key);
+ url.hash='new-builds';
+ history.pushState(history.state,'',url);
+ closeDirectory();updateLinks();goToSection(url.hash,false);
+};
 let gesture;
 $('.hero').addEventListener('touchstart',e=>{gesture=e.touches.length===1&&!e.target.closest('button,a')?e.touches[0]:null},{passive:true});
 $('.hero').addEventListener('touchend',e=>{
@@ -102,10 +117,27 @@ scope.addEventListener('keydown',e=>{
  if(e.target.closest('.hero')&&['ArrowLeft','ArrowRight'].includes(e.key))showSlide((e.key==='ArrowLeft'?-1:1));
 });
 // The studio lives in a shadow root, so resolve its section anchors locally.
+function closeDirectory(){
+ const directory=$('#apartments');
+ if(!directory||directory.hidden)return;
+ $$('video',directory).forEach(video=>video.pause());
+ directory.hidden=true;
+ $('.project-invite').hidden=false;
+ showBar();
+}
 function goToSection(hash, smooth) {
  const legacy={'#wardrobe':'apartments','#projects':'apartments','#designs':'apartments','#contract':'contact','#about':'contact','#color-demo':'materials'};
  const dest=scope.getElementById(legacy[hash]||hash.slice(1));
  if(!dest)return;
+ const plans=$('#apartments');
+ if(plans?.contains(dest)&&plans.hidden){
+   plans.hidden=false;
+   $('.project-invite').hidden=true;
+   apartments.render();
+   showBar();
+ }else if(plans&&!plans.contains(dest)&&['#new-builds','#top','#services'].includes(hash)){
+   closeDirectory();
+ }
 
  if(!dest.hasAttribute('tabindex'))dest.tabIndex=-1;
  dest.focus({preventScroll:true});
@@ -223,30 +255,13 @@ $$('dialog').forEach(d=>{
  d.addEventListener('close',()=>{if(!$('dialog[open]'))document.documentElement.classList.remove('studio-modal')});
  d.addEventListener('click',e=>{if(e.target===d){const b=d.getBoundingClientRect();if(e.clientX<b.left||e.clientY<b.top||e.clientX>b.right||e.clientY>b.bottom)d.close()}})
 });
-const serviceCards=$$('.service-list article').map(card=>{
- const name=document.createElement('h3');
- const description=document.createElement('p');
- const ask=document.createElement('a');
- ask.className='text-link';
- ask.target='_blank';ask.rel='noopener noreferrer';
- card.append(name,description,ask);
- return {name,description,ask,image:card.querySelector('img')};
-});
 function render(){
  const search=studioSearch[language];
  scope.host.lang=language;document.documentElement.lang=language;
  document.title=search[catalogMode?'catalog':'home'].title;
- if(!catalogMode){
-  htmlText('#services-title',search.heading);
-  const alt=local([['Yog‘och rangidagi oshxona mebeli','Ochiq tokchali garderob','Dahliz uchun o‘rnatilgan shkaf'],['Кухня с фасадами под дерево','Гардеробная с открытыми полками','Встроенный шкаф в прихожей']]);
-  serviceCards.forEach(({name,description,ask,image},i)=>{
-   const [title,body]=search.services[i];
-   name.textContent=title;description.textContent=body;image.alt=alt[i];
-   ask.textContent=local(['Telegramda narxini so‘rash','Узнать цену в Telegram']);
-   ask.setAttribute('aria-label',title+' · '+ask.textContent);
-   ask.href='https://t.me/giometrieuz?text='+encodeURIComponent(t('hello')+' '+title+'. '+t('apAsk'));
-  });
- }
+ $$('.service-list [data-furniture]').forEach(button=>{
+   button.setAttribute('aria-label',t(button.dataset.furniture)+' · '+t('ask'));
+ });
  $$('[data-t]').forEach(n=>n.textContent=t(n.dataset.t));
  $$('[data-aria]').forEach(n=>n.setAttribute('aria-label',t(n.dataset.aria)));
  $$('[data-ph]').forEach(n=>n.placeholder=t(n.dataset.ph));
@@ -269,11 +284,20 @@ render();
 if(language!==initialLanguage)syncLanguage(language);
 if(location.hash)requestAnimationFrame(()=>requestAnimationFrame(()=>{
  if(signal.aborted)return;
+ if(!catalogMode&&['#materials','#color-demo'].includes(location.hash)){
+   location.replace(catalogLinks[0].href);return;
+ }
  // Campaign links land directly on the requested flat. The general link shows the whole directory.
  const direct=!catalogMode&&location.hash==='#apartments'&&new URLSearchParams(location.search).has('flat')&&!$('#nrg-projects').hidden;
  goToSection(direct?'#nrg-plan':location.hash,false);
 }));
-$$('[data-quote]').forEach(b=>b.onclick=()=>apartments.request());
+$$('[data-quote]').forEach(b=>b.onclick=()=>{
+ const directory=$('#apartments');
+ const bounds=directory?.getBoundingClientRect();
+ const onPlan=b.closest('.mobile-bar')&&bounds&&bounds.top<innerHeight&&bounds.bottom>0;
+ if(catalogMode||onPlan)apartments.request();
+ else apartments.askGeneral();
+});
 showBar();
 return () => {
  lifecycle.abort();

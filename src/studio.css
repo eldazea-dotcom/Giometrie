@@ -878,19 +878,117 @@ section[tabindex="-1"]:focus,footer[tabindex="-1"]:focus{outline:none}
 @media(max-width:370px){.palette-top .eyebrow{font-size:.61rem}.palette-back{font-size:.8rem}}
 
 
-/* Made-to-measure services, directly after the apartment planner. */
+/* The storefront is independent of the optional apartment planner. */
 #showroom{font-style:normal;max-width:27rem;text-wrap:pretty}
-#services{padding-block:clamp(2.5rem,4vw,5rem) var(--space);border-top:1px solid var(--line)}
-#services h2{font-size:clamp(2.45rem,4.2vw,5.75rem);max-width:100%;margin:0 0 clamp(1.7rem,3vw,3.4rem)}
-.service-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(1.25rem,2.75vw,3.8rem)}
-.service-list article{display:flex;flex-direction:column;align-items:flex-start;scroll-margin-top:1.5rem}
-.service-list img{width:100%;height:auto;aspect-ratio:1.62;object-fit:cover;background:var(--soft)}
-.service-list h3{margin:1.2rem 0 .75rem;line-height:1.08;text-wrap:balance}
-.service-list p{font-size:clamp(.96rem,1.06vw,1.14rem);line-height:1.64;color:var(--muted);margin-bottom:1.1rem}
-.service-list a{margin-top:auto;color:var(--caramel)}
-.service-list a:hover{color:var(--ink)}
-@media(max-width:860px){
-  .service-list{grid-template-columns:minmax(0,1fr);gap:2.4rem}
-  .service-list article{max-width:38rem}
-  .service-list h3{font-size:clamp(1.95rem,5.6vw,2.45rem)}
+#top header #nav{gap:clamp(1.15rem,2.65vw,3.2rem)}
+.hero-copy #main-title{font-size:clamp(3.8rem,5.95vw,7.8rem);line-height:1.01;letter-spacing:-.037em;margin:1.2rem 0 1.35rem}
+.hero-copy #main-title span{display:block}
+:host([lang=ru]) .hero-copy #main-title{font-size:clamp(3.35rem,5.35vw,7rem)}
+.hero-copy .intro{font-size:clamp(1.06rem,1.32vw,1.3rem);max-width:25em;line-height:1.5;text-wrap:balance}
+.hero-actions{gap:.85rem}
+.hero-actions .btn{padding-inline:clamp(1.15rem,2vw,2.4rem);min-width:0}
+.hero-actions .find-plan{border:1px solid #fdf8efad;color:white;background:#251a114d}
+.hero-actions .find-plan:hover{background:#fffcf4;color:var(--ink)}
+.hero-foot .ap-scene{min-height:44px}
+#services,.project-invite{padding-block:clamp(3rem,5vw,6.25rem)}
+.service-head,.directory-top,.plan-actions{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.service-head{margin-bottom:clamp(1.5rem,2.5vw,3rem)}
+#services h2,#turnkey h2,.project-invite h2{font-size:clamp(2.5rem,4.05vw,5.1rem);line-height:1.06;letter-spacing:-.032em}
+.service-head .text-link,#turnkey .text-link,.plan-actions .text-link{color:#794b2c}
+.service-head .text-link:hover,#turnkey .text-link:hover,.plan-actions .text-link:hover{color:var(--ink)}
+.service-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(.9rem,1.6vw,2.1rem)}
+.service-list article{min-width:0;scroll-margin-top:1.5rem}
+.service-list button{display:block;width:100%;text-align:left}
+.service-list img{width:100%;height:auto;aspect-ratio:1.03;object-fit:cover;background:var(--soft);border-radius:4px;transition:filter .23s}
+.service-list button:hover img{filter:brightness(.91)}
+.service-list button span{display:block;padding-top:1rem;font-size:clamp(1.06rem,1.41vw,1.75rem);font-weight:700;line-height:1.36;letter-spacing:-.026em}
+.service-list button:hover span{color:var(--caramel)}
+#turnkey{background:#efece6;padding:clamp(2.8rem,4.3vw,5.2rem) 0;text-align:center}
+.process-list{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:clamp(2rem,3.35vw,4.2rem) 0 2.3rem;padding:0;list-style:none}
+.process-list li{display:flex;align-items:center;gap:1rem;flex-direction:column;position:relative;padding-inline:.6rem;font-size:clamp(1rem,1.2vw,1.3rem);line-height:1.4;text-wrap:balance}
+.process-list li:not(:first-child):before{position:absolute;content:'';height:1px;top:1.25rem;right:calc(50% + 2.6rem);width:calc(100% - 5.2rem);background:#c9bbab}
+.process-list svg{width:2.5rem;height:2.5rem;stroke:#875637;stroke-width:1.35}
+.project-invite{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(2rem,5vw,6.25rem);align-items:center}
+.project-invite img{width:100%;height:auto;aspect-ratio:1.72;object-position:50% center;border-radius:4px}
+.project-invite p{color:var(--muted);max-width:29em;margin-top:1rem;font-size:clamp(1rem,1.2vw,1.3rem);text-wrap:pretty}
+.plan-actions{margin-top:1.65rem;flex-wrap:wrap;justify-content:start;gap:1rem 1.6rem}
+.plan-actions .btn{padding-inline:1.6rem}
+.directory-top{flex-wrap:wrap;margin-bottom:1.4rem}
+#apartments .directory-top .bi-link,.directory-top [data-collapse]{display:inline-flex;gap:.5rem;color:#754c2d;text-shadow:none;margin:0;font-size:.95rem;min-height:44px;border:0;padding:0}
+#apartments .directory-top .bi-link span{border:none}
+.directory-top [data-collapse] svg{width:1.15rem;height:1.15rem}
+#ap-quote .optional-contact{border-block:1px solid var(--line)}
+#ap-form .optional-contact summary{padding:.68rem 0;font-size:.94rem;font-weight:400;line-height:1.4;gap:.5rem;min-height:44px}
+.optional-contact summary:after{content:'+';font-size:1.35rem;line-height:1;color:var(--caramel)}
+.optional-contact[open] summary:after{content:'−'}
+.optional-contact .ap-fields{padding-bottom:1rem}
+#ap-form{grid-template-columns:minmax(0,1fr)}
+#ap-form :is(select,input){min-height:46px}
+#ap-form .form-phone{justify-content:center}
+#ap-quote .form-phone{width:fit-content;margin-inline:auto;min-height:40px;margin-top:.45rem}
+#ap-quote{padding-bottom:1rem}
+#ap-quote .dismiss{width:42px;height:42px}
+@media(min-width:991px) and (max-width:1240px){
+ #top header #nav{gap:1.25rem;font-size:.91rem}
+ #top .tools{gap:1rem}
+ #top header{gap:.8rem}
+}
+@media(max-width:990px){
+ #top header #nav{gap:0}
+ .hero-copy #main-title{font-size:clamp(3.6rem,7.5vw,4.9rem)}
+ :host([lang=ru]) .hero-copy #main-title{font-size:clamp(3.15rem,6.7vw,4.6rem)}
+ .project-invite{grid-template-columns:1fr 1.1fr;gap:1.8rem}
+ .project-invite img{aspect-ratio:1.12;object-position:20% center}
+ .plan-actions{gap:1.05rem}
+}
+@media(max-width:740px){
+ .hero{min-height:clamp(550px,82svh,820px)}
+ .hero .hero-scene:after{background:linear-gradient(180deg,#160c06ab,transparent 22%,#1b0f0844 35%,#20150ef7 65%,#20150e)}
+ .hero-copy{padding:clamp(8rem,18.5svh,12rem) 0 1.6rem}
+ .hero-copy #main-title{font-size:clamp(2.4rem,11.4vw,4rem);line-height:1.01;letter-spacing:-.035em;margin:.75rem 0 .95rem}
+ :host([lang=ru]) .hero-copy #main-title{font-size:clamp(2.05rem,10.3vw,3.85rem)}
+ .hero .hero-copy .intro{font-size:1rem;max-width:24rem;text-wrap:pretty}
+ .hero .hero-actions{margin-top:1.35rem;width:100%;gap:.7rem}
+ .hero .hero-actions .btn{font-size:.95rem;min-height:50px;padding-inline:1.05rem}
+ .hero-foot{margin-bottom:1.2rem}
+ .hero-foot .ap-scene{gap:.1rem}
+ .hero .slider{gap:.55rem}
+ .hero .slider .circle{width:44px;height:44px}
+ #services,.project-invite,#turnkey{padding-block:2.35rem}
+ #services h2,#turnkey h2,.project-invite h2{font-size:clamp(2.1rem,8.8vw,3.1rem)}
+ .service-head{display:contents}
+ #services{display:flex;flex-direction:column;align-items:start;gap:1.4rem}
+ .service-head a{order:3}
+ .service-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.45rem .8rem;width:100%}
+ .service-list button span{font-size:1rem;line-height:1.35;padding-top:.68rem}
+ #turnkey{text-align:left}
+ .process-list{grid-template-columns:1fr;margin:1.45rem 0;gap:1.35rem}
+ .process-list li{flex-direction:row;gap:1rem;padding:0}
+ .process-list svg{width:2rem;height:2rem}
+ .process-list li:not(:first-child):before{width:1px;height:.76rem;top:-1.05rem;left:1rem}
+ .project-invite{grid-template-columns:minmax(0,1fr);gap:1.5rem}
+ .project-invite img{aspect-ratio:2.05;object-position:center}
+ .directory-top{gap:.35rem;margin-bottom:.85rem}
+ #apartments .directory-top .bi-link,.directory-top [data-collapse]{font-size:.875rem}
+ #ap-quote{max-height:92dvh}
+ #ap-form label,#ap-form p{font-size:.9rem}
+ .mobile-bar button,.mobile-bar a{min-height:48px}
+}
+@media(max-width:515px){
+ .hero .hero-actions{flex-direction:column;align-items:stretch;gap:.6rem}
+ .hero .hero-actions .btn{width:100%}
+ .hero .hero-copy{padding-bottom:1rem}
+ .hero .hero-actions .btn svg{display:block}
+ .hero .position{display:none}
+ .plan-actions{align-items:center;flex-direction:column}
+ .plan-actions .btn{width:100%}
+ .hero .hero-copy .ny-wish{font-size:.78rem;letter-spacing:.11em}
+}
+@media(max-width:360px){
+ .hero .hero-copy .ny-wish{font-size:.75rem;letter-spacing:.08em}
+ .hero .hero-copy{padding-top:6.1rem}
+ .hero .hero-copy .intro{font-size:1rem}
+ .service-list button span{font-size:.94rem}
+ .hero .brand,.palette-head .brand{width:32vw}
+ .hero .tools,.palette-head .tools{gap:.3rem}
 }
