@@ -11,11 +11,11 @@ export const studioSearch = {
       title: 'Mebel ranglari katalogi — 113 ta Timber Zone dekori | GIOMETRIE',
       description: 'Oshxona va shkaf uchun 113 ta Timber Zone dekorini solishtiring. LDSP va LMDF rangini tanlang, katalogni PDF shaklida yuklab oling va narxini so‘rang.',
     },
-    heading: 'Toshkentda buyurtma asosida mebel',
+    heading: 'Buyurtma asosida mebel',
     services: [
-      ['Oshxona mebeli', 'Devor uzunligi, shift balandligi va texnika o‘lchamlarini yuboring. Muzlatkich, plita va rakovina joyini hisobga olib, shkaf va tortmalarni rejalashtiramiz.'],
-      ['Shkaf va garderob', 'Shkafning eni, bo‘yi va chuqurligini yozing. Kiyimlar uchun ilgich, tokcha va tortmalarni sizga qulay balandlikda joylashtiramiz.'],
-      ['Butun xonadon uchun', 'Xonadoningiz rejasini tanlang yoki chizmangizni yuboring. Oshxona, yotoqxona, dahliz va TV zonasi uchun bir-biriga mos mebel loyihalaymiz va o‘rnatamiz.'],
+      ['Oşxona', 'Devor uzunligi, şift balandligi va texnika ölçamlarini yuboring.'],
+      ['Şkaf va garderob', 'Şkafning eni, böyi va çuqurligini yozing.'],
+      ['Butun xonadon', 'Rejangizni katalogdan tanlang yoki öz çizmangizni yuboring.'],
     ],
   },
   ru: {
@@ -27,11 +27,11 @@ export const studioSearch = {
       title: 'Каталог цветов мебели — 113 декоров Timber Zone | GIOMETRIE',
       description: 'Сравните 113 декоров Timber Zone для кухни и шкафа. Подберите цвет ЛДСП или ЛМДФ, скачайте каталог в PDF и запросите расчёт по своим размерам.',
     },
-    heading: 'Мебель на заказ в Ташкенте',
+    heading: 'Мебель на заказ',
     services: [
-      ['Кухни на заказ', 'Пришлите длину стен, высоту потолка и размеры техники. Мы учтём расположение мойки, плиты и холодильника и предложим, где разместить шкафы и ящики.'],
-      ['Шкафы и гардеробные', 'Укажите ширину, высоту и глубину шкафа. Расскажите, что удобнее хранить на вешалках, а что на полках. Подберём высоту штанг и количество ящиков.'],
-      ['Мебель для всей квартиры', 'Выберите планировку или пришлите свой чертёж. Спроектируем в одном стиле кухню, спальню, прихожую и ТВ-зону, изготовим и установим мебель.'],
+      ['Кухни', 'Пришлите длину стен, высоту потолка и размеры техники.'],
+      ['Шкафы и гардеробные', 'Укажите ширину, высоту и глубину шкафа.'],
+      ['Мебель для всей квартиры', 'Выберите планировку из каталога или пришлите свою.'],
     ],
   },
 } as const;

@@ -694,7 +694,7 @@ export function bindNrg({$,local:L,choose,chooseBuilder,ask,label,goToSection,sh
  function refresh(f,builder=f.developer){
   if(current?.group!==f?.group||search.value){filter='*';search.value='';if(developer!==builder)expanded=false}
   current=f;developer=builder;
-  ready.textContent=developer==='Golden House'||f?.golden?L(['Topşirilgan uylardagi xonadonlar uçun mebel namunalari. Blok va rejani kadastr çizmasi bilan soliştiring.','Примеры меблировки для жильцов сданных домов. Сверьте корпус и планировку с кадастровым планом.']):L(['Katalogda faqat foydalanişga topşirilgan uylar va quriliş bosqiçlari körsatilgan.','В каталоге только сданные дома и очереди жилых комплексов.']);
+  ready.textContent=developer==='Golden House'||f?.golden?L(['Topşirilgan uylar. Blok va rejani kadastr bilan soliştiring.','Сданные дома. Сверьте корпус и планировку с кадастровым планом.']):L(['Faqat topşirilgan uylar va bosqiçlar.','Только сданные дома и очереди ЖК.']);
   message.textContent=L(['Bu havoladagi xonadon katalogda yöq. Quyidan uyingizni tanlang.','Планировки по этой ссылке больше нет в каталоге. Выберите свой дом ниже.']);
   search.placeholder=L(['Majmua yoki tuman nomi','Название ЖК или района']);search.setAttribute('aria-label',search.placeholder);
   shortcut.lastChild.textContent=developerCount+L([' ta quruvçi · ',' застройщиков · '])+projects.length+L([' ta majmua',' ЖК']);
@@ -704,7 +704,7 @@ export function bindNrg({$,local:L,choose,chooseBuilder,ask,label,goToSection,sh
    empty.hidden=true;
    const copy=make('div');
    copy.append(make('h3','',L(['Xonadoningiz çizmasi böyiça mebel','Мебель по вашему плану'])),
-    make('p','',L(['Bu kompaniya uylarining tasdiqlangan çizmalari hozirça katalogda yöq. Majmua nomi va blok raqamini yozing, Telegramda xonadon çizmasini yuboring. Mebel narxini hisoblab beramiz.','Подтверждённых планировок этого застройщика пока нет в каталоге. Укажите название ЖК и номер блока, затем приложите план квартиры в Telegram. Мы рассчитаем стоимость мебели.'])));
+    make('p','',L(['Tasdiqlangan rejalar hali yöq. Majmua nomi, blok raqami va çizmangizni Telegramda yuboring.','Проверенных планировок пока нет. Пришлите в Telegram название ЖК, номер блока и план квартиры.'])));
    personal.replaceChildren(copy,action(L(['Narxni biliş','Получить расчёт']),()=>ask(null),'btn dark'));
    return;
   }
@@ -869,7 +869,7 @@ export function bindNrg({$,local:L,choose,chooseBuilder,ask,label,goToSection,sh
     }
     supplement.push(extra);
    }
-   kit.replaceChildren(head,ul,...supplement,make('p','',L(['Modullar eni taxminiy. Devorlar, eşiklar va texnika joyini ölçab, yakuniy çizmani kelişamiz.','Размеры модулей ориентировочные. После замера стен, проёмов и техники согласуем итоговый чертёж.'])));
+   kit.replaceChildren(head,ul,...supplement,make('p','',L(['Modul eni taxminiy. Yakuniy çizmani ölçovdan keyin kelişamiz.','Размеры примерные. Чертёж согласуем после замера.'])));
  }
  return {refresh,draw,updateKit};
 }
